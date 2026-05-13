@@ -1,0 +1,32 @@
+<!-- <p>movie-card works!</p>
+<button (click)="onPlay()">click</button> -->
+
+<div class="card">
+        <div class="card__title">
+            <a (click)="onPlay()" class="card__title--title-link">{{movieInfo?.title}}</a>
+        </div>
+        <div class="start-info-container">
+            <div class="start-info-container--start">{{movieInfo?.release}}</div>
+            <!-- <div class="start-info-container--duration">{{movieInfo.duration}} min</div> -->
+        </div>
+        <div class="genre-container">
+            @for (genre of movieInfo?.genre; track $index) {
+                <div class="genre-container--genre">{{genre}}</div>
+            }
+        </div>
+        <div class="content-container">
+            <a  class="content-container__image">
+                <img src={{movieInfo?.imgUrl}} alt={{movieInfo?.title}}>
+            </a>
+            <div class="content-container__description">
+                <div class="content-container__description--title">Synopsis</div>
+                <div class="content-container__description--preline">{{movieInfo?.description}}</div>
+                <!-- <button class="content-container__description--more" [ngClass]="{'expanded': data.showMore}">{{data.showMore ? '--Less--' : '--More--'}}</button> -->
+            </div>
+        </div>
+        <div class="info-container">
+            <!-- <div class="info-container--score">&#9734;&nbsp;{{data.score}}</div> -->
+            <div class="info-container--status">Status: {{movieInfo?.type}}</div>
+            <!-- <button class="info-container--add" (click)="showAnimeStatus()">Add</button> -->
+        </div>
+    </div>
