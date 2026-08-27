@@ -30,5 +30,30 @@ namespace VideoOnDemand.Controllers
                 enableRangeProcessing: true
             );
         }
+
+        [HttpGet("GetJobs")]
+        public IActionResult Test()
+        {
+            TranscodeJobDto[] t = [new(1,2,"inputPath", "outputPath"), new(2, 4, "inputPath", "outputPath"), new(3, 6, "inputPath", "outputPath")];
+            return Ok(t);
+        }
+    }
+    public class TranscodeJobDto
+    {
+        public TranscodeJobDto(int id, int movieId, string inputFilePath, string outputRoot)
+        {
+            Id = id;
+            MovieId = movieId;
+            InputFilePath = inputFilePath;
+            OutputRoot = outputRoot;
+        }
+
+        public int Id { get; set; }
+        public int MovieId { get; set; }
+
+        public string InputFilePath { get; set; } = "";
+        public string OutputRoot { get; set; } = "";
+
+
     }
 }

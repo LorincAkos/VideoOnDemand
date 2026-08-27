@@ -40,6 +40,31 @@ namespace VideoOnDemand.Services
             };
         }
 
+        public async Task<HlsFileResult> GetHlsFileAsync(int movieId, string? path)
+        {
+            path = string.IsNullOrWhiteSpace(path) ? "master.m3u8" : path;
+
+            if (path.Contains(".."))
+                return new HlsFileResult { Success = false, Error = "Invalid path" };
+
+            var mediaAsset = await videoRepository.GetMediaAssetByMovieIdAsync(movieId);
+
+            if (mediaAsset == null || mediaAsset.HlsPath == null)
+                return new HlsFileResult { Success = false, Error = "Not found" };
+
+            var fullPath = Path.Combine(mediaAsset.HlsPath, path);
+
+            if (!videoRepository.FileExists(fullPath))
+                return new HlsFileResult { Success = false, Error = "Not found" };
+
+            return new HlsFileResult
+            {
+                Success = true,
+                FullPath = fullPath,
+                ContentType = GetContentType(fullPath)
+            };
+        }
+
         private static string GetContentType(string fullPath)
         {
             var extension = Path.GetExtension(fullPath).ToLowerInvariant();

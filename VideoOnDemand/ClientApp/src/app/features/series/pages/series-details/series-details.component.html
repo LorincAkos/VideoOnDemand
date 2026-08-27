@@ -1,0 +1,100 @@
+<link
+  href="https://fonts.googleapis.com/icon?family=Material+Icons"
+  rel="stylesheet"
+/>
+@if (!isLoading) {
+  <div class="container">
+    <div class="main-content">
+      <div class="main-content__visual">
+        <div class="main-content__visual--title">{{ series.title }}</div>
+        <div class="main-content__visual--img">
+          <img [src]="series.imageUrl" alt="" />
+          @if (ribbonText()) {
+            <div class="main-content__visual--ribbon">{{ ribbonText() }}</div>
+          }
+        </div>
+      </div>
+      <div class="main-content__info">
+        <div class="main-content__info--desc">
+          Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque
+          explicabo aliquid dolorem quam pariatur laborum placeat qui dicta
+          natus soluta? Perferendis tempore illum, reprehenderit excepturi in
+          dolores qui amet ut. Lorem ipsum dolor sit amet consectetur
+          adipisicing elit. Voluptas, impedit tenetur commodi et rem id eius
+          atque temporibus odio dolorem veritatis quis sequi dolor harum maiores
+          possimus est cupiditate rerum! Lorem ipsum dolor sit amet consectetur
+          adipisicing elit. Accusantium nisi obcaecati iste ullam dolore quod
+          placeat quam corrupti consequatur iure. Delectus ipsam commodi aperiam
+          non similique, nostrum ipsum enim maxime! Lorem ipsum dolor sit amet
+          consectetur adipisicing elit. Expedita accusamus odit facere
+          exercitationem consequatur iste nam dignissimos quae tempore. Minus,
+          non repellendus. Repudiandae, dolorum saepe doloremque ducimus
+          inventore itaque culpa!
+        </div>
+        <div class="main-content__info--release">Release: {{ releaseDate() }}</div>
+        <div class="main-content__info--genre">
+          
+          @for (genre of series.genres; track $index) {
+            <button (click)="onGenreClick(genre)">{{genre}}</button>
+          }
+        </div>
+
+      </div>
+    </div>
+    <!-- <mat-tab-group>
+      <mat-tab label="First"> -->
+    <!-- <div>
+          <mat-tab-group class="season-container">
+            @for (season of series.seasons; track $index) {
+              <mat-tab [label]="season.title">
+                @for (episode of season.episodes; track $index) {
+                  <div class="episode-container">
+                    <div class="episode-container__play">
+                      <button (click)="onPlayClick(episode.id)">
+                        <mat-icon>play_arrow</mat-icon>
+                      </button>
+                    </div>
+                    <div class="episode-container__info">
+                      <div class="episode-container__info--title">{{ episode.episodeNumber }}. {{episode.title}}</div>
+        
+                      <div class="episode-container__info--desc">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ducimus impedit vitae delectus harum placeat eveniet perferendis quos voluptatibus doloribus. Ullam culpa repellendus fugit nam nobis perferendis odio iste odit quis.</div>
+                    </div>
+                  </div>
+                }
+              </mat-tab>
+            }
+          </mat-tab-group>
+        </div> -->
+
+    <!--         
+      </mat-tab>
+      <mat-tab label="Second"> Content 2 </mat-tab>
+      <mat-tab label="Third"> Content 3 </mat-tab>
+    </mat-tab-group> -->
+    <div class="season-container">
+      <app-single-select [seasons]="series.seasons" (onSeasonChanged)="onSeasonSelect($event)"/>
+
+      @for (episode of selectedSeason()?.episodes; track $index) {
+        <div class="episode-container">
+          <div class="episode-container__play">
+            <button (click)="onPlayClick(episode.id)">
+              <mat-icon>play_arrow</mat-icon>
+            </button>
+          </div>
+          <div class="episode-container__info">
+            <div class="episode-container__info--title">
+              {{ episode.episodeNumber }}. {{ episode.title }}
+            </div>
+
+            <div class="episode-container__info--desc">
+              Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ducimus
+              impedit vitae delectus harum placeat eveniet perferendis quos
+              voluptatibus doloribus. Ullam culpa repellendus fugit nam nobis
+              perferendis odio iste odit quis.
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+}

@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
-import { Router } from '@angular/router';
-import { MovieInfoDto } from '../../../../shared/dto/movie-info.dto';
+import { ActivatedRoute, Router } from '@angular/router';
+import { CatalogDto } from '../../../../shared/dto/catalogDto';
 
 @Component({
   selector: 'app-movie-card',
@@ -10,9 +10,12 @@ import { MovieInfoDto } from '../../../../shared/dto/movie-info.dto';
 })
 export class MovieCardComponent {
 
-  @Input() movieInfo?: MovieInfoDto;
-  constructor(private router: Router) {}
-  onPlay(){
-    this.router.navigate(['/player',this.movieInfo?.id]);
+  @Input() movieInfo?: CatalogDto;
+  constructor(private router: Router,
+    private readonly route: ActivatedRoute,) {}
+  showDetails(id: number){
+    this.router.navigate(['movie/details'], {
+      queryParams: { ...this.route.snapshot.queryParams, id },
+    });
   }
 }

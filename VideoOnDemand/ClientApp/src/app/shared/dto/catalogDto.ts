@@ -1,4 +1,4 @@
-export interface MovieInfoDto {
+export interface CatalogDto {
     id: number;
     title: string;
     imgUrl: string;

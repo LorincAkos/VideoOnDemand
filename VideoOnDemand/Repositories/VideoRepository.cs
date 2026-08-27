@@ -1,8 +1,11 @@
-﻿using VideoOnDemand.Repositories.Interfaces;
+﻿using Microsoft.EntityFrameworkCore;
+using VideoOnDemand.Context;
+using VideoOnDemand.Models.Entities;
+using VideoOnDemand.Repositories.Interfaces;
 
 namespace VideoOnDemand.Repositories
 {
-    public class VideoRepository : IVideoRepository
+    public class VideoRepository(AppDbContext context) : IVideoRepository
     {
         private readonly string hlsRoot = @"E:\Clips\Final\HLS";
         public string GetFullPath(string videoId, string path)
@@ -18,6 +21,18 @@ namespace VideoOnDemand.Repositories
         public bool IsValidPath(string path)
         {
             return !path.Contains("..");
+        }
+
+        //for DB
+        public async Task<MediaAssetEntity?> GetMediaAssetByMovieIdAsync(int movieId)
+        {
+            return await context.MediaAssets
+                .FirstOrDefaultAsync(ma => ma.MovieId == movieId);
+        }
+
+        public bool FileExists(string fullPath)
+        {
+            return File.Exists(fullPath);
         }
     }
 }

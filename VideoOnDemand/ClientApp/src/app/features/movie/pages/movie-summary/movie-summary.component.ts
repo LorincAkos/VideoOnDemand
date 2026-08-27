@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { MovieCardComponent } from "../../components/movie-card/movie-card.component";
-import { MovieInfoDto } from '../../../../shared/dto/movie-info.dto';
+import { CatalogDto } from '../../../../shared/dto/catalogDto';
 
 @Component({
   selector: 'app-movie-summary',
@@ -10,7 +10,7 @@ import { MovieInfoDto } from '../../../../shared/dto/movie-info.dto';
 })
 export class MovieSummaryComponent implements OnInit{
   
-  data:MovieInfoDto[] = []
+  data:CatalogDto[] = []
   
   ngOnInit(): void {
     this.data.push({

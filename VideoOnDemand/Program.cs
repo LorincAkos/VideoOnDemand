@@ -1,8 +1,11 @@
 
-using VideoOnDemand.Repositories.Interfaces;
+using System;
+using Microsoft.EntityFrameworkCore;
+using VideoOnDemand.Context;
 using VideoOnDemand.Repositories;
-using VideoOnDemand.Services.Interfaces;
+using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services;
+using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand
 {
@@ -22,7 +25,17 @@ namespace VideoOnDemand
                         .AllowAnyHeader()
                         .AllowAnyMethod();
                 });
+                options.AddPolicy("AllowAngularDevTwo", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:59651")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
             });
+
+            builder.Services.AddDbContext<AppDbContext>(options =>
+                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -41,9 +54,10 @@ namespace VideoOnDemand
                 app.UseSwaggerUI();
             }
 
-            app.UseHttpsRedirection();
+            //app.UseHttpsRedirection();
 
             app.UseCors("AllowAngularDev");
+            app.UseCors("AllowAngularDevTwo");
 
             app.UseAuthorization();
 
