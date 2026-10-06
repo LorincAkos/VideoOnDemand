@@ -55,6 +55,8 @@ export class SeriesDetailsComponent implements OnInit {
       this.seriesId = Number(params.get('id'));
     });
 
+    console.log(this.seriesId)
+
     this.httpService.getSeriesById(1).subscribe({
       next: (series) => {
         this.series = series;

@@ -17,7 +17,7 @@ export class SeriesSummaryComponent {
 
   test(id:number){
     this.router.navigate(["/series/details"], {
-      queryParams: { ...this.route.snapshot.queryParams, id },
+      queryParams: { ...this.route.snapshot.queryParams, id:id },
     })
   }
 }

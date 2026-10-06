@@ -1,11 +1,13 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 18
-VisualStudioVersion = 18.6.11806.211 stable
+# Visual Studio Version 17
+VisualStudioVersion = 17.9.34701.34
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VideoOnDemand", "VideoOnDemand\VideoOnDemand.csproj", "{0A2D88B9-D2D5-49F2-9E28-C94433D67C8F}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VideoOnDemand", "VideoOnDemand\VideoOnDemand.csproj", "{0A2D88B9-D2D5-49F2-9E28-C94433D67C8F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VideoConverter", "VideoConverter\VideoConverter.csproj", "{135D93DA-99E3-4FA4-B5A0-FFB47159853D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "VideoConverter", "VideoConverter\VideoConverter.csproj", "{135D93DA-99E3-4FA4-B5A0-FFB47159853D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VideoConverteerWithfmp4", "VideoConverteerWithfmp4\VideoConverteerWithfmp4.csproj", "{DDA31C2A-8B87-4665-9ED3-EFAB2F0BFAE1}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -21,6 +23,10 @@ Global
 		{135D93DA-99E3-4FA4-B5A0-FFB47159853D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{135D93DA-99E3-4FA4-B5A0-FFB47159853D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{135D93DA-99E3-4FA4-B5A0-FFB47159853D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DDA31C2A-8B87-4665-9ED3-EFAB2F0BFAE1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DDA31C2A-8B87-4665-9ED3-EFAB2F0BFAE1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DDA31C2A-8B87-4665-9ED3-EFAB2F0BFAE1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DDA31C2A-8B87-4665-9ED3-EFAB2F0BFAE1}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

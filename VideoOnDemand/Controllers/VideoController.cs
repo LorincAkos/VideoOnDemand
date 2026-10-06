@@ -9,10 +9,17 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class VideoController(IVideoService videoService) : ControllerBase
     {
-        [HttpGet("{videoId}/{*path}")]
+        [HttpGet("{videoId}/{**path}")]
         public IActionResult GetHls(string videoId, string? path)
         {
+            Console.WriteLine($"videoId: {videoId}");
+            Console.WriteLine($"path: {path}");
+
             var result = videoService.GetHlsFile(videoId, path);
+
+            Console.WriteLine($"Success: {result.Success}");
+            Console.WriteLine($"Error: {result.Error}");
+            Console.WriteLine($"FullPath: {result.FullPath}");
 
             if (!result.Success)
             {
@@ -23,6 +30,9 @@ namespace VideoOnDemand.Controllers
                     _ => BadRequest()
                 };
             }
+
+            Console.WriteLine(
+     $"File exists: {System.IO.File.Exists(result.FullPath)}");
 
             return PhysicalFile(
                 result.FullPath!,
