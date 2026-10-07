@@ -366,3 +366,5 @@ FodyWeavers.xsd
 *.db-shm
 *.db-wal
 /VideoOnDemand/Database/app.db
+/VideoOnDemand/Database/app.db-shm
+/VideoOnDemand/Database/app.db-wal
