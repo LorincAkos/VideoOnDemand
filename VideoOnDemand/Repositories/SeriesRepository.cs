@@ -8,16 +8,13 @@ namespace VideoOnDemand.Repositories
 {
     public class SeriesRepository(AppDbContext context) : ISeriesRepository
     {
-        public async Task<List<SeriesEntity>> GetRangeAsync(HighlightType highlightType)
+        public async Task<List<SeriesEntity>> GetRangeAsync()
         {
             return await context.Series
                 .Include(s => s.TitleEntity)
                     .ThenInclude(t => t.Genres)
                 .Include(s => s.Seasons)
                   .ThenInclude(se => se.Episodes)
-                .Where(s => highlightType == HighlightType.None
-                            ? s.TitleEntity.Highlight == HighlightType.None
-                            : (s.TitleEntity.Highlight & highlightType) != 0)
                  .ToListAsync();
                     
 

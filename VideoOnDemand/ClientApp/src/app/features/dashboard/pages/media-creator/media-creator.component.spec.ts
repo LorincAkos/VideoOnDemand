@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SummaryComponent } from './summary.component';
+import { MediaCreatorComponent } from './media-creator.component';
 
-describe('SummaryComponent', () => {
-  let component: SummaryComponent;
-  let fixture: ComponentFixture<SummaryComponent>;
+describe('MediaCreatorComponent', () => {
+  let component: MediaCreatorComponent;
+  let fixture: ComponentFixture<MediaCreatorComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SummaryComponent]
+      imports: [MediaCreatorComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(SummaryComponent);
+    fixture = TestBed.createComponent(MediaCreatorComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

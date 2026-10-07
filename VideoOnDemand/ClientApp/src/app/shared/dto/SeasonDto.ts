@@ -1,4 +1,4 @@
-import { EpisodeDto } from './EpidoseDto';
+import { EpisodeDto } from './EpisodeDto';
 
 export interface SeasonDto {
   id: number;

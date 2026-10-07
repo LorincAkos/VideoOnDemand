@@ -7,6 +7,8 @@ import { SeriesDetailsComponent } from './features/series/pages/series-details/s
 import { SeriesPlayerComponent } from './features/series/pages/series-player/series-player.component';
 import { SearchSummaryComponent } from './features/search/pages/search-summary/search-summary.component';
 import { MovieDetailsComponent } from './features/movie/pages/movie-details/movie-details.component';
+import { DashboardSummaryComponent } from './features/dashboard/pages/dashboard-summary/dashboard-summary.component';
+import { MediaCreatorComponent } from './features/dashboard/pages/media-creator/media-creator.component';
 
 export const routes: Routes = [
     { path: '', redirectTo:'home', pathMatch:'full' },
@@ -18,4 +20,7 @@ export const routes: Routes = [
     { path: 'series/details', component: SeriesDetailsComponent },
     { path: 'series/details/player/:id', component: SeriesPlayerComponent },
     { path: 'search', component: SearchSummaryComponent },
+    { path: 'dashboard', component: DashboardSummaryComponent },
+    { path: 'dashboard/media-creator', component: MediaCreatorComponent },
+
 ];

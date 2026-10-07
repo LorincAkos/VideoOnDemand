@@ -1,2 +1,8 @@
-<p>series-summary works!</p>
-<button (click)="test(15)">Test</button>
+<div class="container">
+
+    @if (!isLoading) {
+        @for (item of series; track $index) {
+            <app-series-card [seriesInfo]="item"/>
+        }
+    }
+</div>

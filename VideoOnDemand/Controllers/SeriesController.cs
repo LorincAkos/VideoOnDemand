@@ -13,13 +13,24 @@ namespace VideoOnDemand.Controllers
         [HttpGet("{id}")]
         public async Task<ActionResult> GetById(int id)
         {
-            SeriesDto? seriesDto = await seriesService.GetAsync(id);
-            if (seriesDto is null)
+            SeriesDto? result = await seriesService.GetAsync(id);
+            if (result is null)
             {
                 return NotFound();
             }
 
-            return Ok(seriesDto);
+            return Ok(result);
+        }
+        [HttpGet]
+        public async Task<ActionResult> GetRange()
+        {
+            List<SeriesDto> result = await seriesService.GetRangeAsync();
+            if (result is null)
+            {
+                return NotFound();
+            }
+
+            return Ok(result);
         }
 
         [HttpPost]

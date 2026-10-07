@@ -11,9 +11,9 @@ namespace VideoOnDemand.Services
 {
     public class SeriesService(ISeriesRepository seriesRepository, IGenreRepository genreRepository) : ISeriesService
     {
-        public async Task<List<SeriesDto>> GetRangeAsync(HighlightType highlightType)
+        public async Task<List<SeriesDto>> GetRangeAsync()
         {
-            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(highlightType);
+            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync();
 
             return [.. entities.Select(s => new SeriesDto
             {

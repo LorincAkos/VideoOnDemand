@@ -57,14 +57,9 @@ export class SeriesDetailsComponent implements OnInit {
 
     console.log(this.seriesId)
 
-    this.httpService.getSeriesById(1).subscribe({
+    this.httpService.getSeriesById(this.seriesId).subscribe({
       next: (series) => {
         this.series = series;
-        this.filteredSeasons = series.seasons.map(
-          ({ id, title, seasonNumber }) => ({ id, title, seasonNumber }),
-        );
-        this.series.seasons[1].episodes[0].title = 'asdasdasdasdasd';
-        // this.selectedSeason.set(series.seasons[1])
         this.isLoading = false;
       },
     });
