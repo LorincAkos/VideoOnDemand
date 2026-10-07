@@ -1,31 +1,42 @@
-﻿using VideoOnDemand.Models.DTOs;
+﻿using VideoOnDemand.Models.DTOs.Movie;
 using VideoOnDemand.Models.Entities;
+using VideoOnDemand.Models.Enums;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Services
 {
-    public class MovieService(IMovieRepository movieRepository) : IMovieService
+    public class MovieService(IMovieRepository movieRepository, IGenreRepository genreRepository) : IMovieService
     {
-        public List<MovieCatalogDto> GetRange(MovieSearchDto movieSearchDto)
+        public async Task<List<MovieDto>> GetRangeAsync(MovieSearchDto movieSearchDto)
         {
-            List<MovieEntity> entities = movieRepository.GetRange(movieSearchDto.Highlight);
-
-            //TODO: mapping
-            return [];
+            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearchDto.Highlight);
+            
+            
+            return [.. entities.Select(m => new MovieDto
+            {
+                Id = m.Id,
+                Title = m.TitleEntity.Title,
+                Description = m.TitleEntity.Description,
+                ImageUrl = m.TitleEntity.ImageUrl,
+                Release = m.TitleEntity.ReleaseDate,
+                Highlight = m.TitleEntity.Highlight,
+                Genres = [.. m.TitleEntity.Genres.Select(g => g.Name)],
+                DurationInSecond = m.DurationInSeconds
+            })];
         }
-        public MovieDto? Get(int id)
+        public async Task<MovieDto?> GetAsync(int id)
         {
-            MovieEntity? entity = movieRepository.Get(id);
-            if (entity != null)
+            MovieEntity? entity = await movieRepository.GetAsync(id);
+            if (entity is not null)
             {
                 return new MovieDto
                 {
                     Id = entity.Id,
                     Title = entity.TitleEntity.Title,
                     Description = entity.TitleEntity.Description,
-                    ImageUrl = entity.TitleEntity.ImgUrl,
-                    Release = entity.TitleEntity.Release,
+                    ImageUrl = entity.TitleEntity.ImageUrl,
+                    Release = entity.TitleEntity.ReleaseDate,
                     Highlight = entity.TitleEntity.Highlight,
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
                     DurationInSecond = entity.DurationInSeconds
@@ -33,15 +44,31 @@ namespace VideoOnDemand.Services
             }
             return null;
         }
-        public void Add(MovieAddDto dto)
+        public async Task AddAsync(MovieAddDto dto)
+        {
+            MovieEntity entity = new()
+            {
+                DurationInSeconds = dto.DurationInSeconds,
+                TitleEntity = new TitleEntity
+                {
+                    Title = dto.Title,
+                    Description = dto.Description,
+                    ImageUrl = dto.ImageUrl,
+                    ReleaseDate = dto.ReleaseDate,
+                    Type = TitleType.Movie,
+                    Highlight = dto.Highlight,
+                    Genres = await genreRepository.GetByNameAsync(dto.GenreNames),
+                }
+            };
+
+            await movieRepository.AddAsync(entity);
+
+        }
+        public async Task UpdateAsync(MovieUpdateDto dto)
         {
             throw new NotImplementedException();
         }
-        public void Update(MovieUpdateDto dto)
-        {
-            throw new NotImplementedException();
-        }
-        public void Delete(MovieCatalogDto dto)
+        public async Task DeleteAsync(MovieCatalogDto dto)
         {
             throw new NotImplementedException();
         }

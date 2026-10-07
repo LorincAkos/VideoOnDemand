@@ -1,4 +1,4 @@
-﻿namespace VideoOnDemand.Models.DTOs
+﻿namespace VideoOnDemand.Models.DTOs.Episode
 {
     public class EpisodeDto
     {
@@ -6,6 +6,6 @@
         public string Title { get; set; } = string.Empty;
         public int EpisodeNumber { get; set; }
         public string Description { get; set; } = string.Empty;
-        public int DurationInSecond { get; set; }
+        public int DurationInSeconds { get; set; }
     }
 }

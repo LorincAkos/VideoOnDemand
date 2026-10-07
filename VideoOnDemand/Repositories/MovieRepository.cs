@@ -8,40 +8,41 @@ namespace VideoOnDemand.Repositories
 {
     public class MovieRepository(AppDbContext context) : IMovieRepository
     {
-        public List<MovieEntity> GetRange(HighlightType highlightType)
+        public async Task<List<MovieEntity>> GetRangeAsync(HighlightType highlightType)
         {
-            List<MovieEntity> data = [
-                ..context.Movies
+            return await context.Movies
                 .Include(m => m.TitleEntity)
-                .Where(m => highlightType.HasFlag(m.TitleEntity.Highlight))
-                ];
-
-            return data;
+                    .ThenInclude(t => t.Genres)
+                .Where(m => highlightType == HighlightType.None
+                            ? m.TitleEntity.Highlight == HighlightType.None
+                            : (m.TitleEntity.Highlight & highlightType) != 0)
+                .ToListAsync();
         }
 
-        public MovieEntity Get(int id)
+        public async Task<MovieEntity?> GetAsync(int id)
         {
-            return context.Movies
+            return await context.Movies
                 .Include(m => m.TitleEntity)
-                .First(m => m.Id == id);
+                    .ThenInclude(t => t.Genres)
+                .FirstOrDefaultAsync(m => m.Id == id);
         }
 
-        public void Update(MovieEntity entity)
+        public async Task UpdateAsync(MovieEntity entity)
         {
             context.Movies.Update(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
 
-        public void Add(MovieEntity entity)
+        public async Task AddAsync(MovieEntity entity)
         {
             context.Movies.Add(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
 
-        public void Delete(MovieEntity entity)
+        public async Task DeleteAsync(MovieEntity entity)
         {
             context.Movies.Remove(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
 
     }

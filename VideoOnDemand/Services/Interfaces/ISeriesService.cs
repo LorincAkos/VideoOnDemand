@@ -1,14 +1,14 @@
-﻿using VideoOnDemand.Models.DTOs;
-using VideoOnDemand.Models.Entities;
+﻿using VideoOnDemand.Models.DTOs.Series;
+using VideoOnDemand.Models.Enums;
 
 namespace VideoOnDemand.Services.Interfaces
 {
     public interface ISeriesService
     {
-        public List<SeriesCatalogDto> GetRange();
-        public SeriesDto? Get(int id);
-        public void Add(SeriesAddDto dto);
-        public void Update(SeriesUpdateDto dto);
-        public void Delete(SeriesCatalogDto entity);
+        public Task<List<SeriesDto>> GetRangeAsync(HighlightType highlightType);
+        public Task<SeriesDto?> GetAsync(int id);
+        public Task AddAsync(SeriesAddDto dto);
+        public Task UpdateAsync(SeriesUpdateDto dto);
+        public Task DeleteAsync(SeriesCatalogDto entity);
     }
 }

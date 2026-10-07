@@ -34,8 +34,10 @@ namespace VideoOnDemand
                 });
             });
 
+            //Create the .db file and folder if doesn't exist
+            Directory.CreateDirectory("Database");
             builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
@@ -43,7 +45,18 @@ namespace VideoOnDemand
             builder.Services.AddSwaggerGen();
 
             builder.Services.AddScoped<IVideoRepository, VideoRepository>();
+            builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+            builder.Services.AddScoped<ISeriesRepository, SeriesRepository>();
+            builder.Services.AddScoped<ISeasonRepository, SeasonRepository>();
+            builder.Services.AddScoped<IEpisodeRepository, EpisodeRepository>();
+            builder.Services.AddScoped<IGenreRepository, GenreRepository>();
+
             builder.Services.AddScoped<IVideoService, VideoService>();
+            builder.Services.AddScoped<IMovieService,MovieService>();
+            builder.Services.AddScoped<ISeriesService,SeriesService>();
+            builder.Services.AddScoped<ISeasonService,SeasonService>();
+            builder.Services.AddScoped<IEpisodeService,EpisodeService>();
+            builder.Services.AddScoped<IGenreService, GenreService>();
 
             var app = builder.Build();
 

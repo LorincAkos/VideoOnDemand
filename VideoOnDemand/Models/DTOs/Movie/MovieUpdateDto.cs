@@ -1,4 +1,4 @@
-﻿namespace VideoOnDemand.Models.DTOs
+﻿namespace VideoOnDemand.Models.DTOs.Movie
 {
     public class MovieUpdateDto
     {

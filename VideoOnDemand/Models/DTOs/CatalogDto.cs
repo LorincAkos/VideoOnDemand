@@ -1,4 +1,6 @@
-﻿using VideoOnDemand.Models.Enums;
+﻿using VideoOnDemand.Models.DTOs.Movie;
+using VideoOnDemand.Models.DTOs.Series;
+using VideoOnDemand.Models.Enums;
 
 namespace VideoOnDemand.Models.DTOs
 {

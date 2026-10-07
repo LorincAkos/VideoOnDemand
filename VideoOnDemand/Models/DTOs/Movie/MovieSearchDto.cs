@@ -1,6 +1,6 @@
 ﻿using VideoOnDemand.Models.Enums;
 
-namespace VideoOnDemand.Models.DTOs
+namespace VideoOnDemand.Models.DTOs.Movie
 {
     public class MovieSearchDto
     {

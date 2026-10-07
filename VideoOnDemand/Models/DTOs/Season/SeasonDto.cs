@@ -1,4 +1,6 @@
-﻿namespace VideoOnDemand.Models.DTOs
+﻿using VideoOnDemand.Models.DTOs.Episode;
+
+namespace VideoOnDemand.Models.DTOs.Season
 {
     public class SeasonDto
     {

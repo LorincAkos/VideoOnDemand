@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using VideoOnDemand.Models.DTOs;
+using VideoOnDemand.Models.DTOs.Movie;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
@@ -10,9 +10,9 @@ namespace VideoOnDemand.Controllers
     public class MovieController(IMovieService movieService) : ControllerBase
     {
         [HttpGet]
-        public ActionResult GetById(int id)
+        public async Task<ActionResult> GetById(int id)
         {
-            MovieDto? movie = movieService.Get(id);
+            MovieDto? movie = await movieService.GetAsync(id);
             if (movie == null)
             {
                 return NotFound();
@@ -21,12 +21,18 @@ namespace VideoOnDemand.Controllers
         }
 
         [HttpPost]
-        public ActionResult GetRange(MovieSearchDto movieSearchDto)
+        public async Task<ActionResult> GetRange(MovieSearchDto movieSearchDto)
         {
-            List<MovieCatalogDto>? movies = movieService.GetRange(movieSearchDto);
-
+            List<MovieDto> movies = await movieService.GetRangeAsync(movieSearchDto);
+            
             return Ok(movies);
         }
 
+        [HttpPost]
+        public async Task<ActionResult> Add(MovieAddDto dto)
+        {
+            await movieService.AddAsync(dto);
+            return Ok();
+        }
     }
 }

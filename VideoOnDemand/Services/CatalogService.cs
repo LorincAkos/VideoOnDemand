@@ -10,7 +10,7 @@ namespace VideoOnDemand.Services
         public List<CatalogDto> GetRange()
         {
             //List<MovieEntity> movies = movieRepository.GetRange();
-            List<SeriesEntity> series = seriesRepository.GetRange();
+            //List<SeriesEntity> series = seriesRepository.GetRange();
 
             //TODO: mapping
             return [];

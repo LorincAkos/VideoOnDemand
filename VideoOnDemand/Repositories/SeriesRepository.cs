@@ -1,46 +1,59 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using VideoOnDemand.Context;
 using VideoOnDemand.Models.Entities;
+using VideoOnDemand.Models.Enums;
 using VideoOnDemand.Repositories.Interfaces;
 
 namespace VideoOnDemand.Repositories
 {
     public class SeriesRepository(AppDbContext context) : ISeriesRepository
     {
-        public List<SeriesEntity> GetRange()
+        public async Task<List<SeriesEntity>> GetRangeAsync(HighlightType highlightType)
         {
-            return [
-                .. context.Series
+            return await context.Series
                 .Include(s => s.TitleEntity)
-                ];
+                    .ThenInclude(t => t.Genres)
+                .Include(s => s.Seasons)
+                  .ThenInclude(se => se.Episodes)
+                .Where(s => highlightType == HighlightType.None
+                            ? s.TitleEntity.Highlight == HighlightType.None
+                            : (s.TitleEntity.Highlight & highlightType) != 0)
+                 .ToListAsync();
+                    
+
         }
 
-        public SeriesEntity? Get(int id)
+        public async Task<SeriesEntity?> GetAsync(int id)
         {
-            return context.Series
+            return await context.Series
                 .Include(s => s.TitleEntity)
                     .ThenInclude(t => t.Genres)
                 .Include(s => s.Seasons)
                   .ThenInclude(se => se.Episodes)
                       .ThenInclude(ep => ep.MediaAsset)
-                .FirstOrDefault(s => s.Id.Equals(id));
+                .FirstOrDefaultAsync(s => s.Id.Equals(id));
         }
 
-        public void Add(SeriesEntity entity)
+        public async Task AddAsync(SeriesEntity entity)
         {
             context.Series.Add(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
 
-        public void Update(SeriesEntity entity)
+        public async Task UpdateAsync(SeriesEntity entity)
         {
             context.Series.Update(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
         }
-        public void Delete(SeriesEntity entity)
+        public async Task DeleteAsync(SeriesEntity entity)
         {
             context.Series.Remove(entity);
-            context.SaveChanges();
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<bool> ExistAsync(int id)
+        {
+            return await context.Series.AnyAsync(s => s.Id == id);
         }
     }
 }

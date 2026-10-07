@@ -1,6 +1,7 @@
-﻿using VideoOnDemand.Models.Enums;
+﻿using VideoOnDemand.Models.DTOs.Season;
+using VideoOnDemand.Models.Enums;
 
-namespace VideoOnDemand.Models.DTOs
+namespace VideoOnDemand.Models.DTOs.Series
 {
     public class SeriesDto
     {

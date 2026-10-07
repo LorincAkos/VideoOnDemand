@@ -13,5 +13,9 @@ namespace VideoOnDemand.Context
         public DbSet<MediaAssetEntity> MediaAssets { get; set; }
         public DbSet<TranscodeJobEntity> TranscodeJobs { get; set; }
         public DbSet<GenreEntity> Genres { get; set; }
+        public DbSet<UserEntity> Users { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder) { modelBuilder.Entity<TitleEntity>().HasOne(t => t.Movie).WithOne(m => m.TitleEntity).HasForeignKey<MovieEntity>(m => m.TitleId); modelBuilder.Entity<TitleEntity>().HasOne(t => t.Series).WithOne(s => s.TitleEntity).HasForeignKey<SeriesEntity>(s => s.TitleId); modelBuilder.Entity<GenreEntity>().HasIndex(g => g.Name).IsUnique(); modelBuilder.Entity<SeasonEntity>().HasIndex(x => new { x.SeriesId, x.SeasonNumber }).IsUnique(); modelBuilder.Entity<EpisodeEntity>().HasIndex(x => new { x.SeasonId, x.EpisodeNumber }).IsUnique(); modelBuilder.Entity<UserEntity>().HasIndex(x => x.Email).IsUnique(); modelBuilder.Entity<MovieEntity>().HasOne(m => m.MediaAsset).WithOne(a => a.Movie).HasForeignKey<MediaAssetEntity>(a => a.MovieId); modelBuilder.Entity<EpisodeEntity>().HasOne(e => e.MediaAsset).WithOne(a => a.Episode).HasForeignKey<MediaAssetEntity>(a => a.EpisodeId); modelBuilder.Entity<UserEntity>().Property(x => x.Email).HasMaxLength(250); modelBuilder.Entity<UserEntity>().Property(x => x.DisplayName).HasMaxLength(100); modelBuilder.Entity<GenreEntity>().Property(x => x.Name).HasMaxLength(50); }
+
     }
 }

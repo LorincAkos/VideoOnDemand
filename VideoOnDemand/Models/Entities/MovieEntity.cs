@@ -7,8 +7,8 @@ namespace VideoOnDemand.Models.Entities
         public int Id { get; set; }
         public int TitleId { get; set; }
         public int DurationInSeconds { get; set; }
-        public TranscodeStatus TranscodeStatus { get; set; }
 
         public TitleEntity TitleEntity { get; set; } = null!;
+        public MediaAssetEntity? MediaAsset {  get; set; }
     }
 }

@@ -6,10 +6,10 @@ namespace VideoOnDemand.Repositories.Interfaces
 {
     public interface IMovieRepository
     {
-        public List<MovieEntity> GetRange(HighlightType highlightType);
-        public MovieEntity Get(int id);
-        public void Add(MovieEntity movie);
-        public void Update(MovieEntity movie);
-        public void Delete(MovieEntity movie);
+        public Task<List<MovieEntity>> GetRangeAsync(HighlightType highlightType);
+        public Task<MovieEntity?> GetAsync(int id);
+        public Task AddAsync(MovieEntity movie);
+        public Task UpdateAsync(MovieEntity movie);
+        public Task DeleteAsync(MovieEntity movie);
     }
 }
