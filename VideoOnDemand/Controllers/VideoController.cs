@@ -12,14 +12,14 @@ namespace VideoOnDemand.Controllers
         [HttpGet("{videoId}/{**path}")]
         public IActionResult GetHls(string videoId, string? path)
         {
-            Console.WriteLine($"videoId: {videoId}");
-            Console.WriteLine($"path: {path}");
+            //Console.WriteLine($"videoId: {videoId}");
+            //Console.WriteLine($"path: {path}");
 
             var result = videoService.GetHlsFile(videoId, path);
 
-            Console.WriteLine($"Success: {result.Success}");
-            Console.WriteLine($"Error: {result.Error}");
-            Console.WriteLine($"FullPath: {result.FullPath}");
+            //Console.WriteLine($"Success: {result.Success}");
+            //Console.WriteLine($"Error: {result.Error}");
+            //Console.WriteLine($"FullPath: {result.FullPath}");
 
             if (!result.Success)
             {

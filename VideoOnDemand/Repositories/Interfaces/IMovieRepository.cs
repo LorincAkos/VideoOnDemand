@@ -10,6 +10,6 @@ namespace VideoOnDemand.Repositories.Interfaces
         public Task<MovieEntity?> GetAsync(int id);
         public Task AddAsync(MovieEntity movie);
         public Task UpdateAsync(MovieEntity movie);
-        public Task DeleteAsync(MovieEntity movie);
+        public Task<bool> DeleteAsync(int id);
     }
 }

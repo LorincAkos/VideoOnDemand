@@ -6,7 +6,7 @@ using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]/[action]")]
     [ApiController]
     public class GenreContoller(IGenreService genreService) : ControllerBase
     {

@@ -19,7 +19,7 @@ namespace VideoOnDemand.Services
                 Title = m.TitleEntity.Title,
                 Description = m.TitleEntity.Description,
                 ImageUrl = m.TitleEntity.ImageUrl,
-                Release = m.TitleEntity.ReleaseDate,
+                ReleaseDate = m.TitleEntity.ReleaseDate,
                 Highlight = m.TitleEntity.Highlight,
                 Genres = [.. m.TitleEntity.Genres.Select(g => g.Name)],
                 DurationInSecond = m.DurationInSeconds
@@ -36,7 +36,7 @@ namespace VideoOnDemand.Services
                     Title = entity.TitleEntity.Title,
                     Description = entity.TitleEntity.Description,
                     ImageUrl = entity.TitleEntity.ImageUrl,
-                    Release = entity.TitleEntity.ReleaseDate,
+                    ReleaseDate = entity.TitleEntity.ReleaseDate,
                     Highlight = entity.TitleEntity.Highlight,
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
                     DurationInSecond = entity.DurationInSeconds
@@ -68,9 +68,9 @@ namespace VideoOnDemand.Services
         {
             throw new NotImplementedException();
         }
-        public async Task DeleteAsync(MovieCatalogDto dto)
+        public async Task<bool> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            return await movieRepository.DeleteAsync(id);
         }
     }
 }

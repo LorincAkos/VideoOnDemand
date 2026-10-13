@@ -1,0 +1,71 @@
+.container {
+  padding: 25px 30px;
+}
+
+.main-content {
+  display: flex;
+
+  &__visual {
+    // width: 30%;
+    display: flex;
+    flex-direction: column;
+
+    &--title {
+      font-size: xx-large;
+      font-weight: bold;
+    }
+    &--img {
+      //   align-self: center;
+      //   object-fit: fill;
+    width: 350px;
+      position: relative;
+      display: inline-block;
+      overflow: hidden;
+      img {
+        height: 400px;
+        display: block;
+        min-width: 100%;
+        width: 100%;
+      }
+    }
+    &--ribbon {
+      position: absolute;
+      top: 25px; /* Adjusts vertical position */
+      right: -40px; /* Pulls ribbon into the corner */
+      width: 180px; /* Needs explicit width to rotate correctly */
+      background: #ff4757; /* Ribbon background color */
+      color: #ffffff; /* Text color */
+      text-align: center;
+      font-family: sans-serif;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 8px 0;
+      text-transform: uppercase;
+
+      transform: rotate(45deg);
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+  }
+
+  &__info {
+    // width: 70%;
+    padding-top: 5%;
+    padding-left: 30px;
+
+    &--desc{
+        
+    }
+    &--release{
+
+    }
+
+    &--genre{
+        button{
+            cursor: pointer;
+            margin-right: 5px;
+        }
+    }
+  }
+}
+
+

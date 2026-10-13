@@ -14,8 +14,8 @@ namespace VideoOnDemand.Repositories
                 .Include(m => m.TitleEntity)
                     .ThenInclude(t => t.Genres)
                 .Where(m => highlightType == HighlightType.None
-                            ? m.TitleEntity.Highlight == HighlightType.None
-                            : (m.TitleEntity.Highlight & highlightType) != 0)
+                            || highlightType == HighlightType.All
+                            || (m.TitleEntity.Highlight & highlightType) != 0)
                 .ToListAsync();
         }
 
@@ -39,10 +39,13 @@ namespace VideoOnDemand.Repositories
             await context.SaveChangesAsync();
         }
 
-        public async Task DeleteAsync(MovieEntity entity)
+        public async Task<bool> DeleteAsync(int id)
         {
-            context.Movies.Remove(entity);
-            await context.SaveChangesAsync();
+            int affectedRows = await context.Titles
+               .Where(t => t.Movie != null && t.Movie.Id == id)
+               .ExecuteDeleteAsync();
+
+            return affectedRows > 0;
         }
 
     }

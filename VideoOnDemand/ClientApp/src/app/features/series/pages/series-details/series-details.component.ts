@@ -22,18 +22,18 @@ import { SingleSelectComponent } from '../../../../shared/components/single-sele
   styleUrl: './series-details.component.scss',
 })
 export class SeriesDetailsComponent implements OnInit {
-  seriesId!: number;
+  seriesId: number | undefined;
   series!: SeriesDto;
   isLoading: boolean = true;
   selectedSeason = signal<SeasonDto | null>(null);
   filteredSeasons: Pick<SeasonDto, 'id' | 'title' | 'seasonNumber'>[] = [];
 
   ribbonText = computed(() =>
-    this.enumConverter.getText(this.series.highLightType, HighlightTypeText),
+    this.enumConverter.getText(this.series.highLight, HighlightTypeText),
   );
 
   releaseDate = computed(() => {
-    const date = new Date(this.series.release);
+    const date = new Date(this.series.releaseDate);
     return (
       date.getFullYear().toString() +
       '.' +
@@ -48,22 +48,23 @@ export class SeriesDetailsComponent implements OnInit {
     private readonly route: ActivatedRoute,
     private httpService: HttpService,
     private enumConverter: EnumConverterService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.route.queryParamMap.subscribe((params) => {
       this.seriesId = Number(params.get('id'));
     });
 
-    console.log(this.seriesId)
+    if (!this.seriesId) {
+      this.router.navigate(["/home"])
+    }
 
-    this.httpService.getSeriesById(this.seriesId).subscribe({
+    this.httpService.getSeriesById(this.seriesId!).subscribe({
       next: (series) => {
         this.series = series;
         this.isLoading = false;
       },
     });
-    console.log(this.seriesId);
   }
 
   onPlayClick(id: number) {

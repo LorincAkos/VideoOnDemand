@@ -16,11 +16,11 @@ export class SeriesCardComponent {
   showDetails(id: number | undefined) {
     if (id === null) {
       //404 error
+      return;
     }
-    else {
       this.router.navigate(['series/details'], {
         queryParams: { ...this.route.snapshot.queryParams, id },
       });
-    }
+    
   }
 }

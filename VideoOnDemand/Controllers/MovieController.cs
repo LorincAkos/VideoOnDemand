@@ -9,7 +9,7 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class MovieController(IMovieService movieService) : ControllerBase
     {
-        [HttpGet]
+        [HttpGet("{id}")]
         public async Task<ActionResult> GetById(int id)
         {
             MovieDto? movie = await movieService.GetAsync(id);
@@ -33,6 +33,18 @@ namespace VideoOnDemand.Controllers
         {
             await movieService.AddAsync(dto);
             return Ok();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            bool result = await movieService.DeleteAsync(id);
+
+            if (!result)
+            {
+                return NotFound();
+            }
+            return NoContent();
         }
     }
 }

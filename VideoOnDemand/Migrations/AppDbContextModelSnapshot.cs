@@ -301,11 +301,13 @@ namespace VideoOnDemand.Migrations
                 {
                     b.HasOne("VideoOnDemand.Models.Entities.EpisodeEntity", "Episode")
                         .WithOne("MediaAsset")
-                        .HasForeignKey("VideoOnDemand.Models.Entities.MediaAssetEntity", "EpisodeId");
+                        .HasForeignKey("VideoOnDemand.Models.Entities.MediaAssetEntity", "EpisodeId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("VideoOnDemand.Models.Entities.MovieEntity", "Movie")
                         .WithOne("MediaAsset")
-                        .HasForeignKey("VideoOnDemand.Models.Entities.MediaAssetEntity", "MovieId");
+                        .HasForeignKey("VideoOnDemand.Models.Entities.MediaAssetEntity", "MovieId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Episode");
 

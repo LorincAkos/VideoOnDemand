@@ -5,7 +5,7 @@ export interface MovieDto {
   title: string;
   description: string;
   imageUrl: string;
-  release: Date;
+  releaseDate: Date;
   highlight: HighlightType;
   genres: string[];
   durationINSeconds: number;

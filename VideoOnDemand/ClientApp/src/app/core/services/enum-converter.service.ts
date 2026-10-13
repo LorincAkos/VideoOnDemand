@@ -11,7 +11,7 @@ export class EnumConverterService {
     value: T,
     map: Partial<Record<T, string>>,
     fallback = null
-  ): string| null {
+  ): string | null {
     return map[value] ?? fallback;
   }
 }

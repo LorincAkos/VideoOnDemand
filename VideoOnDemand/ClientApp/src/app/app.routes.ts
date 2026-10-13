@@ -9,6 +9,8 @@ import { SearchSummaryComponent } from './features/search/pages/search-summary/s
 import { MovieDetailsComponent } from './features/movie/pages/movie-details/movie-details.component';
 import { DashboardSummaryComponent } from './features/dashboard/pages/dashboard-summary/dashboard-summary.component';
 import { MediaCreatorComponent } from './features/dashboard/pages/media-creator/media-creator.component';
+import { VideoNotFoundComponent } from './features/error/pages/video-not-found/video-not-found.component';
+import { MovieListComponent } from './features/dashboard/pages/movie-list/movie-list.component';
 
 export const routes: Routes = [
     { path: '', redirectTo:'home', pathMatch:'full' },
@@ -22,5 +24,7 @@ export const routes: Routes = [
     { path: 'search', component: SearchSummaryComponent },
     { path: 'dashboard', component: DashboardSummaryComponent },
     { path: 'dashboard/media-creator', component: MediaCreatorComponent },
+    { path: 'dashboard/movie-list', component: MovieListComponent },
+    { path: 'error/video-not-found', component: VideoNotFoundComponent },
 
 ];

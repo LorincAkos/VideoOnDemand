@@ -9,6 +9,6 @@ namespace VideoOnDemand.Services.Interfaces
         public Task<MovieDto?> GetAsync(int id);
         public Task AddAsync(MovieAddDto dto);
         public Task UpdateAsync(MovieUpdateDto dto);
-        public Task DeleteAsync(MovieCatalogDto dto);
+        public Task<bool> DeleteAsync(int id);
     }
 }

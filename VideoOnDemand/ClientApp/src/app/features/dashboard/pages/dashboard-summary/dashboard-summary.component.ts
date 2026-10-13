@@ -18,4 +18,8 @@ export class DashboardSummaryComponent {
   onMediaCreateClick() {
     this.router.navigate(["/dashboard/media-creator"], {})
   }
+  
+  onListClick(){
+    this.router.navigate(["/dashboard/movie-list"], {})
+  }
 }
