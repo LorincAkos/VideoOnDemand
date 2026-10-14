@@ -24,7 +24,6 @@ namespace VideoOnDemand.Controllers
         public async Task<ActionResult> GetRange(MovieSearchDto movieSearchDto)
         {
             List<MovieDto> movies = await movieService.GetRangeAsync(movieSearchDto);
-            
             return Ok(movies);
         }
 
@@ -35,16 +34,18 @@ namespace VideoOnDemand.Controllers
             return Ok();
         }
 
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Update(int id, [FromBody] MovieUpdateDto dto) 
+        {
+            bool result = await movieService.UpdateAsync(id, dto);
+            return result ? NoContent() : NotFound();
+        }
+
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {
             bool result = await movieService.DeleteAsync(id);
-
-            if (!result)
-            {
-                return NotFound();
-            }
-            return NoContent();
+            return result ? NoContent() : NotFound();
         }
     }
 }

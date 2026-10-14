@@ -11,9 +11,9 @@ namespace VideoOnDemand.Services
 {
     public class SeriesService(ISeriesRepository seriesRepository, IGenreRepository genreRepository) : ISeriesService
     {
-        public async Task<List<SeriesDto>> GetRangeAsync()
+        public async Task<List<SeriesDto>> GetRangeAsync(SeriesSearchDto seriesSearchDto)
         {
-            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync();
+            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearchDto.Highlight, seriesSearchDto.Genres);
 
             return [.. entities.Select(s => new SeriesDto
             {
@@ -22,7 +22,7 @@ namespace VideoOnDemand.Services
                 Description = s.TitleEntity.Description,
                 ImageUrl = s.TitleEntity.ImageUrl,
                 Release = s.TitleEntity.ReleaseDate,
-                HighLightType = s.TitleEntity.Highlight,
+                Highlight = s.TitleEntity.Highlight,
                 Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
                 Seasons = [.. s.Seasons.Select(se => new SeasonDto {
                         Id = se.Id,
@@ -52,7 +52,7 @@ namespace VideoOnDemand.Services
                     Description = entity.TitleEntity.Description,
                     ImageUrl = entity.TitleEntity.ImageUrl,
                     Release = entity.TitleEntity.ReleaseDate,
-                    HighLightType = entity.TitleEntity.Highlight,
+                    Highlight = entity.TitleEntity.Highlight,
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
                     Seasons = [.. entity.Seasons.Select(se => new SeasonDto {
                         Id = se.Id,
@@ -102,13 +102,27 @@ namespace VideoOnDemand.Services
 
             await seriesRepository.AddAsync(entity);
         }
-        public async Task UpdateAsync(SeriesUpdateDto dto)
+        public async Task<bool> UpdateAsync(int id, SeriesUpdateDto dto)
         {
-            throw new NotImplementedException();
+            SeriesEntity? entity = await seriesRepository.GetAsync(id);
+            if (entity is null)
+            {
+                return false;
+            }
+
+            entity.TitleEntity.Title = dto.Title;
+            entity.TitleEntity.Description = dto.Description;
+            entity.TitleEntity.ImageUrl = dto.ImageUrl;
+            entity.TitleEntity.ReleaseDate = dto.ReleaseDate;
+            entity.TitleEntity.Highlight = dto.Highlight;
+            entity.TitleEntity.Genres = await genreRepository.GetByNameAsync(dto.GenreNames);
+
+            await seriesRepository.SaveUpdateAsync();
+            return true;
         }
-        public async Task DeleteAsync(SeriesCatalogDto entity)
+        public async Task<bool> DeleteAsync(int id)
         {
-            throw new NotImplementedException();
+            return await seriesRepository.DeleteAsync(id);
         }
     }
 }

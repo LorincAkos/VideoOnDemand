@@ -1,4 +1,5 @@
 ﻿using VideoOnDemand.Models.DTOs.Episode;
+using VideoOnDemand.Models.DTOs.Season;
 using VideoOnDemand.Models.Entities;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services.Interfaces;
@@ -56,6 +57,28 @@ namespace VideoOnDemand.Services
 
             await episodeRepository.AddAsync(entity);
             return true;
+        }
+
+        public async Task<bool> UpdateAsync(int id, EpisodeUpdateDto dto)
+        {
+            EpisodeEntity? entity = await episodeRepository.GetByIdAsync(id);
+
+            if (entity is null)
+            {
+                return false;
+            }
+
+            entity.Title = dto.Title;
+            entity.Description = dto.Description;
+            entity.EpisodeNumber = dto.EpisodeNumber;
+            entity.DurationInSeconds = dto.DurationInSeconds;
+
+            await episodeRepository.SaveUpdateAsync();
+            return true;
+        }
+        public async Task<bool> DeleteAsync(int id)
+        {
+            return await seasonRepository.DeleteAsync(id);
         }
     }
 }

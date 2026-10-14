@@ -20,10 +20,25 @@ namespace VideoOnDemand.Repositories
                 .Where(e => e.SeasonId == seasonId)
                 .ToListAsync();
         }
+
         public async Task AddAsync(EpisodeEntity entity)
         {
             context.Episodes.Add(entity);
             await context.SaveChangesAsync();
+        }
+
+        public async Task SaveUpdateAsync()
+        {
+            await context.SaveChangesAsync();
+        }
+
+        public async Task<bool> DeleteAsync(int id)
+        {
+            int affectedRows = await context.Episodes
+               .Where(e => e.Id == id)
+               .ExecuteDeleteAsync();
+
+            return affectedRows > 0;
         }
     }
 }

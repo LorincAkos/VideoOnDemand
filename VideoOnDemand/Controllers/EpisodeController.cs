@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VideoOnDemand.Models.DTOs.Episode;
+using VideoOnDemand.Models.DTOs.Season;
+using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
@@ -40,5 +42,18 @@ namespace VideoOnDemand.Controllers
             return Ok();
         }
 
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Update(int id, [FromBody] EpisodeUpdateDto dto)
+        {
+            bool result = await episodeService.UpdateAsync(id, dto);
+            return result ? NoContent() : NotFound();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            bool result = await episodeService.DeleteAsync(id);
+            return result ? NoContent() : NotFound();
+        }
     }
 }

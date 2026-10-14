@@ -8,18 +8,16 @@ namespace VideoOnDemand.Repositories
 {
     public class MovieRepository(AppDbContext context) : IMovieRepository
     {
-        public async Task<List<MovieEntity>> GetRangeAsync(HighlightType highlightType)
+        public async Task<List<MovieEntity>> GetRangeAsync(HighlightType highlight)
         {
             return await context.Movies
                 .Include(m => m.TitleEntity)
                     .ThenInclude(t => t.Genres)
-                .Where(m => highlightType == HighlightType.None
-                            || highlightType == HighlightType.All
-                            || (m.TitleEntity.Highlight & highlightType) != 0)
+                .Where(m => highlight.HasFlag(m.TitleEntity.Highlight))
                 .ToListAsync();
         }
 
-        public async Task<MovieEntity?> GetAsync(int id)
+        public async Task<MovieEntity?> GetByIdAsync(int id)
         {
             return await context.Movies
                 .Include(m => m.TitleEntity)
@@ -27,9 +25,8 @@ namespace VideoOnDemand.Repositories
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 
-        public async Task UpdateAsync(MovieEntity entity)
+        public async Task SaveUpdateAsync()
         {
-            context.Movies.Update(entity);
             await context.SaveChangesAsync();
         }
 

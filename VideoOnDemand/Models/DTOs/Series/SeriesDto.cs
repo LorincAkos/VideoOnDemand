@@ -10,7 +10,7 @@ namespace VideoOnDemand.Models.DTOs.Series
         public string Description { get; set; } = string.Empty;
         public string ImageUrl { get; set; } = string.Empty;
         public DateOnly Release {  get; set; } 
-        public HighlightType HighLightType {  get; set; }
+        public HighlightType Highlight {  get; set; }
         public List<string> Genres { get; set; } = [];
         public List<SeasonDto> Seasons { get; set; } = [];
     }

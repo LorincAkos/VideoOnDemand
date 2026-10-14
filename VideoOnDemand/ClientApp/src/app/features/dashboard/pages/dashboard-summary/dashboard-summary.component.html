@@ -3,3 +3,10 @@
 <button (click)="onMediaCreateClick()">Create</button>
 <button>Update</button>
 <button>Delete</button>
+
+<div class="container">
+    <div class="title">Admin Dashboard</div>
+    <div class="button-grid">
+        <app-dashboard-card (click)="onListClick()" icon="theaters" label="Movie" subText="Create, edit, delete"/>
+    </div>
+</div>

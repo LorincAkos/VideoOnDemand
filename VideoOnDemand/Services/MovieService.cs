@@ -11,8 +11,8 @@ namespace VideoOnDemand.Services
         public async Task<List<MovieDto>> GetRangeAsync(MovieSearchDto movieSearchDto)
         {
             List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearchDto.Highlight);
-            
-            
+
+
             return [.. entities.Select(m => new MovieDto
             {
                 Id = m.Id,
@@ -27,7 +27,7 @@ namespace VideoOnDemand.Services
         }
         public async Task<MovieDto?> GetAsync(int id)
         {
-            MovieEntity? entity = await movieRepository.GetAsync(id);
+            MovieEntity? entity = await movieRepository.GetByIdAsync(id);
             if (entity is not null)
             {
                 return new MovieDto
@@ -64,9 +64,25 @@ namespace VideoOnDemand.Services
             await movieRepository.AddAsync(entity);
 
         }
-        public async Task UpdateAsync(MovieUpdateDto dto)
+        public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto)
         {
-            throw new NotImplementedException();
+            MovieEntity? entity = await movieRepository.GetByIdAsync(id);
+
+            if (entity is null)
+            {
+                return false;
+            }
+
+            entity.TitleEntity.Title = dto.Title;
+            entity.TitleEntity.Description = dto.Description;
+            entity.TitleEntity.ImageUrl = dto.ImageUrl;
+            entity.TitleEntity.ReleaseDate = dto.ReleaseDate;
+            entity.TitleEntity.Highlight = dto.Highlight;
+            entity.TitleEntity.Genres = await genreRepository.GetByNameAsync(dto.GenreNames);
+            entity.DurationInSeconds = dto.DurationInSeconds;
+
+            await movieRepository.SaveUpdateAsync();
+            return true;
         }
         public async Task<bool> DeleteAsync(int id)
         {

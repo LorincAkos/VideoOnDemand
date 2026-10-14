@@ -1,10 +1,11 @@
 import id from '@angular/common/locales/id';
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
+import { DashboardCardComponent } from '../../components/dashboard-card/dashboard-card.component';
 
 @Component({
   selector: 'app-dashboard-summary',
-  imports: [],
+  imports: [DashboardCardComponent],
   templateUrl: './dashboard-summary.component.html',
   styleUrl: './dashboard-summary.component.scss'
 })

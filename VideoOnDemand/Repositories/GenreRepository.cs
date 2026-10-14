@@ -7,6 +7,11 @@ namespace VideoOnDemand.Repositories
 {
     public class GenreRepository(AppDbContext context) : IGenreRepository
     {
+        public async Task<GenreEntity?> GetAsync(int id)
+        {
+            return await context.Genres
+                .FirstOrDefaultAsync(g => g.Id == id);
+        }
         public async Task<List<GenreEntity>> GetRangeAsync()
         {
             return await context.Genres.ToListAsync();
@@ -25,5 +30,17 @@ namespace VideoOnDemand.Repositories
             await context.SaveChangesAsync();
         }
 
+        public async Task SaveUpdateAsync()
+        {
+            await context.SaveChangesAsync();
+        }
+        public async Task<bool> DeleteAsync(int id)
+        {
+            int affectedRows = await context.Genres
+               .Where(g => g.Id == id)
+               .ExecuteDeleteAsync();
+
+            return affectedRows > 0;
+        }
     }
 }

@@ -1,0 +1,11 @@
+.container{
+    padding: 2% 5%;
+}
+.title{
+    font-size: 48px;
+    font-weight: lighter;
+}
+.button-grid{
+    display: grid;
+    grid-template-columns: repeat(2,1fr);
+}

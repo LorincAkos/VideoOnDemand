@@ -1,5 +1,7 @@
 ﻿using VideoOnDemand.Models.DTOs;
+using VideoOnDemand.Models.DTOs.Episode;
 using VideoOnDemand.Models.Entities;
+using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services.Interfaces;
 
@@ -18,6 +20,25 @@ namespace VideoOnDemand.Services
         {
             GenreEntity entity = new() { Name = dto.Name };
             await genreRepository.AddAsync(entity);
+        }
+
+        public async Task<bool> UpdateAsync(int id, GenreDto dto)
+        {
+            GenreEntity? entity = await genreRepository.GetAsync(id);
+
+            if (entity is null)
+            {
+                return false;
+            }
+
+            entity.Name = dto.Name;
+
+            await genreRepository.SaveUpdateAsync();
+            return true;
+        }
+        public async Task<bool> DeleteAsync(int id)
+        {
+            return await genreRepository.DeleteAsync(id);
         }
     }
 }

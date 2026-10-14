@@ -85,5 +85,25 @@ namespace VideoOnDemand.Services
             await seasonRepository.AddAsync(entity);
             return true;
         }
+        public async Task<bool> UpdateAsync(int id, SeasonUpdateDto dto)
+        {
+            SeasonEntity? entity = await seasonRepository.GetByIdAsync(id);
+
+            if (entity is null)
+            {
+                return false;
+            }
+
+            entity.Title = dto.Title;
+            entity.Description = dto.Description;
+            entity.SeasonNumber = dto.SeasonNumber;
+
+            await seasonRepository.SaveUpdateAsync();
+            return true;
+        }
+        public async Task<bool> DeleteAsync(int id)
+        {
+            return await seasonRepository.DeleteAsync(id);
+        }
     }
 }

@@ -29,7 +29,7 @@ export class SeriesDetailsComponent implements OnInit {
   filteredSeasons: Pick<SeasonDto, 'id' | 'title' | 'seasonNumber'>[] = [];
 
   ribbonText = computed(() =>
-    this.enumConverter.getText(this.series.highLight, HighlightTypeText),
+    this.enumConverter.getText(this.series.highlight, HighlightTypeText),
   );
 
   releaseDate = computed(() => {

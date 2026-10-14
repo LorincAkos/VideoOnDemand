@@ -7,7 +7,7 @@ export interface SeriesDto{
     description:string;
     imageUrl:string;
     releaseDate:Date;
-    highLight: HighlightType;
+    highlight: HighlightType;
     genres: string[];
     seasons: SeasonDto[];
 }

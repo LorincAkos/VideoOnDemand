@@ -41,7 +41,7 @@ export class SeriesCreatorComponent implements OnInit{
     description: ['', Validators.required],
     imageUrl: ['', Validators.required],
     releaseDate: [new Date(), Validators.required],
-    highLight: [HighlightType.None, Validators.required],
+    highlight: [HighlightType.None, Validators.required],
     genreNames: this.fb.control<string[]>([]),
     seasons: this.fb.array<FormGroup>([])
   });

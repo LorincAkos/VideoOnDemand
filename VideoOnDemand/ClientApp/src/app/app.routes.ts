@@ -13,18 +13,32 @@ import { VideoNotFoundComponent } from './features/error/pages/video-not-found/v
 import { MovieListComponent } from './features/dashboard/pages/movie-list/movie-list.component';
 
 export const routes: Routes = [
-    { path: '', redirectTo:'home', pathMatch:'full' },
-    { path: 'home', component: HomeComponent },
-    { path: 'movie', component: MovieSummaryComponent },
-    { path: 'movie/details', component: MovieDetailsComponent },
-    { path: 'movie/details/player/:id', component: MoviePlayerComponent },
-    { path: 'series', component: SeriesSummaryComponent },
-    { path: 'series/details', component: SeriesDetailsComponent },
-    { path: 'series/details/player/:id', component: SeriesPlayerComponent },
-    { path: 'search', component: SearchSummaryComponent },
-    { path: 'dashboard', component: DashboardSummaryComponent },
-    { path: 'dashboard/media-creator', component: MediaCreatorComponent },
-    { path: 'dashboard/movie-list', component: MovieListComponent },
-    { path: 'error/video-not-found', component: VideoNotFoundComponent },
-
+  { path: '', redirectTo: 'home', pathMatch: 'full' },
+  { path: 'home', component: HomeComponent },
+  {
+    path: 'movie',
+    children: [
+      { path: '', component: MovieSummaryComponent },
+      { path: 'details', component: MovieDetailsComponent },
+      { path: 'details/player/:id', component: MoviePlayerComponent },
+    ],
+  },
+  {
+    path: 'series',
+    children: [
+      { path: '', component: SeriesSummaryComponent },
+      { path: 'details', component: SeriesDetailsComponent },
+      { path: 'details/player/:id', component: SeriesPlayerComponent },
+    ],
+  },
+  {
+    path: 'dashboard',
+    children: [
+      { path: '', component: DashboardSummaryComponent },
+      { path: 'media-creator', component: MediaCreatorComponent },
+      { path: 'movie-list', component: MovieListComponent },
+    ],
+  },
+  { path: 'search', component: SearchSummaryComponent },
+  { path: 'error/video-not-found', component: VideoNotFoundComponent },
 ];

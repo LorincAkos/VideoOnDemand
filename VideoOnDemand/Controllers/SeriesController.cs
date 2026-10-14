@@ -21,10 +21,10 @@ namespace VideoOnDemand.Controllers
 
             return Ok(result);
         }
-        [HttpGet]
-        public async Task<ActionResult> GetRange()
+        [HttpPost]
+        public async Task<ActionResult> GetRange(SeriesSearchDto seriesSearchDto)
         {
-            List<SeriesDto> result = await seriesService.GetRangeAsync();
+            List<SeriesDto> result = await seriesService.GetRangeAsync(seriesSearchDto);
             if (result is null)
             {
                 return NotFound();
@@ -38,6 +38,20 @@ namespace VideoOnDemand.Controllers
         {
             await seriesService.AddAsync(dto);
             return Ok();
+        }
+
+        [HttpPut("{id}")]
+        public async Task<ActionResult> Update(int id, [FromBody] SeriesUpdateDto dto)
+        {
+            bool result = await seriesService.UpdateAsync(id, dto);
+            return result ? NoContent() : NotFound();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<ActionResult> Delete(int id)
+        {
+            bool result = await seriesService.DeleteAsync(id);
+            return result ? NoContent() : NotFound();
         }
     }
 }
