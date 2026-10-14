@@ -22,7 +22,7 @@ namespace VideoOnDemand.Services
                 ReleaseDate = m.TitleEntity.ReleaseDate,
                 Highlight = m.TitleEntity.Highlight,
                 Genres = [.. m.TitleEntity.Genres.Select(g => g.Name)],
-                DurationInSecond = m.DurationInSeconds
+                DurationInSeconds = m.DurationInSeconds
             })];
         }
         public async Task<MovieDto?> GetAsync(int id)
@@ -39,7 +39,7 @@ namespace VideoOnDemand.Services
                     ReleaseDate = entity.TitleEntity.ReleaseDate,
                     Highlight = entity.TitleEntity.Highlight,
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
-                    DurationInSecond = entity.DurationInSeconds
+                    DurationInSeconds = entity.DurationInSeconds
                 };
             }
             return null;

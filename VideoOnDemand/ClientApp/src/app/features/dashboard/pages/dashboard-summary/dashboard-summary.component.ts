@@ -1,7 +1,7 @@
-import id from '@angular/common/locales/id';
 import { Component } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DashboardCardComponent } from '../../components/dashboard-card/dashboard-card.component';
+import { TitleType } from '../../../../shared/enums/TitleType';
 
 @Component({
   selector: 'app-dashboard-summary',
@@ -10,7 +10,7 @@ import { DashboardCardComponent } from '../../components/dashboard-card/dashboar
   styleUrl: './dashboard-summary.component.scss'
 })
 export class DashboardSummaryComponent {
-
+titleType = TitleType;
   constructor(
     private readonly router: Router,
     private readonly route: ActivatedRoute,) {
@@ -20,7 +20,12 @@ export class DashboardSummaryComponent {
     this.router.navigate(["/dashboard/media-creator"], {})
   }
   
-  onListClick(){
-    this.router.navigate(["/dashboard/movie-list"], {})
+  onListClick(type:TitleType){
+    if (type == this.titleType.Movie) {
+      this.router.navigate(["/dashboard/movie-list"], {})
+    }
+    if(type == this.titleType.Series){
+      
+    }
   }
 }

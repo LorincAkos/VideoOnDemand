@@ -1,5 +1,5 @@
 <p>Media</p>
-<button (click)="onListClick()">List</button>
+<button (click)="onListClick(titleType.Movie)">List</button>
 <button (click)="onMediaCreateClick()">Create</button>
 <button>Update</button>
 <button>Delete</button>
@@ -7,6 +7,9 @@
 <div class="container">
     <div class="title">Admin Dashboard</div>
     <div class="button-grid">
-        <app-dashboard-card (click)="onListClick()" icon="theaters" label="Movie" subText="Create, edit, delete"/>
+        <app-dashboard-card (click)="onListClick(titleType.Movie)" icon="theaters" label="Movie" subText="Create, edit, delete"/>
+        <app-dashboard-card (click)="onListClick(titleType.Series)" icon="tv" label="Series" subText="Create, edit, delete"/>
+        <app-dashboard-card icon="movie" label="Transcode Job" subText="Check transcode jobs"/>
+        <app-dashboard-card icon="sell" label="Genre" subText="Create, edit, delete"/>
     </div>
 </div>

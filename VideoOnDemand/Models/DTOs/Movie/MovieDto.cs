@@ -11,6 +11,6 @@ namespace VideoOnDemand.Models.DTOs.Movie
         public DateOnly ReleaseDate { get; set; }
         public HighlightType Highlight { get; set; }
         public List<string> Genres { get; set; } = [];
-        public int DurationInSecond { get; set; }
+        public int DurationInSeconds { get; set; }
     }
 }

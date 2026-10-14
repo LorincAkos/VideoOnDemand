@@ -5,6 +5,7 @@ import { MovieSearchDto } from '../../../../shared/dto/MovieSearchDto';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute, Router } from '@angular/router';
 
 @Component({
   selector: 'app-movie-list',
@@ -21,18 +22,20 @@ export class MovieListComponent implements OnInit, AfterViewInit {
     'title',
     'releaseDate',
     'genreNames',
+    'media',
     'edit',
     'delete',
   ];
   movieSearch: MovieSearchDto = new MovieSearchDto();
 
-  constructor(private readonly httpService: HttpService) {}
+  constructor(private readonly httpService: HttpService,
+    private readonly router: Router,
+    private readonly route: ActivatedRoute,) { }
 
   ngOnInit(): void {
     this.httpService.getMovieRange(this.movieSearch).subscribe({
       next: (movies) => {
         this.dataSource.data = movies;
-        console.log(movies);
       },
     });
   }
@@ -47,7 +50,12 @@ export class MovieListComponent implements OnInit, AfterViewInit {
       error: (err) => console.error(err),
     });
   }
-  onEditClick(id:number) {
-    
+  onEditClick(id: number) {
+    this.router.navigate(["/dashboard/movie-editor"], {
+      queryParams: { ...this.route.snapshot.queryParams, id },
+    })
+  }
+  onNewRecordClick(){
+    this.router.navigate(["/dashboard/movie-editor"])
   }
 }
