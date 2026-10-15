@@ -62,14 +62,15 @@ export class SeriesListComponent {
       error: (err) => console.error(err),
     });
   }
+
   onEditClick(id: number) {
-    this.router.navigate(['/dashboard/series-editor'], {
-      queryParams: { ...this.route.snapshot.queryParams, id },
-    });
+    this.router.navigate(['/dashboard/series-editor/edit/' + id]);
   }
+
   onNewRecordClick() {
-    this.router.navigate(['/dashboard/series-editor']);
+    this.router.navigate(['/dashboard/series-editor/new']);
   }
+  
   uploadFile(id: number) {
     this.dialogService.openMediaUpload(id).subscribe({
       next: (success) => {

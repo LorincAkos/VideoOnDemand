@@ -19,8 +19,6 @@ namespace VideoOnDemand.Repositories
                     .ThenInclude(e => e.MediaAsset)
                 .Where(s => highlight.HasFlag(s.TitleEntity.Highlight))
                 .ToListAsync();
-
-
         }
 
         public async Task<SeriesEntity?> GetAsync(int id)

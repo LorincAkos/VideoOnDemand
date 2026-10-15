@@ -24,7 +24,7 @@ namespace VideoOnDemand.Services
                     Title = entity.TitleEntity.Title,
                     Description = entity.TitleEntity.Description,
                     ImageUrl = entity.TitleEntity.ImageUrl,
-                    Release = entity.TitleEntity.ReleaseDate,
+                    ReleaseDate = entity.TitleEntity.ReleaseDate,
                     Highlight = entity.TitleEntity.Highlight,
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
                     Seasons = [.. entity.Seasons.Select(se => new SeasonDto {
@@ -54,7 +54,7 @@ namespace VideoOnDemand.Services
                 Title = s.TitleEntity.Title,
                 Description = s.TitleEntity.Description,
                 ImageUrl = s.TitleEntity.ImageUrl,
-                Release = s.TitleEntity.ReleaseDate,
+                ReleaseDate = s.TitleEntity.ReleaseDate,
                 Highlight = s.TitleEntity.Highlight,
                 Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
                 Seasons = [.. s.Seasons.Select(se => new SeasonDto {

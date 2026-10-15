@@ -92,8 +92,8 @@ export class HttpService {
     );
   }
 
-  addSeries(dto: SeriesAddDto) {
-    return firstValueFrom(this.http.post(this.backendUrl + 'Series/Add', dto));
+  addSeries(dto: SeriesAddDto):Observable<void> {
+    return this.http.post<void>(this.backendUrl + 'Series/Add', dto);
   }
 
   updateSeries(id: number, dto: SeriesUpdateDto): Observable<void> {
