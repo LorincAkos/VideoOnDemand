@@ -16,6 +16,7 @@ namespace VideoOnDemand.Repositories
                     .ThenInclude(t => t.Genres)
                 .Include(s => s.Seasons)
                   .ThenInclude(se => se.Episodes)
+                    .ThenInclude(e => e.MediaAsset)
                 .Where(s => highlight.HasFlag(s.TitleEntity.Highlight))
                 .ToListAsync();
 
@@ -33,6 +34,38 @@ namespace VideoOnDemand.Repositories
                 .FirstOrDefaultAsync(s => s.Id.Equals(id));
         }
 
+        public async Task<List<SeriesListDto>> GetListAsync()
+        {
+            var series = await context.Series
+                .Select(s => new
+                {
+                    s.Id,
+                    s.TitleEntity.Title,
+
+                    TotalEpisodes = s.Seasons
+                        .SelectMany(se => se.Episodes)
+                        .Count(),
+
+                    UploadedEpisodes = s.Seasons
+                        .SelectMany(se => se.Episodes)
+                        .Count(e => e.MediaAsset != null &&
+                                    e.MediaAsset.HlsPath != null &&
+                                    e.MediaAsset.HlsPath != "")
+                })
+                .ToListAsync();
+
+            return [.. series.Select(s => new SeriesListDto
+            {
+                Id = s.Id,
+                Title = s.Title,
+                MediaFile =
+                    s.UploadedEpisodes == 0
+                        ? MediaFileStatus.None
+                        : s.UploadedEpisodes == s.TotalEpisodes
+                            ? MediaFileStatus.Uploaded
+                            : MediaFileStatus.Missing
+            })];
+        }
         public async Task AddAsync(SeriesEntity entity)
         {
             context.Series.Add(entity);

@@ -16,6 +16,8 @@ import { SeasonUpdateDto } from '../../shared/dto/SeasonUpdateDto';
 import { EpisodeDto } from '../../shared/dto/EpisodeDto';
 import { EpisodeAddDto } from '../../shared/dto/EpisodeAddDto';
 import { EpisodeUpdateDto } from '../../shared/dto/EpisodeUpdateDto';
+import { MovieListDto } from '../../shared/dto/MovieListDto';
+import { SeriesListDto } from '../../shared/dto/SeriesListDto';
 
 @Injectable({
   providedIn: 'root',
@@ -52,6 +54,13 @@ export class HttpService {
     );
   }
 
+  getMovieList(movieSearch: MovieSearchDto): Observable<MovieListDto[]> {
+    return this.http.post<MovieListDto[]>(
+      this.backendUrl + 'Movie/GetList',
+      movieSearch,
+    );
+  }
+
   addMovie(dto: MovieAddDto) {
     return firstValueFrom(this.http.post(this.backendUrl + 'Movie/Add', dto));
   }
@@ -73,6 +82,13 @@ export class HttpService {
     return this.http.post<SeriesDto[]>(
       this.backendUrl + 'Series/GetRange',
       seriesSearchDto,
+    );
+  }
+
+  getSeriesList(seriesSearch: SeriesSearchDto): Observable<SeriesListDto[]> {
+    return this.http.post<SeriesListDto[]>(
+      this.backendUrl + 'Series/GetList',
+      seriesSearch,
     );
   }
 

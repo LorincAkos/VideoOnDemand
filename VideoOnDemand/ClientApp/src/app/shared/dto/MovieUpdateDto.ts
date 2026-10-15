@@ -5,6 +5,6 @@ export interface MovieUpdateDto{
     description:string;
     imageUrl:string;
     releaseDate:string;
-    highLight: HighlightType;
+    highlight: HighlightType;
     genreNames: string[];
 }

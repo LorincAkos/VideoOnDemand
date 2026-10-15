@@ -13,6 +13,7 @@ namespace VideoOnDemand.Repositories
             return await context.Movies
                 .Include(m => m.TitleEntity)
                     .ThenInclude(t => t.Genres)
+                .Include(m => m.MediaAsset)
                 .Where(m => highlight.HasFlag(m.TitleEntity.Highlight))
                 .ToListAsync();
         }

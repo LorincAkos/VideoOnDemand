@@ -22,10 +22,10 @@ titleType = TitleType;
   
   onListClick(type:TitleType){
     if (type == this.titleType.Movie) {
-      this.router.navigate(["/dashboard/movie-list"], {})
+      this.router.navigate(["/dashboard/movie-list"])
     }
     if(type == this.titleType.Series){
-      
+      this.router.navigate(["/dashboard/series-list"])
     }
   }
 }

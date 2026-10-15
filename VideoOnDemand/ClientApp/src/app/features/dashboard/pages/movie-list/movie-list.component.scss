@@ -49,4 +49,20 @@
       }
     }
   }
+  &--uploaded {
+    mat-icon {
+      color: green;
+      &:hover {
+        color: blueviolet;
+      }
+    }
+  }
+  &--no-file {
+    mat-icon {
+      color: blue;
+      &:hover {
+        color: blueviolet;
+      }
+    }
+  }
 }

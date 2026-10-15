@@ -1,4 +1,5 @@
 ﻿using VideoOnDemand.Models.DTOs.Episode;
+using VideoOnDemand.Models.DTOs.Movie;
 using VideoOnDemand.Models.DTOs.Season;
 using VideoOnDemand.Models.DTOs.Series;
 using VideoOnDemand.Models.Entities;
@@ -11,34 +12,6 @@ namespace VideoOnDemand.Services
 {
     public class SeriesService(ISeriesRepository seriesRepository, IGenreRepository genreRepository) : ISeriesService
     {
-        public async Task<List<SeriesDto>> GetRangeAsync(SeriesSearchDto seriesSearchDto)
-        {
-            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearchDto.Highlight, seriesSearchDto.Genres);
-
-            return [.. entities.Select(s => new SeriesDto
-            {
-                Id = s.Id,
-                Title = s.TitleEntity.Title,
-                Description = s.TitleEntity.Description,
-                ImageUrl = s.TitleEntity.ImageUrl,
-                Release = s.TitleEntity.ReleaseDate,
-                Highlight = s.TitleEntity.Highlight,
-                Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
-                Seasons = [.. s.Seasons.Select(se => new SeasonDto {
-                        Id = se.Id,
-                        Title = se.Title,
-                        Description = se.Description,
-                        SeasonNumber = se.SeasonNumber,
-                        Episodes = [.. se.Episodes.Select(e => new EpisodeDto {
-                            Id =e.Id,
-                            Title = e.Title,
-                            Description =e.Description,
-                            DurationInSeconds = e.DurationInSeconds,
-                        })],
-                    })],
-            })];
-
-        }
         public async Task<SeriesDto?> GetAsync(int id)
         {
             SeriesEntity? entity = await seriesRepository.GetAsync(id);
@@ -70,6 +43,40 @@ namespace VideoOnDemand.Services
             }
             return null;
         }
+
+        public async Task<List<SeriesDto>> GetRangeAsync(SeriesSearchDto seriesSearchDto)
+        {
+            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearchDto.Highlight, seriesSearchDto.Genres);
+
+            return [.. entities.Select(s => new SeriesDto
+            {
+                Id = s.Id,
+                Title = s.TitleEntity.Title,
+                Description = s.TitleEntity.Description,
+                ImageUrl = s.TitleEntity.ImageUrl,
+                Release = s.TitleEntity.ReleaseDate,
+                Highlight = s.TitleEntity.Highlight,
+                Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
+                Seasons = [.. s.Seasons.Select(se => new SeasonDto {
+                        Id = se.Id,
+                        Title = se.Title,
+                        Description = se.Description,
+                        SeasonNumber = se.SeasonNumber,
+                        Episodes = [.. se.Episodes.Select(e => new EpisodeDto {
+                            Id =e.Id,
+                            Title = e.Title,
+                            Description =e.Description,
+                            DurationInSeconds = e.DurationInSeconds,
+                        })],
+                    })],
+            })];
+        }
+
+        public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearchDto)
+        {
+            return await seriesRepository.GetListAsync();
+        }
+
         public async Task AddAsync(SeriesAddDto dto)
         {
             SeriesEntity entity = new()

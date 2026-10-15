@@ -12,6 +12,8 @@ import { MediaCreatorComponent } from './features/dashboard/pages/media-creator/
 import { VideoNotFoundComponent } from './features/error/pages/video-not-found/video-not-found.component';
 import { MovieListComponent } from './features/dashboard/pages/movie-list/movie-list.component';
 import { MovieEditorComponent } from './features/dashboard/pages/movie-editor/movie-editor.component';
+import { SeriesListComponent } from './features/dashboard/pages/series-list/series-list.component';
+import { SeriesEditorComponent } from './features/dashboard/pages/series-editor/series-editor.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -39,6 +41,8 @@ export const routes: Routes = [
       { path: 'media-creator', component: MediaCreatorComponent },
       { path: 'movie-list', component: MovieListComponent },
       { path: 'movie-editor', component: MovieEditorComponent },
+      { path: 'series-list', component: SeriesListComponent },
+      { path: 'series-editor', component: SeriesEditorComponent },
     ],
   },
   { path: 'search', component: SearchSummaryComponent },

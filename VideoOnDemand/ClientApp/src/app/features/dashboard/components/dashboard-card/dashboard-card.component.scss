@@ -4,6 +4,9 @@
   background-color: greenyellow;
   border-radius: 25px;
   padding: 0;
+  background: white;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 
   &:hover {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);

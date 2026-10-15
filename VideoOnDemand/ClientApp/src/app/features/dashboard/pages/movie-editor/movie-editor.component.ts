@@ -45,7 +45,7 @@ export class MovieEditorComponent {
     description: ['', Validators.required],
     imageUrl: ['', Validators.required],
     releaseDate: [new Date(), Validators.required],
-    highLight: [HighlightType.None, Validators.required],
+    highlight: [HighlightType.None, Validators.required],
     genreNames: this.fb.control<string[]>([]),
     durationInSeconds: [0, [
       Validators.required,
@@ -86,7 +86,7 @@ export class MovieEditorComponent {
         description: this.movie.description,
         imageUrl: this.movie.imageUrl,
         releaseDate: toDate(this.movie.releaseDate),
-        highLight: this.movie.highlight,
+        highlight: this.movie.highlight,
         genreNames: this.movie.genres,
         durationInSeconds: this.movie.durationInSeconds
       });

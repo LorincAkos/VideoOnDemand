@@ -6,6 +6,10 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MovieListDto } from '../../../../shared/dto/MovieListDto';
+import { DialogService } from '../../../../core/services/dialog.service';
+import { filter } from 'rxjs';
+import { MediaFileStatus } from '../../../../shared/enums/MediaFileStatus';
 
 @Component({
   selector: 'app-movie-list',
@@ -16,7 +20,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 export class MovieListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  dataSource = new MatTableDataSource<MovieDto>();
+  dataSource = new MatTableDataSource<MovieListDto>();
   displayedColumns: string[] = [
     'id',
     'title',
@@ -27,15 +31,22 @@ export class MovieListComponent implements OnInit, AfterViewInit {
     'delete',
   ];
   movieSearch: MovieSearchDto = new MovieSearchDto();
+  mediaFileStatus = MediaFileStatus;
 
-  constructor(private readonly httpService: HttpService,
+  constructor(
+    private readonly httpService: HttpService,
     private readonly router: Router,
-    private readonly route: ActivatedRoute,) { }
+    private readonly route: ActivatedRoute,
+    private readonly dialogService: DialogService,
+  ) {}
 
   ngOnInit(): void {
-    this.httpService.getMovieRange(this.movieSearch).subscribe({
+    this.httpService.getMovieList(this.movieSearch).subscribe({
       next: (movies) => {
-        this.dataSource.data = movies;
+        // this.dataSource.data = movies;
+        const t = movies;
+        t[0].mediaFile = MediaFileStatus.Uploaded;
+        this.dataSource.data = t;
       },
     });
   }
@@ -51,11 +62,25 @@ export class MovieListComponent implements OnInit, AfterViewInit {
     });
   }
   onEditClick(id: number) {
-    this.router.navigate(["/dashboard/movie-editor"], {
+    this.router.navigate(['/dashboard/movie-editor'], {
       queryParams: { ...this.route.snapshot.queryParams, id },
-    })
+    });
   }
-  onNewRecordClick(){
-    this.router.navigate(["/dashboard/movie-editor"])
+  onNewRecordClick() {
+    this.router.navigate(['/dashboard/movie-editor']);
+  }
+  uploadFile(id: number) {
+    this.dialogService.openMediaUpload(id).subscribe({
+      next: (success) => {
+        if (success) {
+          console.log('Uploaded successfully.')
+        } else {
+          console.log('Upload failed or cancelled');
+        }
+      },
+      error: (error) => {
+        console.error('Dialog observable error:', error);
+      },
+    });
   }
 }

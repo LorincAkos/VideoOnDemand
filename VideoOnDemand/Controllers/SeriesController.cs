@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VideoOnDemand.Models.DTOs.Movie;
 using VideoOnDemand.Models.DTOs.Series;
 using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
@@ -30,6 +31,13 @@ namespace VideoOnDemand.Controllers
                 return NotFound();
             }
 
+            return Ok(result);
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> GetList(SeriesSearchDto seriesSearchDto)
+        {
+            List<SeriesListDto> result = await seriesService.GetListAsync(seriesSearchDto);
             return Ok(result);
         }
 
