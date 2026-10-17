@@ -1,5 +1,12 @@
 import { Component, inject } from '@angular/core';
-import { FormBuilder, Validators, FormGroup, FormArray, ReactiveFormsModule } from '@angular/forms';
+import {
+  FormBuilder,
+  Validators,
+  FormGroup,
+  FormArray,
+  ReactiveFormsModule,
+  FormControl,
+} from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SeriesAddDto } from '../../../../shared/dto/SeriesAddDto';
 import { SeriesDto } from '../../../../shared/dto/SeriesDto';
@@ -17,10 +24,26 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { SeasonDto } from '../../../../shared/dto/SeasonDto';
 import { EpisodeDto } from '../../../../shared/dto/EpisodeDto';
+import { Observable, concatMap, forkJoin, of, retry } from 'rxjs';
+import {
+  EpisodeForm,
+  EpisodeFormValue,
+  SeasonForm,
+  SeasonFormValue,
+  SeriesForm,
+} from './series-form.types';
+import {
+  episodeFormToEpisodeAddDto,
+  episodeFormToEpisodeUpdateDto,
+  seasonFormToSeasonAddDto,
+  seasonFormToSeasonUpdateDto,
+  seriesFormtoSeriesAddDto,
+} from './series-form.utils';
 
 @Component({
   selector: 'app-series-editor',
-  imports: [ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
@@ -28,54 +51,56 @@ import { EpisodeDto } from '../../../../shared/dto/EpisodeDto';
     MatCardModule,
     MatSelectModule,
     MatDatepickerModule,
-    MatNativeDateModule],
+    MatNativeDateModule,
+  ],
   templateUrl: './series-editor.component.html',
-  styleUrl: './series-editor.component.scss'
+  styleUrl: './series-editor.component.scss',
 })
 export class SeriesEditorComponent {
   private fb = inject(FormBuilder);
   readonly HighlightType = HighlightType;
-  highlightTypes = Object.values(HighlightType)
-    .filter(value => typeof value === 'number');
+  highlightTypes = Object.values(HighlightType).filter(
+    (value) => typeof value === 'number',
+  );
 
-  genreList: GenreDto[] = []
+  genreList: GenreDto[] = [];
 
   seriesId: number | undefined = undefined;
   series: SeriesDto | undefined = undefined;
 
-  seriesForm = this.fb.group({
+  seriesForm: SeriesForm = this.fb.nonNullable.group({
     title: ['', Validators.required],
     description: ['', Validators.required],
     imageUrl: ['', Validators.required],
     releaseDate: [new Date(), Validators.required],
     highlight: [HighlightType.None, Validators.required],
-    genreNames: this.fb.control<string[]>([]),
-    seasons: this.fb.array<FormGroup>([])
+    genreNames: this.fb.nonNullable.control<string[]>([]),
+    seasons: this.fb.array<SeasonForm>([]),
   });
 
   constructor(
     private readonly httpService: HttpService,
-    private readonly route: ActivatedRoute,) {
-  }
+    private readonly route: ActivatedRoute,
+  ) {}
   ngOnInit(): void {
     this.httpService.getGenreRange().subscribe({
       next: (genres) => {
         this.genreList = genres;
       },
-    })
+    });
 
-    this.seriesId = Number(this.route.snapshot.paramMap.get('id'))
-    if (!this.seriesId) {
+    this.seriesId = Number(this.route.snapshot.paramMap.get('id'));
+    if (this.seriesId === null) {
       return;
     }
 
     this.httpService.getSeriesById(this.seriesId).subscribe({
       next: (series) => {
         this.series = series;
-        console.log(series)
+        console.log(series);
         this.formSetter();
-      }
-    })
+      },
+    });
   }
 
   get seasons(): FormArray {
@@ -84,14 +109,14 @@ export class SeriesEditorComponent {
 
   formSetter() {
     if (this.series) {
-      console.log(this.series.releaseDate)
+      console.log(this.series.releaseDate);
       this.seriesForm.patchValue({
         title: this.series.title,
         description: this.series.description,
         imageUrl: this.series.imageUrl,
         releaseDate: toDate(this.series.releaseDate),
         highlight: this.series.highlight,
-        genreNames: this.series.genres
+        genreNames: this.series.genres,
       });
 
       this.seasons.clear();
@@ -104,33 +129,34 @@ export class SeriesEditorComponent {
     }
   }
 
-  createSeason(season?: SeasonDto, seasonNumber?: number): FormGroup {
-    return this.fb.group({
-      id: [season?.id ?? null as number | null],
+  createSeason(season?: SeasonDto, seasonNumber?: number): SeasonForm {
+    return this.fb.nonNullable.group({
+      id: this.fb.control<number | null>(season?.id ?? null),
       seasonNumber: [
-        season?.seasonNumber ?? seasonNumber,
-        [Validators.required, Validators.min(1)]
+        season?.seasonNumber ?? seasonNumber ?? 1,
+        [Validators.required, Validators.min(1)],
       ],
       title: [season?.title ?? '', Validators.required],
       description: [season?.description ?? ''],
-      episodes: this.fb.array<FormGroup>(
-        season?.episodes.map(e => this.createEpisode(e)) ?? [])
+      episodes: this.fb.array<EpisodeForm>(
+        season?.episodes.map((e) => this.createEpisode(e)) ?? [],
+      ),
     });
   }
 
-  createEpisode(episode?: EpisodeDto, episodeNumber?: number): FormGroup {
-    return this.fb.group({
-      id: [episode?.id ?? null as number | null],
+  createEpisode(episode?: EpisodeDto, episodeNumber?: number): EpisodeForm {
+    return this.fb.nonNullable.group({
+      id: this.fb.control<number | null>(episode?.id ?? null),
       episodeNumber: [
-        episode?.episodeNumber ?? episodeNumber,
-        [Validators.required, Validators.min(1)]
+        episode?.episodeNumber ?? episodeNumber ?? 1,
+        [Validators.required, Validators.min(1)],
       ],
       title: [episode?.title ?? '', Validators.required],
       description: [episode?.description ?? ''],
       durationInSeconds: [
         episode?.durationInSeconds ?? 0,
-        [Validators.required, Validators.min(1)]
-      ]
+        [Validators.required, Validators.min(1)],
+      ],
     });
   }
 
@@ -143,21 +169,73 @@ export class SeriesEditorComponent {
   }
 
   getEpisodes(seasonIndex: number): FormArray {
-    return this.seasons
-      .at(seasonIndex)
-      .get('episodes') as FormArray;
+    return this.seasons.at(seasonIndex).get('episodes') as FormArray;
   }
 
   addEpisode(seasonIndex: number): void {
     const episodes = this.getEpisodes(seasonIndex);
 
-    episodes.push(
-      this.createEpisode(undefined, episodes.length + 1)
-    );
+    episodes.push(this.createEpisode(undefined, episodes.length + 1));
   }
 
   removeEpisode(seasonIndex: number, episodeIndex: number): void {
     this.getEpisodes(seasonIndex).removeAt(episodeIndex);
+  }
+
+  private genreCompare(a: string[] | null, b: string[]): boolean {
+    if (!a) {
+      return false;
+    }
+    return (
+      a.length === b.length &&
+      [...a].sort().every((genre, index) => genre === [...b].sort()[index])
+    );
+  }
+
+  isSeriesDataModified(): boolean {
+    const form = this.seriesForm.getRawValue();
+    if (!this.series) return false;
+
+    return (
+      form.title !== this.series.title ||
+      form.description !== this.series.description ||
+      form.imageUrl !== this.series.imageUrl ||
+      form.releaseDate?.getTime() !==
+        toDate(this.series.releaseDate).getTime() ||
+      form.highlight !== this.series.highlight ||
+      !this.genreCompare(form.genreNames, this.series.genres)
+    );
+  }
+
+  isSeasonModified(form: SeasonFormValue): boolean {
+    if (form.id === null) return false;
+    const original = this.series!.seasons.find((s) => s.id === form.id);
+
+    if (!original) return false;
+
+    return (
+      form.seasonNumber !== original.seasonNumber ||
+      form.title !== original.title ||
+      form.description !== original.description
+    );
+  }
+
+  isEpisodeModified(
+    form: EpisodeFormValue,
+    episodeList: Map<number, EpisodeDto>,
+  ): boolean {
+    if (form.id === null) return false;
+
+    const original = episodeList.get(form.id);
+
+    if (!original) return false;
+
+    return (
+      form.title !== original.title ||
+      form.description !== original.description ||
+      form.episodeNumber !== original.episodeNumber ||
+      form.durationInSeconds !== original.durationInSeconds
+    );
   }
 
   submit(): void {
@@ -166,31 +244,99 @@ export class SeriesEditorComponent {
       return;
     }
 
-    const formValue = this.seriesForm.getRawValue();
-    const dto = { ...formValue, releaseDate: formatDate(formValue.releaseDate!) } as SeriesAddDto;
-
-    console.log(dto);
-
     if (!this.series) {
+      const dto = seriesFormtoSeriesAddDto(this.seriesForm.getRawValue());
+
       this.httpService.addSeries(dto).subscribe({
         next: () => {
-          console.log("Successful add")
+          console.log('Successful add');
         },
         error: (err) => {
           console.error('Failed to add series:', err);
-        }
-      });;
+        },
+      });
       return;
     }
 
+    //NOTE: Updateing the series by checking changes bettween the form and the original series data
+    const updateRequests: Observable<unknown>[] = [];
+    const addRequests: Observable<unknown>[] = [];
+    const deleteRequests: Observable<unknown>[] = [];
+
+    const execute = (requests: Observable<unknown>[]) =>
+      requests.length > 0 ? forkJoin(requests) : of([]);
+
     //Check for modified series data
+    if (this.isSeriesDataModified()) {
+      console.log('series metadata modified');
+    }
 
     //Filter for modified seasons then update: make formValue.seasons to SeasonUpdateDto and filter for null ids, since the update dto has ids
+    const seasonForms = this.seriesForm.controls.seasons.getRawValue();
+    seasonForms
+      .filter((s) => s.id !== null && this.isSeasonModified(s))
+      .forEach((s) => {
+        updateRequests.push(
+          this.httpService.updateSeason(s.id!, seasonFormToSeasonUpdateDto(s)),
+        );
+      });
 
     //Filter for newly added seasons then add
+    seasonForms
+      .filter((s) => s.id === null)
+      .forEach((s) =>
+        addRequests.push(
+          this.httpService.addSeason(
+            this.seriesId!,
+            seasonFormToSeasonAddDto(s),
+          ),
+        ),
+      );
 
     //Filter for modified episodes then update
+    const originalEpisodes = new Map(
+      this.series!.seasons.flatMap((s) => s.episodes).map(
+        (e) => [e.id, e] as const,
+      ),
+    );
+
+    seasonForms
+      .filter((s) => s !== null)
+      .flatMap((s) => s.episodes)
+      .filter(
+        (e) => e.id !== null && this.isEpisodeModified(e, originalEpisodes),
+      )
+      .forEach((e) =>
+        updateRequests.push(
+          this.httpService.updateEpisode(
+            e.id!,
+            episodeFormToEpisodeUpdateDto(e),
+          ),
+        ),
+      );
 
     //Filter for newly added episodes then add
+    seasonForms
+      .filter((s) => s.id !== null)
+      .forEach((s) => {
+        s.episodes
+          .filter((e) => e.id === null)
+          .forEach((e) =>
+            addRequests.push(
+              this.httpService.addEpisode(s.id!, episodeFormToEpisodeAddDto(e)),
+            ),
+          );
+      });
+
+    //Api call
+    execute(deleteRequests)
+      .pipe(
+        concatMap(() => execute(updateRequests)),
+        concatMap(() => execute(addRequests)),
+      )
+      .subscribe({
+        next: () => console.log('Update saved successfully.'),
+        error: (err) => console.log('Update failed: ' + err),
+      });
   }
 }

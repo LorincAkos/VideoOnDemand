@@ -43,11 +43,11 @@ export class SeriesListComponent {
   ngOnInit(): void {
     this.httpService.getSeriesList(this.seriesSearch).subscribe({
       next: (series) => {
-        // this.dataSource.data = series;
-        const x = series;
-        x[0].mediaFile = MediaFileStatus.Uploaded;
-        x[1].mediaFile = MediaFileStatus.Missing;
-        this.dataSource.data = x;
+        this.dataSource.data = series;
+        // const x = series;
+        // x[0].mediaFile = MediaFileStatus.Uploaded;
+        // x[1].mediaFile = MediaFileStatus.Missing;
+        // this.dataSource.data = x;
       },
     });
   }

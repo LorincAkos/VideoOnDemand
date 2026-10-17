@@ -1,5 +1,5 @@
-﻿using VideoOnDemand.Models.DTOs;
-using VideoOnDemand.Models.DTOs.Episode;
+﻿using VideoOnDemand.Models.DTOs.Episode;
+using VideoOnDemand.Models.DTOs.Genre;
 using VideoOnDemand.Models.Entities;
 using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
@@ -13,16 +13,16 @@ namespace VideoOnDemand.Services
         {
             List<GenreEntity> genres = await genreRepository.GetRangeAsync();
 
-            return [.. genres.Select(g => new GenreDto { Name = g.Name})];
+            return [.. genres.Select(g => new GenreDto { Id = g.Id, Name = g.Name })];
         }
 
-        public async Task AddAsync(GenreDto dto)
+        public async Task AddAsync(GenreEditDto dto)
         {
             GenreEntity entity = new() { Name = dto.Name };
             await genreRepository.AddAsync(entity);
         }
 
-        public async Task<bool> UpdateAsync(int id, GenreDto dto)
+        public async Task<bool> UpdateAsync(int id, GenreEditDto dto)
         {
             GenreEntity? entity = await genreRepository.GetAsync(id);
 

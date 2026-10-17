@@ -43,10 +43,10 @@ export class MovieListComponent implements OnInit, AfterViewInit {
   ngOnInit(): void {
     this.httpService.getMovieList(this.movieSearch).subscribe({
       next: (movies) => {
-        // this.dataSource.data = movies;
-        const t = movies;
-        t[0].mediaFile = MediaFileStatus.Uploaded;
-        this.dataSource.data = t;
+        this.dataSource.data = movies;
+        // const t = movies;
+        // t[0].mediaFile = MediaFileStatus.Uploaded;
+        // this.dataSource.data = t;
       },
     });
   }

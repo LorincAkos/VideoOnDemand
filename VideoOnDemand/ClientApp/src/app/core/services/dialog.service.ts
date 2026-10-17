@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import { MediaUploadDialogComponent } from '../../features/dashboard/components/media-upload-dialog/media-upload-dialog.component';
+import { DeleteDialogComponent } from '../../features/dashboard/components/delete-dialog/delete-dialog.component';
 
 @Injectable({
   providedIn: 'root',
@@ -17,5 +18,15 @@ export class DialogService {
         boolean
       >(MediaUploadDialogComponent, { width: '500px', data: { id }, disableClose: true })
       .afterClosed();
+  }
+
+  openDeleteConfirmation(): Observable<boolean> {
+    return this.dialog
+      .open<DeleteDialogComponent, boolean>(DeleteDialogComponent, {
+        width: '200px',
+        disableClose: false,
+      })
+      .afterClosed()
+      .pipe(map((result) => result ?? false));
   }
 }

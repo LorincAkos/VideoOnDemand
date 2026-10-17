@@ -7,25 +7,29 @@ import { TitleType } from '../../../../shared/enums/TitleType';
   selector: 'app-dashboard-summary',
   imports: [DashboardCardComponent],
   templateUrl: './dashboard-summary.component.html',
-  styleUrl: './dashboard-summary.component.scss'
+  styleUrl: './dashboard-summary.component.scss',
 })
 export class DashboardSummaryComponent {
-titleType = TitleType;
+  titleType = TitleType;
   constructor(
     private readonly router: Router,
-    private readonly route: ActivatedRoute,) {
-  }
+    private readonly route: ActivatedRoute,
+  ) {}
 
   onMediaCreateClick() {
-    this.router.navigate(["/dashboard/media-creator"], {})
+    this.router.navigate(['/dashboard/media-creator'], {});
   }
-  
-  onListClick(type:TitleType){
+
+  onListClick(type: TitleType) {
     if (type == this.titleType.Movie) {
-      this.router.navigate(["/dashboard/movie-list"])
+      this.router.navigate(['/dashboard/movie-list']);
     }
-    if(type == this.titleType.Series){
-      this.router.navigate(["/dashboard/series-list"])
+    if (type == this.titleType.Series) {
+      this.router.navigate(['/dashboard/series-list']);
     }
+  }
+
+  onGenreClick() {
+    this.router.navigate(['/dashboard/genre-list']);
   }
 }

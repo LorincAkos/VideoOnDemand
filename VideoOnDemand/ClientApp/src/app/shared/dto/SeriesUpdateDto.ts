@@ -1,3 +1,5 @@
+import { HighlightType } from "../enums/HighlightType";
+
 export interface SeriesUpdateDto{
         title:string;
         description:string;
