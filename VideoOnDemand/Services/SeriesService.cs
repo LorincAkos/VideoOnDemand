@@ -35,6 +35,7 @@ namespace VideoOnDemand.Services
                         Episodes = [.. se.Episodes.Select(e => new EpisodeDto {
                             Id =e.Id,
                             Title = e.Title,
+                            EpisodeNumber = e.EpisodeNumber,
                             Description =e.Description,
                             DurationInSeconds = e.DurationInSeconds,
                         })],
@@ -65,6 +66,7 @@ namespace VideoOnDemand.Services
                         Episodes = [.. se.Episodes.Select(e => new EpisodeDto {
                             Id =e.Id,
                             Title = e.Title,
+                            EpisodeNumber = e.EpisodeNumber,
                             Description =e.Description,
                             DurationInSeconds = e.DurationInSeconds,
                         })],
@@ -102,7 +104,8 @@ namespace VideoOnDemand.Services
                         Title=e.Title,
                         Description = e.Description,
                         EpisodeNumber=e.EpisodeNumber,
-                        DurationInSeconds = e.DurationInSeconds
+                        DurationInSeconds = e.DurationInSeconds,
+                        MediaAsset = new(),
                     })],
                 })],
             };

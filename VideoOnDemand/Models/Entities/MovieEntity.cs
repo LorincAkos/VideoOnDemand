@@ -9,6 +9,6 @@ namespace VideoOnDemand.Models.Entities
         public int DurationInSeconds { get; set; }
 
         public TitleEntity TitleEntity { get; set; } = null!;
-        public MediaAssetEntity? MediaAsset {  get; set; }
+        public MediaAssetEntity MediaAsset { get; set; } = null!;
     }
 }

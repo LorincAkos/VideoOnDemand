@@ -1,12 +1,12 @@
 import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { HttpService } from '../../../../core/services/http.service';
-import { MovieDto } from '../../../../shared/dto/MovieDto';
-import { MovieSearchDto } from '../../../../shared/dto/MovieSearchDto';
+import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
+import { MovieSearchDto } from '../../../../shared/dto/movie/MovieSearchDto';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, Router } from '@angular/router';
-import { MovieListDto } from '../../../../shared/dto/MovieListDto';
+import { MovieListDto } from '../../../../shared/dto/movie/MovieListDto';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { filter } from 'rxjs';
 import { MediaFileStatus } from '../../../../shared/enums/MediaFileStatus';
@@ -56,10 +56,19 @@ export class MovieListComponent implements OnInit, AfterViewInit {
   }
 
   onDeleteClick(id: number) {
-    this.httpService.deleteMovie(id).subscribe({
-      next: () => console.log('Deleted successfully.'),
-      error: (err) => console.error(err),
-    });
+    this.dialogService.openDeleteConfirmation().subscribe({
+      next: result => {
+        if (result) {
+          this.httpService.deleteMovie(id).subscribe({
+            next: () => console.log('Deleted successfully.'),
+            error: (err) => console.error(err),
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Delete dialog error:', error);
+      },
+    })
   }
   onEditClick(id: number) {
     this.router.navigate(['/dashboard/movie-editor'], {

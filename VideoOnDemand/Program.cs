@@ -6,6 +6,7 @@ using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
+using Lib.Services;
 
 namespace VideoOnDemand
 {
@@ -50,6 +51,8 @@ namespace VideoOnDemand
             builder.Services.AddScoped<ISeasonRepository, SeasonRepository>();
             builder.Services.AddScoped<IEpisodeRepository, EpisodeRepository>();
             builder.Services.AddScoped<IGenreRepository, GenreRepository>();
+            builder.Services.AddScoped<IUploadRepository, UploadRepository>();
+            builder.Services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
 
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IMovieService,MovieService>();
@@ -57,6 +60,9 @@ namespace VideoOnDemand
             builder.Services.AddScoped<ISeasonService,SeasonService>();
             builder.Services.AddScoped<IEpisodeService,EpisodeService>();
             builder.Services.AddScoped<IGenreService, GenreService>();
+            builder.Services.AddScoped<IUploadService, UploadService>();
+
+            builder.Services.AddSingleton<VideoPathService>();
 
             var app = builder.Build();
 

@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { SeriesDto } from '../../../../shared/dto/SeriesDto';
+import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { Router, ActivatedRoute } from '@angular/router';
 
 @Component({

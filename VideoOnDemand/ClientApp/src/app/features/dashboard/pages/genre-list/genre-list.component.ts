@@ -5,10 +5,7 @@ import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { HttpService } from '../../../../core/services/http.service';
-import { MovieListDto } from '../../../../shared/dto/MovieListDto';
-import { MovieSearchDto } from '../../../../shared/dto/MovieSearchDto';
-import { MediaFileStatus } from '../../../../shared/enums/MediaFileStatus';
-import { GenreDto } from '../../../../shared/dto/GenreDto';
+import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 
 @Component({
   selector: 'app-genre-list',

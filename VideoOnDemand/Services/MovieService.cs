@@ -57,7 +57,8 @@ namespace VideoOnDemand.Services
                 Title = m.TitleEntity.Title,
                 ReleaseDate = m.TitleEntity.ReleaseDate,
                 Genres = [.. m.TitleEntity.Genres.Select(g => g.Name)],
-                MediaFile = string.IsNullOrEmpty(m.MediaAsset?.HlsPath) ? MediaFileStatus.None : MediaFileStatus.Uploaded
+                MediaAssetId = m.MediaAsset.Id,
+                MediaFile = m.MediaAsset.Status == MediaAssetStatus.NoFile ? MediaFileStatus.None : MediaFileStatus.Uploaded
             })];
         }
 
@@ -66,7 +67,7 @@ namespace VideoOnDemand.Services
             MovieEntity entity = new()
             {
                 DurationInSeconds = dto.DurationInSeconds,
-                TitleEntity = new TitleEntity
+                TitleEntity = new()
                 {
                     Title = dto.Title,
                     Description = dto.Description,
@@ -75,7 +76,9 @@ namespace VideoOnDemand.Services
                     Type = TitleType.Movie,
                     Highlight = dto.Highlight,
                     Genres = await genreRepository.GetByNameAsync(dto.GenreNames),
-                }
+                },
+                MediaAsset = new() { }
+
             };
 
             await movieRepository.AddAsync(entity);

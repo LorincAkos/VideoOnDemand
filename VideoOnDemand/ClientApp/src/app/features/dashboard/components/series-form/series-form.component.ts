@@ -7,7 +7,7 @@ import {
   FormArray,
 } from '@angular/forms';
 import { HttpService } from '../../../../core/services/http.service';
-import { GenreDto } from '../../../../shared/dto/GenreDto';
+import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -19,7 +19,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { SeriesAddDto } from '../../../../shared/dto/SeriesAddDto';
 import { formatDate } from '../../../../shared/utils/utils';
-import { SeriesDto } from '../../../../shared/dto/SeriesDto';
+import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { ActivatedRoute } from '@angular/router';
 import { SeasonFormComponent } from '../season-form/season-form.component';
 

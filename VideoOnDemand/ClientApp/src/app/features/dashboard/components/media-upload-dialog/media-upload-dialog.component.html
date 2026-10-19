@@ -4,7 +4,7 @@
   <input
     type="file"
     accept="video/*"
-    [disabled]="uploading"
+    [disabled]="isUploading"
     (change)="onFileSelected($event)"
   />
 
@@ -16,7 +16,7 @@
 <mat-dialog-actions align="end">
   <button
     mat-button
-    [disabled]="uploading"
+    [disabled]="isUploading"
     (click)="onCloseClick()"
   >
     Cancel
@@ -24,9 +24,13 @@
 
   <button
     mat-flat-button
-    [disabled]="!selectedFile || uploading"
+    [disabled]="!selectedFile || isUploading"
     (click)="upload()"
   >
-    {{ uploading ? 'Uploading...' : 'Upload' }}
+    {{ isUploading ? 'Uploading...' : 'Upload' }}
   </button>
 </mat-dialog-actions>
+
+@if (isUploading) {
+  <mat-progress-bar [mode]="progressBarMode" [value]="uploadProgress"></mat-progress-bar>
+}

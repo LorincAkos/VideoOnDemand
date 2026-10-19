@@ -1,24 +1,24 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { firstValueFrom, Observable } from 'rxjs';
-import { SeriesDto } from '../../shared/dto/SeriesDto';
-import { SeriesAddDto } from '../../shared/dto/SeriesAddDto';
-import { GenreDto } from '../../shared/dto/GenreDto';
-import { MovieDto } from '../../shared/dto/MovieDto';
-import { MovieSearchDto } from '../../shared/dto/MovieSearchDto';
-import { MovieAddDto } from '../../shared/dto/MovieAddDto';
-import { SeriesSearchDto } from '../../shared/dto/SeriesSearchDto';
-import { MovieUpdateDto } from '../../shared/dto/MovieUpdateDto';
-import { SeriesUpdateDto } from '../../shared/dto/SeriesUpdateDto';
-import { SeasonDto } from '../../shared/dto/SeasonDto';
-import { SeasonAddDto } from '../../shared/dto/SeasonAddDto';
-import { SeasonUpdateDto } from '../../shared/dto/SeasonUpdateDto';
-import { EpisodeDto } from '../../shared/dto/EpisodeDto';
-import { EpisodeAddDto } from '../../shared/dto/EpisodeAddDto';
-import { EpisodeUpdateDto } from '../../shared/dto/EpisodeUpdateDto';
-import { MovieListDto } from '../../shared/dto/MovieListDto';
-import { SeriesListDto } from '../../shared/dto/SeriesListDto';
-import { GenreEditDto } from '../../shared/dto/GenreEditDto';
+import { SeriesDto } from '../../shared/dto/series/SeriesDto';
+import { SeriesAddDto } from '../../shared/dto/series/SeriesAddDto';
+import { GenreDto } from '../../shared/dto/genre/GenreDto';
+import { MovieDto } from '../../shared/dto/movie/MovieDto';
+import { MovieSearchDto } from '../../shared/dto/movie/MovieSearchDto';
+import { MovieAddDto } from '../../shared/dto/movie/MovieAddDto';
+import { SeriesSearchDto } from '../../shared/dto/series/SeriesSearchDto';
+import { MovieUpdateDto } from '../../shared/dto/movie/MovieUpdateDto';
+import { SeriesUpdateDto } from '../../shared/dto/series/SeriesUpdateDto';
+import { SeasonDto } from '../../shared/dto/season/SeasonDto';
+import { SeasonAddDto } from '../../shared/dto/season/SeasonAddDto';
+import { SeasonUpdateDto } from '../../shared/dto/season/SeasonUpdateDto';
+import { EpisodeDto } from '../../shared/dto/episode/EpisodeDto';
+import { EpisodeAddDto } from '../../shared/dto/episode/EpisodeAddDto';
+import { EpisodeUpdateDto } from '../../shared/dto/episode/EpisodeUpdateDto';
+import { MovieListDto } from '../../shared/dto/movie/MovieListDto';
+import { SeriesListDto } from '../../shared/dto/series/SeriesListDto';
+import { GenreEditDto } from '../../shared/dto/genre/GenreEditDto';
 
 @Injectable({
   providedIn: 'root',

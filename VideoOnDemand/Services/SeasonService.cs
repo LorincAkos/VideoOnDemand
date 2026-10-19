@@ -79,6 +79,7 @@ namespace VideoOnDemand.Services
                     Description= e.Description,
                     EpisodeNumber= e.EpisodeNumber,
                     DurationInSeconds = e.DurationInSeconds,
+                    MediaAsset = new(),
                 })],
             };
 

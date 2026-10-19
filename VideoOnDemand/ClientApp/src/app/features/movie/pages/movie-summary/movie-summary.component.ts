@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { MovieCardComponent } from "../../components/movie-card/movie-card.component";
 import { CatalogDto } from '../../../../shared/dto/catalogDto';
-import { MovieDto } from '../../../../shared/dto/MovieDto';
+import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 import { HttpService } from '../../../../core/services/http.service';
-import { MovieSearchDto } from '../../../../shared/dto/MovieSearchDto';
+import { MovieSearchDto } from '../../../../shared/dto/movie/MovieSearchDto';
 
 @Component({
   selector: 'app-movie-summary',

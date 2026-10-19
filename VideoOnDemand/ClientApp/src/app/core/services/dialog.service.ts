@@ -23,7 +23,8 @@ export class DialogService {
   openDeleteConfirmation(): Observable<boolean> {
     return this.dialog
       .open<DeleteDialogComponent, boolean>(DeleteDialogComponent, {
-        width: '200px',
+        width: '400px',
+        height:'150px',
         disableClose: false,
       })
       .afterClosed()

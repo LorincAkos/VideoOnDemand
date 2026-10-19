@@ -53,6 +53,7 @@ namespace VideoOnDemand.Services
                 EpisodeNumber = dto.EpisodeNumber,
                 Description = dto.Description,
                 DurationInSeconds = dto.DurationInSeconds,
+                MediaAsset = new()
             };
 
             await episodeRepository.AddAsync(entity);

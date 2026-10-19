@@ -34,28 +34,28 @@ namespace VideoOnDemand.Repositories
 
         public async Task<List<SeriesListDto>> GetListAsync()
         {
-            var series = await context.Series
+
+            return [.. (await context.Series
                 .Select(s => new
                 {
                     s.Id,
                     s.TitleEntity.Title,
-
+                    Genres = s.TitleEntity.Genres.Select(g => g.Name),
+                    s.TitleEntity.ReleaseDate,
                     TotalEpisodes = s.Seasons
                         .SelectMany(se => se.Episodes)
                         .Count(),
 
                     UploadedEpisodes = s.Seasons
                         .SelectMany(se => se.Episodes)
-                        .Count(e => e.MediaAsset != null &&
-                                    e.MediaAsset.HlsPath != null &&
-                                    e.MediaAsset.HlsPath != "")
+                        .Count(e => e.MediaAsset.Status != MediaAssetStatus.NoFile )
                 })
-                .ToListAsync();
-
-            return [.. series.Select(s => new SeriesListDto
+                .ToListAsync()).Select(s => new SeriesListDto
             {
                 Id = s.Id,
                 Title = s.Title,
+                ReleaseDate = s.ReleaseDate,
+                Genres = [.. s.Genres],
                 MediaFile =
                     s.UploadedEpisodes == 0
                         ? MediaFileStatus.None

@@ -1,9 +1,9 @@
-import { EpisodeAddDto } from '../../../../shared/dto/EpisodeAddDto';
-import { EpisodeUpdateDto } from '../../../../shared/dto/EpisodeUpdateDto';
-import { SeasonAddDto } from '../../../../shared/dto/SeasonAddDto';
-import { SeasonUpdateDto } from '../../../../shared/dto/SeasonUpdateDto';
-import { SeriesAddDto } from '../../../../shared/dto/SeriesAddDto';
-import { SeriesUpdateDto } from '../../../../shared/dto/SeriesUpdateDto';
+import { EpisodeAddDto } from '../../../../shared/dto/episode/EpisodeAddDto';
+import { EpisodeUpdateDto } from '../../../../shared/dto/episode/EpisodeUpdateDto';
+import { SeasonAddDto } from '../../../../shared/dto/season/SeasonAddDto';
+import { SeasonUpdateDto } from '../../../../shared/dto/season/SeasonUpdateDto';
+import { SeriesAddDto } from '../../../../shared/dto/series/SeriesAddDto';
+import { SeriesUpdateDto } from '../../../../shared/dto/series/SeriesUpdateDto';
 import { formatDate } from '../../../../shared/utils/utils';
 import {
   EpisodeFormValue,

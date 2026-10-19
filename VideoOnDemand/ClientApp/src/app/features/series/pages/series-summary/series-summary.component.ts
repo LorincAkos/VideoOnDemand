@@ -1,10 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpService } from '../../../../core/services/http.service';
-import { SeriesDto } from '../../../../shared/dto/SeriesDto';
+import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { MovieCardComponent } from '../../../movie/components/movie-card/movie-card.component';
 import { SeriesCardComponent } from '../../components/series-card/series-card.component';
-import { SeriesSearchDto } from '../../../../shared/dto/SeriesSearchDto';
+import { SeriesSearchDto } from '../../../../shared/dto/series/SeriesSearchDto';
 
 @Component({
   selector: 'app-series-summary',

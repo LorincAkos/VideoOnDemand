@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelect, MatOption } from '@angular/material/select';
-import { SeasonDto } from '../../dto/SeasonDto';
+import { SeasonDto } from '../../dto/season/SeasonDto';
 import { min } from 'rxjs';
 
 @Component({

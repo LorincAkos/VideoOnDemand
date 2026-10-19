@@ -1,8 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpService } from '../../../../core/services/http.service';
-import { GenreDto } from '../../../../shared/dto/GenreDto';
-import { MovieAddDto } from '../../../../shared/dto/MovieAddDto';
+import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
+import { MovieAddDto } from '../../../../shared/dto/movie/MovieAddDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
 import { formatDate, toDate } from '../../../../shared/utils/utils';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,7 +14,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute } from '@angular/router';
-import { MovieDto } from '../../../../shared/dto/MovieDto';
+import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 
 @Component({
   selector: 'app-movie-editor',

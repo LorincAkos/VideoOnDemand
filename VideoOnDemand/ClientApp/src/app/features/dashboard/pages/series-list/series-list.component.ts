@@ -4,10 +4,8 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { HttpService } from '../../../../core/services/http.service';
-import { MovieListDto } from '../../../../shared/dto/MovieListDto';
-import { MovieSearchDto } from '../../../../shared/dto/MovieSearchDto';
-import { SeriesListDto } from '../../../../shared/dto/SeriesListDto';
-import { SeriesSearchDto } from '../../../../shared/dto/SeriesSearchDto';
+import { SeriesListDto } from '../../../../shared/dto/series/SeriesListDto';
+import { SeriesSearchDto } from '../../../../shared/dto/series/SeriesSearchDto';
 import { MatIconModule } from '@angular/material/icon';
 import { MediaFileStatus } from '../../../../shared/enums/MediaFileStatus';
 
@@ -38,11 +36,12 @@ export class SeriesListComponent {
     private readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly dialogService: DialogService,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.httpService.getSeriesList(this.seriesSearch).subscribe({
       next: (series) => {
+        console.log(series)
         this.dataSource.data = series;
         // const x = series;
         // x[0].mediaFile = MediaFileStatus.Uploaded;
@@ -57,10 +56,19 @@ export class SeriesListComponent {
   }
 
   onDeleteClick(id: number) {
-    this.httpService.deleteMovie(id).subscribe({
-      next: () => console.log('Deleted successfully.'),
-      error: (err) => console.error(err),
-    });
+    this.dialogService.openDeleteConfirmation().subscribe({
+      next: result => {
+        if (result) {
+          this.httpService.deleteMovie(id).subscribe({
+            next: () => console.log('Deleted successfully.'),
+            error: (err) => console.error(err),
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Delete dialog error:', error);
+      },
+    })
   }
 
   onEditClick(id: number) {
@@ -70,7 +78,7 @@ export class SeriesListComponent {
   onNewRecordClick() {
     this.router.navigate(['/dashboard/series-editor/new']);
   }
-  
+
   uploadFile(id: number) {
     this.dialogService.openMediaUpload(id).subscribe({
       next: (success) => {

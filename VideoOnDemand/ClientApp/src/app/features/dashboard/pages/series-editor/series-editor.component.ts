@@ -2,18 +2,15 @@ import { Component, inject } from '@angular/core';
 import {
   FormBuilder,
   Validators,
-  FormGroup,
   FormArray,
   ReactiveFormsModule,
-  FormControl,
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { SeriesAddDto } from '../../../../shared/dto/SeriesAddDto';
-import { SeriesDto } from '../../../../shared/dto/SeriesDto';
+import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
 import { HttpService } from '../../../../core/services/http.service';
-import { formatDate, toDate } from '../../../../shared/utils/utils';
-import { GenreDto } from '../../../../shared/dto/GenreDto';
+import { toDate } from '../../../../shared/utils/utils';
+import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatNativeDateModule } from '@angular/material/core';
@@ -22,9 +19,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { SeasonDto } from '../../../../shared/dto/SeasonDto';
-import { EpisodeDto } from '../../../../shared/dto/EpisodeDto';
-import { Observable, concatMap, forkJoin, of, retry } from 'rxjs';
+import { SeasonDto } from '../../../../shared/dto/season/SeasonDto';
+import { EpisodeDto } from '../../../../shared/dto/episode/EpisodeDto';
+import { Observable, concatMap, forkJoin, of } from 'rxjs';
 import {
   EpisodeForm,
   EpisodeFormValue,
@@ -38,6 +35,7 @@ import {
   seasonFormToSeasonAddDto,
   seasonFormToSeasonUpdateDto,
   seriesFormtoSeriesAddDto,
+  seriesFormToSeriesUpdateDto,
 } from './series-form.utils';
 
 @Component({
@@ -81,7 +79,7 @@ export class SeriesEditorComponent {
   constructor(
     private readonly httpService: HttpService,
     private readonly route: ActivatedRoute,
-  ) {}
+  ) { }
   ngOnInit(): void {
     this.httpService.getGenreRange().subscribe({
       next: (genres) => {
@@ -96,8 +94,8 @@ export class SeriesEditorComponent {
 
     this.httpService.getSeriesById(this.seriesId).subscribe({
       next: (series) => {
+        console.log(series)
         this.series = series;
-        console.log(series);
         this.formSetter();
       },
     });
@@ -109,7 +107,6 @@ export class SeriesEditorComponent {
 
   formSetter() {
     if (this.series) {
-      console.log(this.series.releaseDate);
       this.seriesForm.patchValue({
         title: this.series.title,
         description: this.series.description,
@@ -182,10 +179,7 @@ export class SeriesEditorComponent {
     this.getEpisodes(seasonIndex).removeAt(episodeIndex);
   }
 
-  private genreCompare(a: string[] | null, b: string[]): boolean {
-    if (!a) {
-      return false;
-    }
+  private genreCompare(a: string[], b: string[]): boolean {
     return (
       a.length === b.length &&
       [...a].sort().every((genre, index) => genre === [...b].sort()[index])
@@ -195,13 +189,12 @@ export class SeriesEditorComponent {
   isSeriesDataModified(): boolean {
     const form = this.seriesForm.getRawValue();
     if (!this.series) return false;
-
     return (
       form.title !== this.series.title ||
       form.description !== this.series.description ||
       form.imageUrl !== this.series.imageUrl ||
       form.releaseDate?.getTime() !==
-        toDate(this.series.releaseDate).getTime() ||
+      toDate(this.series.releaseDate).getTime() ||
       form.highlight !== this.series.highlight ||
       !this.genreCompare(form.genreNames, this.series.genres)
     );
@@ -268,7 +261,7 @@ export class SeriesEditorComponent {
 
     //Check for modified series data
     if (this.isSeriesDataModified()) {
-      console.log('series metadata modified');
+      updateRequests.push(this.httpService.updateSeries(this.seriesId!, seriesFormToSeriesUpdateDto(this.seriesForm.getRawValue())))
     }
 
     //Filter for modified seasons then update: make formValue.seasons to SeasonUpdateDto and filter for null ids, since the update dto has ids

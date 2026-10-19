@@ -1,7 +1,7 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatIcon } from '@angular/material/icon';
-import { SeriesDto } from '../../../../shared/dto/SeriesDto';
+import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import {
   HighlightType,
   HighlightTypeText,
@@ -11,7 +11,7 @@ import { HttpService } from '../../../../core/services/http.service';
 import { EnumConverterService } from '../../../../core/services/enum-converter.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelect, MatOption } from '@angular/material/select';
-import { SeasonDto } from '../../../../shared/dto/SeasonDto';
+import { SeasonDto } from '../../../../shared/dto/season/SeasonDto';
 
 import { SingleSelectComponent } from '../../../../shared/components/single-select/single-select.component';
 

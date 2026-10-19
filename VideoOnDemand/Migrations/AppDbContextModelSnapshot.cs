@@ -91,14 +91,10 @@ namespace VideoOnDemand.Migrations
                     b.Property<int?>("EpisodeId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("HlsPath")
-                        .HasColumnType("TEXT");
-
                     b.Property<int?>("MovieId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("RawPath")
-                        .IsRequired()
+                    b.Property<string>("OriginalExtension")
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Status")
@@ -243,6 +239,68 @@ namespace VideoOnDemand.Migrations
                     b.ToTable("TranscodeJobs");
                 });
 
+            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadSessionEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChunkSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MediaAssetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TotalChunks")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaAssetId");
+
+                    b.ToTable("UploadSessions");
+                });
+
+            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadedChunkEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ChunkIndex")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UploadSessionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UploadSessionId", "ChunkIndex")
+                        .IsUnique();
+
+                    b.ToTable("UploadedChunks");
+                });
+
             modelBuilder.Entity("VideoOnDemand.Models.Entities.UserEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -358,19 +416,45 @@ namespace VideoOnDemand.Migrations
                     b.Navigation("MediaAsset");
                 });
 
+            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadSessionEntity", b =>
+                {
+                    b.HasOne("VideoOnDemand.Models.Entities.MediaAssetEntity", "MediaAsset")
+                        .WithMany("UploadSessions")
+                        .HasForeignKey("MediaAssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MediaAsset");
+                });
+
+            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadedChunkEntity", b =>
+                {
+                    b.HasOne("VideoOnDemand.Models.Entities.UploadSessionEntity", "UploadSession")
+                        .WithMany("Chunks")
+                        .HasForeignKey("UploadSessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UploadSession");
+                });
+
             modelBuilder.Entity("VideoOnDemand.Models.Entities.EpisodeEntity", b =>
                 {
-                    b.Navigation("MediaAsset");
+                    b.Navigation("MediaAsset")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VideoOnDemand.Models.Entities.MediaAssetEntity", b =>
                 {
                     b.Navigation("TranscodeJobs");
+
+                    b.Navigation("UploadSessions");
                 });
 
             modelBuilder.Entity("VideoOnDemand.Models.Entities.MovieEntity", b =>
                 {
-                    b.Navigation("MediaAsset");
+                    b.Navigation("MediaAsset")
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("VideoOnDemand.Models.Entities.SeasonEntity", b =>
@@ -388,6 +472,11 @@ namespace VideoOnDemand.Migrations
                     b.Navigation("Movie");
 
                     b.Navigation("Series");
+                });
+
+            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadSessionEntity", b =>
+                {
+                    b.Navigation("Chunks");
                 });
 #pragma warning restore 612, 618
         }

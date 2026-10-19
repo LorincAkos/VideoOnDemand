@@ -8,7 +8,6 @@ import { SeriesPlayerComponent } from './features/series/pages/series-player/ser
 import { SearchSummaryComponent } from './features/search/pages/search-summary/search-summary.component';
 import { MovieDetailsComponent } from './features/movie/pages/movie-details/movie-details.component';
 import { DashboardSummaryComponent } from './features/dashboard/pages/dashboard-summary/dashboard-summary.component';
-import { MediaCreatorComponent } from './features/dashboard/pages/media-creator/media-creator.component';
 import { VideoNotFoundComponent } from './features/error/pages/video-not-found/video-not-found.component';
 import { MovieListComponent } from './features/dashboard/pages/movie-list/movie-list.component';
 import { MovieEditorComponent } from './features/dashboard/pages/movie-editor/movie-editor.component';
@@ -39,7 +38,6 @@ export const routes: Routes = [
     path: 'dashboard',
     children: [
       { path: '', component: DashboardSummaryComponent },
-      { path: 'media-creator', component: MediaCreatorComponent },
       { path: 'movie-list', component: MovieListComponent },
       { path: 'movie-editor', component: MovieEditorComponent },
       { path: 'series-list', component: SeriesListComponent },

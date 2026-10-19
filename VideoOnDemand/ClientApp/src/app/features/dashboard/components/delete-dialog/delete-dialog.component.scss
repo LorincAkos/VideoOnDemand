@@ -1,0 +1,49 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 10%;
+
+    &--text {
+        font-size: larger;
+    }
+}
+
+.button-container {
+    display: flex;
+    width: 50%;
+    justify-content: space-evenly;
+    padding-top: 5%;
+
+    &--delete {
+        background-color: green;
+
+        &:hover {
+            background-color: violet;
+            cursor: pointer;
+        }
+    }
+
+    &--cancel {
+        background-color: red;
+
+        &:hover {
+            background-color: violet;
+            cursor: pointer;
+        }
+    }
+}
+
+button {
+    border: none;
+    width: 70px;
+    height: 30px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    &:hover{
+        
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    transform: translateY(-0.5px);
+    }
+}

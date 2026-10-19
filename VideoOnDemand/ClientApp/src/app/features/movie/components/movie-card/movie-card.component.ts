@@ -1,7 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CatalogDto } from '../../../../shared/dto/catalogDto';
-import { MovieDto } from '../../../../shared/dto/MovieDto';
+import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 
 @Component({
   selector: 'app-movie-card',

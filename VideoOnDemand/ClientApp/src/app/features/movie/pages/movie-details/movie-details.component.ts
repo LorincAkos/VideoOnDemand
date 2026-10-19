@@ -1,7 +1,7 @@
 import id from '@angular/common/locales/id';
 import { Component, computed } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { MovieDto } from '../../../../shared/dto/MovieDto';
+import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 import { EnumConverterService } from '../../../../core/services/enum-converter.service';
 import { HttpService } from '../../../../core/services/http.service';
 import { HighlightTypeText } from '../../../../shared/enums/HighlightType';
