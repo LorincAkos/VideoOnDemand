@@ -1,8 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Application.DTOs.Movie;
+using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
-using VideoOnDemand.Models.DTOs.Movie;
-using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
 {

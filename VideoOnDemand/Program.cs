@@ -1,12 +1,12 @@
 
 using System;
+using Application;
+using Infrastructure;
 using Microsoft.EntityFrameworkCore;
-using VideoOnDemand.Context;
 using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
-using Lib.Services;
 
 namespace VideoOnDemand
 {
@@ -35,34 +35,19 @@ namespace VideoOnDemand
                 });
             });
 
-            //Create the .db file and folder if doesn't exist
-            Directory.CreateDirectory("Database");
-            builder.Services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
-
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+
+            builder.Services.AddApplication();
+            builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+
             builder.Services.AddScoped<IVideoRepository, VideoRepository>();
-            builder.Services.AddScoped<IMovieRepository, MovieRepository>();
-            builder.Services.AddScoped<ISeriesRepository, SeriesRepository>();
-            builder.Services.AddScoped<ISeasonRepository, SeasonRepository>();
-            builder.Services.AddScoped<IEpisodeRepository, EpisodeRepository>();
-            builder.Services.AddScoped<IGenreRepository, GenreRepository>();
-            builder.Services.AddScoped<IUploadRepository, UploadRepository>();
-            builder.Services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
 
             builder.Services.AddScoped<IVideoService, VideoService>();
-            builder.Services.AddScoped<IMovieService,MovieService>();
-            builder.Services.AddScoped<ISeriesService,SeriesService>();
-            builder.Services.AddScoped<ISeasonService,SeasonService>();
-            builder.Services.AddScoped<IEpisodeService,EpisodeService>();
-            builder.Services.AddScoped<IGenreService, GenreService>();
             builder.Services.AddScoped<IUploadService, UploadService>();
-
-            builder.Services.AddSingleton<VideoPathService>();
 
             var app = builder.Build();
 

@@ -1,6 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
-using VideoOnDemand.Context;
-using VideoOnDemand.Models.Entities;
+﻿using Infrastructure.Persistence;
 using VideoOnDemand.Repositories.Interfaces;
 
 namespace VideoOnDemand.Repositories
@@ -24,11 +22,11 @@ namespace VideoOnDemand.Repositories
         }
 
         //for DB
-        public async Task<MediaAssetEntity?> GetMediaAssetByMovieIdAsync(int movieId)
-        {
-            return await context.MediaAssets
-                .FirstOrDefaultAsync(ma => ma.MovieId == movieId);
-        }
+        //public async Task<MediaAssetEntity?> GetMediaAssetByMovieIdAsync(int movieId)
+        //{
+        //    return await context.MediaAssets
+        //        .FirstOrDefaultAsync(ma => ma.MovieId == movieId);
+        //}
 
         public bool FileExists(string fullPath)
         {

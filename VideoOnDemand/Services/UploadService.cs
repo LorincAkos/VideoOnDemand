@@ -1,11 +1,10 @@
-﻿using Lib.Services;
+﻿using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
+using Domain.Entities;
+using Domain.Enums;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using VideoOnDemand.Models.DTOs.Upload;
-using VideoOnDemand.Models.Entities;
-using VideoOnDemand.Models.Enums;
-using VideoOnDemand.Repositories;
-using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Services
@@ -13,7 +12,7 @@ namespace VideoOnDemand.Services
     public class UploadService(
     IUploadRepository uploadRepository,
     IMediaAssetRepository mediaAssetRepository,
-    VideoPathService pathService) : IUploadService
+    IVideoPathService pathService) : IUploadService
     {
         private const int MaxChunkSize = 10 * 1024 * 1024;
 

@@ -11,7 +11,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VideoConverteerWithfmp4", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "TranscodeWorker", "TranscodeWorker\TranscodeWorker.csproj", "{24C715A2-C6B2-496B-ADA5-EE808B74FBD5}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Lib", "Lib\Lib.csproj", "{99D884B1-8D04-4F07-8DEB-D102E111BF6F}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Domain", "Domain\Domain.csproj", "{04D45DD9-82F8-4DA9-900B-D738864BA798}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Application", "Application\Application.csproj", "{A37CDA76-9A4D-40E9-AF1A-4C52B450BB86}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Infrastructure", "Infrastructure\Infrastructure.csproj", "{C21670BB-74FF-442F-A423-37970506C0A5}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -35,10 +39,18 @@ Global
 		{24C715A2-C6B2-496B-ADA5-EE808B74FBD5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{24C715A2-C6B2-496B-ADA5-EE808B74FBD5}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{24C715A2-C6B2-496B-ADA5-EE808B74FBD5}.Release|Any CPU.Build.0 = Release|Any CPU
-		{99D884B1-8D04-4F07-8DEB-D102E111BF6F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{99D884B1-8D04-4F07-8DEB-D102E111BF6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{99D884B1-8D04-4F07-8DEB-D102E111BF6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{99D884B1-8D04-4F07-8DEB-D102E111BF6F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{04D45DD9-82F8-4DA9-900B-D738864BA798}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{04D45DD9-82F8-4DA9-900B-D738864BA798}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{04D45DD9-82F8-4DA9-900B-D738864BA798}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{04D45DD9-82F8-4DA9-900B-D738864BA798}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A37CDA76-9A4D-40E9-AF1A-4C52B450BB86}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A37CDA76-9A4D-40E9-AF1A-4C52B450BB86}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A37CDA76-9A4D-40E9-AF1A-4C52B450BB86}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A37CDA76-9A4D-40E9-AF1A-4C52B450BB86}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C21670BB-74FF-442F-A423-37970506C0A5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C21670BB-74FF-442F-A423-37970506C0A5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C21670BB-74FF-442F-A423-37970506C0A5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C21670BB-74FF-442F-A423-37970506C0A5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

@@ -19,7 +19,7 @@ namespace TranscodeWorker
 
             builder.Services.AddSingleton<TranscodeExecutionTracker>();
 
-            builder.Services.AddScoped<ITranscodeService, TranscodeService>();
+            //builder.Services.AddScoped<ITranscodeService, TranscodeService>();
 
             builder.Services.AddSingleton<ForcedTranscodeRunner>();
 
