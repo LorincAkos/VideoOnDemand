@@ -23,11 +23,6 @@ namespace VideoOnDemand.Controllers
         public async Task<ActionResult> GetRange(SeriesSearchDto seriesSearchDto)
         {
             List<SeriesDto> result = await seriesService.GetRangeAsync(seriesSearchDto);
-            if (result is null)
-            {
-                return NotFound();
-            }
-
             return Ok(result);
         }
 

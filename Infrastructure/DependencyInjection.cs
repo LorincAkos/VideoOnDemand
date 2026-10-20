@@ -41,6 +41,7 @@ namespace Infrastructure
             services.AddScoped<IGenreRepository, GenreRepository>();
             services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
             services.AddScoped<IUploadRepository, UploadRepository>();
+            services.AddScoped<ITranscodeJobRepository, TranscodeJobRepository>();
 
             // Storage
             services.AddScoped<IVideoPathService, VideoPathService>();

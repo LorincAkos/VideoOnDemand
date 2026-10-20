@@ -3,9 +3,9 @@
     public enum TranscodeStatus
     {
         None = 0,
-        Queued = 1,
+        Pending = 1,
         Processing = 2,
-        Converted = 3,
+        Completed = 3,
         Error = 4,
     }
 }

@@ -23,7 +23,8 @@ namespace Application.Services
                     ReleaseDate = entity.TitleEntity.ReleaseDate,
                     Highlight = entity.TitleEntity.Highlight,
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
-                    DurationInSeconds = entity.DurationInSeconds
+                    DurationInSeconds = entity.DurationInSeconds,
+                    MediaAssetId = entity.MediaAsset.Id,
                 };
             }
             return null;

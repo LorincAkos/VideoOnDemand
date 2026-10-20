@@ -19,6 +19,8 @@ import { EpisodeUpdateDto } from '../../shared/dto/episode/EpisodeUpdateDto';
 import { MovieListDto } from '../../shared/dto/movie/MovieListDto';
 import { SeriesListDto } from '../../shared/dto/series/SeriesListDto';
 import { GenreEditDto } from '../../shared/dto/genre/GenreEditDto';
+import { MediaAssetListDto } from '../../shared/dto/mediaAsset/mediaAssetListDto';
+import { TranscodeQueueDto } from '../../shared/dto/mediaAsset/TranscodeQueueDto';
 
 @Injectable({
   providedIn: 'root',
@@ -149,5 +151,14 @@ export class HttpService {
 
   deleteEpisode(id: number): Observable<void> {
     return this.http.delete<void>(this.backendUrl + 'Episode/Delete/' + id);
+  }
+
+  //MEDIAASSET
+  getMediaAssetList():Observable<MediaAssetListDto[]>{
+    return this.http.get<MediaAssetListDto[]>(this.backendUrl + 'MediaAsset/GetList')
+  }
+
+  getTranscodeQueue():Observable<TranscodeQueueDto[]>{
+    return this.http.get<TranscodeQueueDto[]>(this.backendUrl + 'MediaAsset/GetTranscodeQueue')
   }
 }

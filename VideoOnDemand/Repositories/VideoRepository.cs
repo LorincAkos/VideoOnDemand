@@ -11,9 +11,9 @@ namespace VideoOnDemand.Repositories
             return Path.Combine(hlsRoot, videoId, path);
         }
 
-        public bool IsFileExist(string videoId, string path)
+        public bool IsFileExist(string path)
         {
-            return File.Exists(GetFullPath(videoId, path));
+            return File.Exists(path);
         }
 
         public bool IsValidPath(string path)
@@ -21,16 +21,5 @@ namespace VideoOnDemand.Repositories
             return !path.Contains("..");
         }
 
-        //for DB
-        //public async Task<MediaAssetEntity?> GetMediaAssetByMovieIdAsync(int movieId)
-        //{
-        //    return await context.MediaAssets
-        //        .FirstOrDefaultAsync(ma => ma.MovieId == movieId);
-        //}
-
-        public bool FileExists(string fullPath)
-        {
-            return File.Exists(fullPath);
-        }
     }
 }

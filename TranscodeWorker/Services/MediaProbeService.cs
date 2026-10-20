@@ -1,0 +1,60 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+using System.Text.Json;
+using TranscodeWorker.Models;
+
+namespace TranscodeWorker.Services
+{
+    public class MediaProbeService(FfmpegProcessRunner runner)
+    {
+        public async Task<MediaMetadata> ProbeAsync(string inputPath, CancellationToken ct)
+        {
+            if (!File.Exists(inputPath))
+                throw new FileNotFoundException("Input media file not found.", inputPath);
+
+            string json = await runner.RunAsync("ffprobe",
+            [
+                "-v", "error", "-show_entries",
+            "stream=index,codec_type,width,height:stream_tags=language,title",
+            "-of", "json", inputPath
+            ], null, ct);
+
+            using var document = JsonDocument.Parse(json);
+            var streams = document.RootElement.GetProperty("streams");
+            VideoSource? video = null;
+            var audio = new List<AudioSource>();
+
+            foreach (var stream in streams.EnumerateArray())
+            {
+                string type = stream.GetProperty("codec_type").GetString() ?? "";
+                int index = stream.GetProperty("index").GetInt32();
+
+                if (type == "video" && video is null &&
+                    stream.TryGetProperty("width", out var width) &&
+                    stream.TryGetProperty("height", out var height))
+                {
+                    video = new VideoSource(index, width.GetInt32(), height.GetInt32());
+                }
+                else if (type == "audio")
+                {
+                    string language = "und";
+                    string name = $"Audio {audio.Count + 1}";
+                    if (stream.TryGetProperty("tags", out var tags))
+                    {
+                        // ffprobe tag casing can vary by container.
+                        foreach (var tag in tags.EnumerateObject())
+                        {
+                            if (tag.Name.Equals("language", StringComparison.OrdinalIgnoreCase))
+                                language = tag.Value.GetString() ?? "und";
+                            if (tag.Name.Equals("title", StringComparison.OrdinalIgnoreCase))
+                                name = tag.Value.GetString() ?? name;
+                        }
+                    }
+                    audio.Add(new AudioSource(index, language, name));
+                }
+            }
+            return new MediaMetadata(video, audio);
+        }
+    }
+}

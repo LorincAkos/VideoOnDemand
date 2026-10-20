@@ -3,9 +3,8 @@
     public interface IVideoRepository
     {
         bool IsValidPath(string path);
-        bool IsFileExist(string videoId, string path);
+        bool IsFileExist( string path);
         string GetFullPath(string videoId, string path);
         //Task<MediaAssetEntity?> GetMediaAssetByMovieIdAsync(int movieId);
-        bool FileExists(string fullPath);
     }
 }

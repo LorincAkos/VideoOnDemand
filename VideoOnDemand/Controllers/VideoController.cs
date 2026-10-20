@@ -9,17 +9,11 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class VideoController(IVideoService videoService) : ControllerBase
     {
-        [HttpGet("{videoId}/{**path}")]
-        public IActionResult GetHls(string videoId, string? path)
+        [HttpGet("{mediaAssetId}/{**path}")]
+        public IActionResult GetHls(int mediaAssetId, string? path)
         {
-            //Console.WriteLine($"videoId: {videoId}");
-            //Console.WriteLine($"path: {path}");
 
-            var result = videoService.GetHlsFile(videoId, path);
-
-            //Console.WriteLine($"Success: {result.Success}");
-            //Console.WriteLine($"Error: {result.Error}");
-            //Console.WriteLine($"FullPath: {result.FullPath}");
+            var result = videoService.GetHlsFile(mediaAssetId, path);
 
             if (!result.Success)
             {
@@ -31,39 +25,12 @@ namespace VideoOnDemand.Controllers
                 };
             }
 
-            Console.WriteLine(
-     $"File exists: {System.IO.File.Exists(result.FullPath)}");
-
             return PhysicalFile(
                 result.FullPath!,
                 result.ContentType!,
                 enableRangeProcessing: true
             );
         }
-
-        [HttpGet("GetJobs")]
-        public IActionResult Test()
-        {
-            TranscodeJobDto[] t = [new(1,2,"inputPath", "outputPath"), new(2, 4, "inputPath", "outputPath"), new(3, 6, "inputPath", "outputPath")];
-            return Ok(t);
-        }
-    }
-    public class TranscodeJobDto
-    {
-        public TranscodeJobDto(int id, int movieId, string inputFilePath, string outputRoot)
-        {
-            Id = id;
-            MovieId = movieId;
-            InputFilePath = inputFilePath;
-            OutputRoot = outputRoot;
-        }
-
-        public int Id { get; set; }
-        public int MovieId { get; set; }
-
-        public string InputFilePath { get; set; } = "";
-        public string OutputRoot { get; set; } = "";
-
 
     }
 }

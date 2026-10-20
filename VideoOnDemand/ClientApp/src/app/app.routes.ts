@@ -14,6 +14,7 @@ import { MovieEditorComponent } from './features/dashboard/pages/movie-editor/mo
 import { SeriesListComponent } from './features/dashboard/pages/series-list/series-list.component';
 import { SeriesEditorComponent } from './features/dashboard/pages/series-editor/series-editor.component';
 import { GenreListComponent } from './features/dashboard/pages/genre-list/genre-list.component';
+import { MediaAssetListComponent } from './features/dashboard/pages/media-asset-list/media-asset-list.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -44,6 +45,7 @@ export const routes: Routes = [
       { path: 'series-editor/new', component: SeriesEditorComponent },
       { path: 'series-editor/edit/:id', component: SeriesEditorComponent },
       { path: 'genre-list', component: GenreListComponent },
+      { path: 'media-asset-list', component: MediaAssetListComponent },
     ],
   },
   { path: 'search', component: SearchSummaryComponent },

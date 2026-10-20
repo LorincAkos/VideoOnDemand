@@ -32,4 +32,8 @@ export class DashboardSummaryComponent {
   onGenreClick() {
     this.router.navigate(['/dashboard/genre-list']);
   }
+  
+  onMediaAssetClick(){
+    this.router.navigate(['/dashboard/media-asset-list']);
+  }
 }

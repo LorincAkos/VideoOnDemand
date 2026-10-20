@@ -1,8 +1,9 @@
 
-using System;
 using Application;
 using Infrastructure;
+using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System;
 using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services;
@@ -12,7 +13,7 @@ namespace VideoOnDemand
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -56,6 +57,14 @@ namespace VideoOnDemand
             {
                 app.UseSwagger();
                 app.UseSwaggerUI();
+
+                using var scope = app.Services.CreateScope();
+
+                var context = scope.ServiceProvider
+                    .GetRequiredService<AppDbContext>();
+
+
+                await DataSeeder.SeedAsync(context);
             }
 
             //app.UseHttpsRedirection();

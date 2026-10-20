@@ -17,22 +17,7 @@ namespace Infrastructure.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
-            modelBuilder.Entity("GenreEntityTitleEntity", b =>
-                {
-                    b.Property<int>("GenresId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("TitlesId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("GenresId", "TitlesId");
-
-                    b.HasIndex("TitlesId");
-
-                    b.ToTable("GenreEntityTitleEntity");
-                });
-
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.EpisodeEntity", b =>
+            modelBuilder.Entity("Domain.Entities.EpisodeEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -63,7 +48,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Episodes");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.GenreEntity", b =>
+            modelBuilder.Entity("Domain.Entities.GenreEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -82,7 +67,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Genres");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.MediaAssetEntity", b =>
+            modelBuilder.Entity("Domain.Entities.MediaAssetEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -111,7 +96,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("MediaAssets");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.MovieEntity", b =>
+            modelBuilder.Entity("Domain.Entities.MovieEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -131,7 +116,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Movies");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.SeasonEntity", b =>
+            modelBuilder.Entity("Domain.Entities.SeasonEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -159,7 +144,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Seasons");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.SeriesEntity", b =>
+            modelBuilder.Entity("Domain.Entities.SeriesEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -176,7 +161,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Series");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.TitleEntity", b =>
+            modelBuilder.Entity("Domain.Entities.TitleEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -208,7 +193,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Titles");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.TranscodeJobEntity", b =>
+            modelBuilder.Entity("Domain.Entities.TranscodeJobEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -220,8 +205,11 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("LastError")
+                    b.Property<string>("ErrorMessage")
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsForced")
+                        .HasColumnType("INTEGER");
 
                     b.Property<int>("MediaAssetId")
                         .HasColumnType("INTEGER");
@@ -239,7 +227,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("TranscodeJobs");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadSessionEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UploadSessionEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -274,7 +262,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("UploadSessions");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadedChunkEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UploadedChunkEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -301,7 +289,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("UploadedChunks");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.UserEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UserEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -331,22 +319,22 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("GenreEntityTitleEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.GenreEntity", null)
-                        .WithMany()
-                        .HasForeignKey("GenresId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("GenresId")
+                        .HasColumnType("INTEGER");
 
-                    b.HasOne("VideoOnDemand.Models.Entities.TitleEntity", null)
-                        .WithMany()
-                        .HasForeignKey("TitlesId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<int>("TitlesId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("GenresId", "TitlesId");
+
+                    b.HasIndex("TitlesId");
+
+                    b.ToTable("GenreEntityTitleEntity");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.EpisodeEntity", b =>
+            modelBuilder.Entity("Domain.Entities.EpisodeEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.SeasonEntity", "Season")
+                    b.HasOne("Domain.Entities.SeasonEntity", "Season")
                         .WithMany("Episodes")
                         .HasForeignKey("SeasonId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -355,16 +343,16 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Season");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.MediaAssetEntity", b =>
+            modelBuilder.Entity("Domain.Entities.MediaAssetEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.EpisodeEntity", "Episode")
+                    b.HasOne("Domain.Entities.EpisodeEntity", "Episode")
                         .WithOne("MediaAsset")
-                        .HasForeignKey("VideoOnDemand.Models.Entities.MediaAssetEntity", "EpisodeId")
+                        .HasForeignKey("Domain.Entities.MediaAssetEntity", "EpisodeId")
                         .OnDelete(DeleteBehavior.Cascade);
 
-                    b.HasOne("VideoOnDemand.Models.Entities.MovieEntity", "Movie")
+                    b.HasOne("Domain.Entities.MovieEntity", "Movie")
                         .WithOne("MediaAsset")
-                        .HasForeignKey("VideoOnDemand.Models.Entities.MediaAssetEntity", "MovieId")
+                        .HasForeignKey("Domain.Entities.MediaAssetEntity", "MovieId")
                         .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("Episode");
@@ -372,20 +360,20 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Movie");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.MovieEntity", b =>
+            modelBuilder.Entity("Domain.Entities.MovieEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.TitleEntity", "TitleEntity")
+                    b.HasOne("Domain.Entities.TitleEntity", "TitleEntity")
                         .WithOne("Movie")
-                        .HasForeignKey("VideoOnDemand.Models.Entities.MovieEntity", "TitleId")
+                        .HasForeignKey("Domain.Entities.MovieEntity", "TitleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("TitleEntity");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.SeasonEntity", b =>
+            modelBuilder.Entity("Domain.Entities.SeasonEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.SeriesEntity", "Series")
+                    b.HasOne("Domain.Entities.SeriesEntity", "Series")
                         .WithMany("Seasons")
                         .HasForeignKey("SeriesId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -394,20 +382,20 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Series");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.SeriesEntity", b =>
+            modelBuilder.Entity("Domain.Entities.SeriesEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.TitleEntity", "TitleEntity")
+                    b.HasOne("Domain.Entities.TitleEntity", "TitleEntity")
                         .WithOne("Series")
-                        .HasForeignKey("VideoOnDemand.Models.Entities.SeriesEntity", "TitleId")
+                        .HasForeignKey("Domain.Entities.SeriesEntity", "TitleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("TitleEntity");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.TranscodeJobEntity", b =>
+            modelBuilder.Entity("Domain.Entities.TranscodeJobEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.MediaAssetEntity", "MediaAsset")
+                    b.HasOne("Domain.Entities.MediaAssetEntity", "MediaAsset")
                         .WithMany("TranscodeJobs")
                         .HasForeignKey("MediaAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -416,9 +404,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("MediaAsset");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadSessionEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UploadSessionEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.MediaAssetEntity", "MediaAsset")
+                    b.HasOne("Domain.Entities.MediaAssetEntity", "MediaAsset")
                         .WithMany("UploadSessions")
                         .HasForeignKey("MediaAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -427,9 +415,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("MediaAsset");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadedChunkEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UploadedChunkEntity", b =>
                 {
-                    b.HasOne("VideoOnDemand.Models.Entities.UploadSessionEntity", "UploadSession")
+                    b.HasOne("Domain.Entities.UploadSessionEntity", "UploadSession")
                         .WithMany("Chunks")
                         .HasForeignKey("UploadSessionId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -438,43 +426,58 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("UploadSession");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.EpisodeEntity", b =>
+            modelBuilder.Entity("GenreEntityTitleEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.GenreEntity", null)
+                        .WithMany()
+                        .HasForeignKey("GenresId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.TitleEntity", null)
+                        .WithMany()
+                        .HasForeignKey("TitlesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.EpisodeEntity", b =>
                 {
                     b.Navigation("MediaAsset")
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.MediaAssetEntity", b =>
+            modelBuilder.Entity("Domain.Entities.MediaAssetEntity", b =>
                 {
                     b.Navigation("TranscodeJobs");
 
                     b.Navigation("UploadSessions");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.MovieEntity", b =>
+            modelBuilder.Entity("Domain.Entities.MovieEntity", b =>
                 {
                     b.Navigation("MediaAsset")
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.SeasonEntity", b =>
+            modelBuilder.Entity("Domain.Entities.SeasonEntity", b =>
                 {
                     b.Navigation("Episodes");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.SeriesEntity", b =>
+            modelBuilder.Entity("Domain.Entities.SeriesEntity", b =>
                 {
                     b.Navigation("Seasons");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.TitleEntity", b =>
+            modelBuilder.Entity("Domain.Entities.TitleEntity", b =>
                 {
                     b.Navigation("Movie");
 
                     b.Navigation("Series");
                 });
 
-            modelBuilder.Entity("VideoOnDemand.Models.Entities.UploadSessionEntity", b =>
+            modelBuilder.Entity("Domain.Entities.UploadSessionEntity", b =>
                 {
                     b.Navigation("Chunks");
                 });

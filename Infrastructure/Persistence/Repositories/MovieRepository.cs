@@ -22,6 +22,7 @@ namespace Infrastructure.Persistence.Repositories
             return await context.Movies
                 .Include(m => m.TitleEntity)
                     .ThenInclude(t => t.Genres)
+                .Include(m => m.MediaAsset)
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 

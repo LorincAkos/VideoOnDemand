@@ -6,11 +6,6 @@ namespace TranscodeWorker.Services.Interfaces
 {
     internal interface ITranscodeService
     {
-        Task ExecutePendingAsync(CancellationToken cancellationToken);
-
-        Task ExecuteSingleAsync(
-            int mediaAssetId,
-            bool isForced,
-            CancellationToken cancellationToken);
+        Task ProcessAsync(int jobId, CancellationToken cancellationToken);
     }
 }

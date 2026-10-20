@@ -1,106 +1,72 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Net.Http.Json;
-using System.Text;
+﻿using Application.DTOs.Transcode;
+using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
 using TranscodeWorker.Services.Interfaces;
 
 namespace TranscodeWorker.Services
 {
     internal class TranscodeService(
-    IHttpClientFactory httpClientFactory,
-    TranscodeExecutionTracker tracker,
+    ITranscodeJobRepository jobRepository,
+    IVideoPathService videoPathService,
+    HlsTranscodingService hlsTranscodingService,
     ILogger<TranscodeService> logger)
-    //: ITranscodeService
+    : ITranscodeService
     {
-        //public async Task ExecutePendingAsync(
-        //CancellationToken cancellationToken)
-        //{
-        //    var client = httpClientFactory.CreateClient("VideoApi");
+        public async Task ProcessAsync(int jobId, CancellationToken cancellationToken)
+        {
+            ProcessingJobDto? job = await jobRepository.GetProcessingJobAsync(
+                jobId,
+                cancellationToken);
 
-        //    var mediaAssets = await client.GetFromJsonAsync<
-        //        List<MediaAssetDto>>(
-        //            "api/MediaAsset/Uploaded",
-        //            cancellationToken) ?? [];
+            if (job is null)
+            {
+                throw new InvalidOperationException(
+                    $"Processing job {jobId} was not found.");
+            }
 
-        //    foreach (var mediaAsset in mediaAssets)
-        //    {
-        //        cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                logger.LogInformation(
+                    "Starting transcode job {JobId} for asset {AssetId}.",
+                    jobId,
+                    job.MediaAsset.Id);
 
-        //        await ExecuteSingleAsync(
-        //            mediaAsset.Id,
-        //            false,
-        //            cancellationToken);
-        //    }
-        //}
+                await hlsTranscodingService.ConvertAsync(
+                    videoPathService.GetRawPath(job.MediaAsset.MovieId,job.MediaAsset.EpisodeId,job.MediaAsset.OriginalExtension),
+                    videoPathService.GetHlsDirectory(job.MediaAsset.MovieId, job.MediaAsset.EpisodeId),
+                    cancellationToken);
 
-        //public async Task ExecuteSingleAsync(
-        //    int mediaAssetId,
-        //    bool isForced,
-        //    CancellationToken cancellationToken)
-        //{
-        //    if (!tracker.TryStart(mediaAssetId))
-        //    {
-        //        logger.LogInformation(
-        //            "MediaAsset {Id} is already being transcoded.",
-        //            mediaAssetId);
+                await jobRepository.CompleteAsync(
+                    jobId,
+                    cancellationToken);
 
-        //        return;
-        //    }
+                logger.LogInformation(
+                    "Transcode job {JobId} completed.",
+                    jobId);
+            }
+            catch (OperationCanceledException)
+                when (cancellationToken.IsCancellationRequested)
+            {
+                // Shutdown interrupted the job.
+                // Startup recovery must reconcile Processing jobs.
+                throw;
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(
+                    ex,
+                    "Transcode job {JobId} failed.",
+                    jobId);
 
-        //    try
-        //    {
-        //        await ProcessAsync(
-        //            mediaAssetId,
-        //            isForced,
-        //            cancellationToken);
-        //    }
-        //    finally
-        //    {
-        //        tracker.Complete(mediaAssetId);
-        //    }
-        //}
+                // Persist the error even if the original request
+                // token was cancelled or otherwise unusable.
+                await jobRepository.FailAsync(
+                    jobId,
+                    ex.Message,
+                    CancellationToken.None);
 
-        //private async Task ProcessAsync(
-        //    int mediaAssetId,
-        //    bool isForced,
-        //    CancellationToken cancellationToken)
-        //{
-        //    var client = httpClientFactory.CreateClient("VideoApi");
-
-        //    // Get media asset information
-        //    var mediaAsset = await client.GetFromJsonAsync<MediaAssetDto>(
-        //        $"api/MediaAsset/{mediaAssetId}",
-        //        cancellationToken);
-
-        //    if (mediaAsset is null)
-        //        throw new InvalidOperationException(
-        //            $"MediaAsset {mediaAssetId} was not found.");
-
-        //    // Create transcoding log
-        //    // Update MediaAsset status to Processing
-        //    // Execute FFmpeg
-        //    // Update MediaAsset status to Completed
-        //    // Update transcoding log
-
-        //    logger.LogInformation(
-        //        "Transcoding MediaAsset {Id}, Forced: {Forced}",
-        //        mediaAssetId,
-        //        isForced);
-
-        //    await ExecuteFfmpegAsync(
-        //        mediaAsset,
-        //        cancellationToken);
-        //}
-
-        //private async Task ExecuteFfmpegAsync(
-        //    MediaAssetDto mediaAsset,
-        //    CancellationToken cancellationToken)
-        //{
-        //    // Your existing FFmpeg transcoding implementation
-        //    // should be called here.
-
-        //    await Task.CompletedTask;
-        //}
+                throw;
+            }
+        }
     }
 }

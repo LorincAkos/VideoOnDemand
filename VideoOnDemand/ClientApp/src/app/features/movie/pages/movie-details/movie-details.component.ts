@@ -59,7 +59,7 @@ export class MovieDetailsComponent {
   }
 
   play() {
-    this.router.navigate(["/movie/details/player", this.movie.id])
+    this.router.navigate(["/movie/details/player", this.movie.mediaAssetId])
   }
 
   onGenreClick(genre: string) {
