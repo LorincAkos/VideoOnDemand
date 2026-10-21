@@ -4,6 +4,7 @@ using Infrastructure;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using System;
+using VideoOnDemand.Clients;
 using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services;
@@ -41,12 +42,19 @@ namespace VideoOnDemand
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
+            builder.Services.AddHttpClient<TranscodeWorkerClient>(client =>
+            {
+                client.BaseAddress = new Uri(
+                    builder.Configuration["TranscodeWorker:BaseUrl"]
+                    ?? throw new InvalidOperationException(
+                        "Transcode Worker URL is not configured."));
+            });
 
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
-            builder.Services.AddScoped<IVideoRepository, VideoRepository>();
 
+            builder.Services.AddScoped<IVideoRepository, VideoRepository>();
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IUploadService, UploadService>();
 

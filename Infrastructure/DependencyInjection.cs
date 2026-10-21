@@ -45,6 +45,7 @@ namespace Infrastructure
 
             // Storage
             services.AddScoped<IVideoPathService, VideoPathService>();
+            services.AddScoped<IMediaFileService, MediaFileService>();
 
             return services;
         }

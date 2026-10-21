@@ -250,14 +250,14 @@ namespace VideoOnDemand.Services
 
                 string folder = pathService.GetTempDirectory(uploadId);
 
-                Directory.CreateDirectory(pathService.GetRawDirectory(session.MediaAsset.MovieId, session.MediaAsset.EpisodeId));
+                Directory.CreateDirectory(pathService.GetRawDirectory(session.MediaAsset));
 
                 // Use a server-generated filename.
                 // The original extension is retained.
                 string extension = Path.GetExtension(
                     session.FileName);
 
-                string outputPath = pathService.GetRawPath(session.MediaAsset.MovieId, session.MediaAsset.EpisodeId, extension);
+                string outputPath = pathService.GetRawPath(session.MediaAsset,extension);
 
                 string stagingPath = Path.Combine(
                     pathService.GetTempDirectory(uploadId),

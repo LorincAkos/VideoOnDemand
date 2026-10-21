@@ -36,4 +36,8 @@ export class DashboardSummaryComponent {
   onMediaAssetClick(){
     this.router.navigate(['/dashboard/media-asset-list']);
   }
+
+  onTranscodeQueueClick(){
+    this.router.navigate(['/dashboard/transcode-list']);
+  }
 }

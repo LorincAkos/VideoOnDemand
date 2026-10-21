@@ -32,5 +32,7 @@ namespace Application.Interfaces.Repositories
 
         Task<IReadOnlyList<TranscodeJobDto>> GetJobsAsync(
             CancellationToken cancellationToken);
+
+        Task<int> RecoverInterruptedJobsAsync();
     }
 }

@@ -31,7 +31,7 @@ namespace Infrastructure.Persistence.Repositories
                     j.Status == TranscodeStatus.Processing)
                 .Select(j => new TranscodeQueueDto
                 {
-                    MediaAssetId= j.MediaAssetId,
+                    MediaAssetId = j.MediaAssetId,
                     JobId = j.Id,
                     IsForced = j.IsForced,
                     Status = j.Status == TranscodeStatus.Pending
@@ -66,6 +66,27 @@ namespace Infrastructure.Persistence.Repositories
         public async Task UpdateAsync()
         {
             await context.SaveChangesAsync();
+        }
+
+        public async Task<bool> TryMarkAsDeletingAsync(int id)
+        {
+            return await context.MediaAssets
+                .Where(m => m.Id == id &&
+                    !m.IsDeleting &&
+                    m.Status != MediaAssetStatus.Processing)
+                .Where(m => !context.TranscodeJobs.Any(j =>
+                    j.MediaAssetId == m.Id &&
+                    (j.Status == TranscodeStatus.Pending ||
+                     j.Status == TranscodeStatus.Processing)))
+                .ExecuteUpdateAsync(
+                    setters => setters.SetProperty(m => m.IsDeleting, true)) == 1;
+        }
+
+        public async Task SetDeletingFalseAsync(int id)
+        {
+            await context.MediaAssets
+                .Where(m => m.Id == id && m.IsDeleting)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(m => m.IsDeleting, false));
         }
     }
 }

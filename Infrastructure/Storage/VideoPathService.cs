@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Services;
+using Domain.Entities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 
@@ -27,49 +28,42 @@ namespace Infrastructure.Storage
                 rootPath, "Temp", uploadId.ToString());
         }
 
-        public string GetRawDirectory(int? movieId, int? episodeId)
+        public string GetRawDirectory(MediaAssetEntity mediaAsset)
         {
-            var (type, id) = GetMediaLocation(movieId, episodeId);
+            var (type, id) = GetMediaLocation(mediaAsset);
 
             return Path.Combine(
                 rootPath, "Raw", type, id.ToString());
         }
 
-        public string GetRawPath(
-            int? movieId,
-            int? episodeId,
-            string extension)
+        public string GetRawPath(MediaAssetEntity mediaAsset,string extension)
         {
             return Path.Combine(
-                GetRawDirectory(movieId, episodeId),
+                GetRawDirectory(mediaAsset),
                 $"original{extension}");
         }
 
-        public string GetHlsDirectory(int? movieId, int? episodeId)
+        public string GetHlsDirectory(MediaAssetEntity mediaAsset)
         {
-            var (type, id) = GetMediaLocation(movieId, episodeId);
+            var (type, id) = GetMediaLocation(mediaAsset);
 
             return Path.Combine(
                 rootPath, "Hls", type, id.ToString());
         }
 
-        public string GetMasterPlaylistPath(
-            int? movieId,
-            int? episodeId)
+        public string GetMasterPlaylistPath(MediaAssetEntity mediaAsset)
         {
             return Path.Combine(
-                GetHlsDirectory(movieId, episodeId),
+                GetHlsDirectory(mediaAsset),
                 "master.m3u8");
         }
 
-        private static (string Type, int Id) GetMediaLocation(
-            int? movieId,
-            int? episodeId)
+        private static (string Type, int Id) GetMediaLocation(MediaAssetEntity mediaAsset)
         {
-            if (movieId is int movie)
+            if (mediaAsset.MovieId is int movie)
                 return ("Movie", movie);
 
-            if (episodeId is int episode)
+            if (mediaAsset.EpisodeId is int episode)
                 return ("Episode", episode);
 
             throw new InvalidOperationException(

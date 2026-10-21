@@ -10,7 +10,7 @@ namespace TranscodeWorker
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +32,15 @@ namespace TranscodeWorker
 
             var app = builder.Build();
 
+            await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
+            {
+                ITranscodeJobRepository repository = scope.ServiceProvider.GetRequiredService<ITranscodeJobRepository>();
+
+                int recovered = await repository.RecoverInterruptedJobsAsync();
+
+                app.Logger.LogInformation("Recovered {Count} interrupted transcode jobs.", recovered);
+            }
+
             app.MapPost("/api/transcode/{mediaAssetId:int}/force",
                 async (
                     int mediaAssetId,
@@ -39,7 +48,7 @@ namespace TranscodeWorker
                     TranscodeJobNotifier notifier,
                     CancellationToken ct) =>
                 {
-                    var jobId = await repository.QueueForcedAsync(
+                    int? jobId = await repository.QueueForcedAsync(
                         mediaAssetId, ct);
 
                     if (jobId is null)
@@ -47,11 +56,10 @@ namespace TranscodeWorker
 
                     notifier.Notify();
 
-                    return Results.Accepted(value: new { jobId });
+                    return Results.Accepted(value: jobId);
                 });
 
-
-            app.Run();
+            await app.RunAsync();
         }
     }
 }

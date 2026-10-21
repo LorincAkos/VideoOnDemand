@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { MediaAssetListDto } from '../../../../shared/dto/mediaAsset/mediaAssetListDto';
+import { MediaAssetListDto } from '../../../../shared/dto/mediaAsset/MediaAssetListDto';
 import { HttpService } from '../../../../core/services/http.service';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -21,7 +21,7 @@ export class MediaAssetListComponent {
   dataSource = new MatTableDataSource<MediaAssetListDto>();
   displayedColumns: string[] = [
     'id',
-    'title',
+    'type',
     'status',
     'log',
   ];
@@ -46,29 +46,5 @@ export class MediaAssetListComponent {
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
-  }
-
-  onDeleteClick(id: number) {
-    this.dialogService.openDeleteConfirmation().subscribe({
-      next: result => {
-        if (result) {
-          this.httpService.deleteMovie(id).subscribe({
-            next: () => console.log('Deleted successfully.'),
-            error: (err) => console.error(err),
-          });
-        }
-      },
-      error: (error) => {
-        console.error('Delete dialog error:', error);
-      },
-    })
-  }
-  onEditClick(id: number) {
-    this.router.navigate(['/dashboard/movie-editor'], {
-      queryParams: { ...this.route.snapshot.queryParams, id },
-    });
-  }
-  onNewRecordClick() {
-    this.router.navigate(['/dashboard/movie-editor']);
   }
 }

@@ -1,13 +1,16 @@
 ﻿using Application.DTOs.Transcode;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Domain.Entities;
 using TranscodeWorker.Services.Interfaces;
 
 namespace TranscodeWorker.Services
 {
     internal class TranscodeService(
     ITranscodeJobRepository jobRepository,
+    IMediaAssetRepository mediaAssetRepository,
     IVideoPathService videoPathService,
+    IMediaFileService mediaFileService,
     HlsTranscodingService hlsTranscodingService,
     ILogger<TranscodeService> logger)
     : ITranscodeService
@@ -23,32 +26,40 @@ namespace TranscodeWorker.Services
                 throw new InvalidOperationException(
                     $"Processing job {jobId} was not found.");
             }
-
+            MediaAssetEntity? mediaAsset = await mediaAssetRepository.GetAsync(job.MediaAssetId);
+            if (mediaAsset is null)
+            {
+                throw new InvalidOperationException(
+                    $"Media asset {job.MediaAssetId} was not found.");
+            }
             try
             {
                 logger.LogInformation(
                     "Starting transcode job {JobId} for asset {AssetId}.",
                     jobId,
-                    job.MediaAsset.Id);
+                    job.MediaAssetId);
+
+                mediaFileService.DeleteHls(mediaAsset);
 
                 await hlsTranscodingService.ConvertAsync(
-                    videoPathService.GetRawPath(job.MediaAsset.MovieId,job.MediaAsset.EpisodeId,job.MediaAsset.OriginalExtension),
-                    videoPathService.GetHlsDirectory(job.MediaAsset.MovieId, job.MediaAsset.EpisodeId),
+                    videoPathService.GetRawPath(mediaAsset, mediaAsset.OriginalExtension),
+                    videoPathService.GetHlsDirectory(mediaAsset),
                     cancellationToken);
 
-                await jobRepository.CompleteAsync(
-                    jobId,
-                    cancellationToken);
-
-                logger.LogInformation(
-                    "Transcode job {JobId} completed.",
-                    jobId);
             }
             catch (OperationCanceledException)
                 when (cancellationToken.IsCancellationRequested)
             {
-                // Shutdown interrupted the job.
-                // Startup recovery must reconcile Processing jobs.
+                try
+                {
+                    mediaFileService.DeleteHls(mediaAsset);
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(
+                        ex,
+                        "Failed to clean up HLS files after cancellation.");
+                }
                 throw;
             }
             catch (Exception ex)
@@ -58,15 +69,24 @@ namespace TranscodeWorker.Services
                     "Transcode job {JobId} failed.",
                     jobId);
 
-                // Persist the error even if the original request
-                // token was cancelled or otherwise unusable.
-                await jobRepository.FailAsync(
-                    jobId,
-                    ex.Message,
-                    CancellationToken.None);
+                try
+                {
+                    mediaFileService.DeleteHls(mediaAsset);
+                }
+                catch (Exception cleanupEx)
+                {
+                    logger.LogError(
+                        cleanupEx,
+                        "Failed to delete HLS files for asset {AssetId}.",
+                        mediaAsset.Id);
+                }
+                await jobRepository.FailAsync(jobId,ex.Message,CancellationToken.None);
 
                 throw;
             }
+
+            await jobRepository.CompleteAsync(jobId, cancellationToken);
+            logger.LogInformation("Transcode job {JobId} completed.",jobId);
         }
     }
 }

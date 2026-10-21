@@ -9,5 +9,7 @@ namespace Application.Interfaces.Repositories
         public Task<List<MediaAssetEntity>> GetRangeAsync();
         public Task UpdateAsync();
         public Task<List<TranscodeQueueDto>> GetQueueAsync();
+        public Task<bool> TryMarkAsDeletingAsync(int id);
+        public Task SetDeletingFalseAsync(int id);
     }
 }

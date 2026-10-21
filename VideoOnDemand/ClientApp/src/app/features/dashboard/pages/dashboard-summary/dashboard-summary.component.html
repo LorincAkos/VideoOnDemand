@@ -3,7 +3,8 @@
     <div class="button-grid">
         <app-dashboard-card (click)="onListClick(titleType.Movie)" icon="theaters" label="Movie" subText="Create, edit, delete"/>
         <app-dashboard-card (click)="onListClick(titleType.Series)" icon="tv" label="Series" subText="Create, edit, delete"/>
-        <app-dashboard-card (click)="onMediaAssetClick()" icon="movie" label="Transcode Job" subText="Check transcode jobs"/>
+        <app-dashboard-card (click)="onMediaAssetClick()" icon="movie" label="Media Status" subText="Check all media status"/>
+        <app-dashboard-card (click)="onTranscodeQueueClick()" icon="movie" label="Transcode Jobs" subText="Check transcode jobs"/>
         <app-dashboard-card (click)="onGenreClick()" icon="sell" label="Genre" subText="Create, edit, delete"/>
     </div>
 </div>

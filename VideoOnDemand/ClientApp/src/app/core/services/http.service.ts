@@ -19,7 +19,7 @@ import { EpisodeUpdateDto } from '../../shared/dto/episode/EpisodeUpdateDto';
 import { MovieListDto } from '../../shared/dto/movie/MovieListDto';
 import { SeriesListDto } from '../../shared/dto/series/SeriesListDto';
 import { GenreEditDto } from '../../shared/dto/genre/GenreEditDto';
-import { MediaAssetListDto } from '../../shared/dto/mediaAsset/mediaAssetListDto';
+import { MediaAssetListDto } from '../../shared/dto/mediaAsset/MediaAssetListDto';
 import { TranscodeQueueDto } from '../../shared/dto/mediaAsset/TranscodeQueueDto';
 
 @Injectable({
@@ -119,7 +119,10 @@ export class HttpService {
   }
 
   addSeason(seriesId: number, dto: SeasonAddDto): Observable<void> {
-    return this.http.post<void>(this.backendUrl + 'Season/Add/' + seriesId, dto);
+    return this.http.post<void>(
+      this.backendUrl + 'Season/Add/' + seriesId,
+      dto,
+    );
   }
 
   updateSeason(id: number, dto: SeasonUpdateDto): Observable<void> {
@@ -141,8 +144,11 @@ export class HttpService {
     );
   }
 
-  addEpisode(seasonId: number, dto: EpisodeAddDto):Observable<void> {
-    return this.http.post<void>(this.backendUrl + 'Episode/Add/' + seasonId, dto)
+  addEpisode(seasonId: number, dto: EpisodeAddDto): Observable<void> {
+    return this.http.post<void>(
+      this.backendUrl + 'Episode/Add/' + seasonId,
+      dto,
+    );
   }
 
   updateEpisode(id: number, dto: EpisodeUpdateDto): Observable<void> {
@@ -154,11 +160,22 @@ export class HttpService {
   }
 
   //MEDIAASSET
-  getMediaAssetList():Observable<MediaAssetListDto[]>{
-    return this.http.get<MediaAssetListDto[]>(this.backendUrl + 'MediaAsset/GetList')
+  getMediaAssetList(): Observable<MediaAssetListDto[]> {
+    return this.http.get<MediaAssetListDto[]>(
+      this.backendUrl + 'MediaAsset/GetList',
+    );
   }
 
-  getTranscodeQueue():Observable<TranscodeQueueDto[]>{
-    return this.http.get<TranscodeQueueDto[]>(this.backendUrl + 'MediaAsset/GetTranscodeQueue')
+  getTranscodeQueue(): Observable<TranscodeQueueDto[]> {
+    return this.http.get<TranscodeQueueDto[]>(
+      this.backendUrl + 'MediaAsset/GetTranscodeQueue',
+    );
+  }
+
+  forceTranscode(mediaAssetId: number): Observable<number> {
+    return this.http.post<number>(
+      this.backendUrl + '/api/MediaAsset/ForcedTranscode/' + mediaAssetId,
+      null,
+    );
   }
 }

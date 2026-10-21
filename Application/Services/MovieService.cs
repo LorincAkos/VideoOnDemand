@@ -7,7 +7,7 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    public class MovieService(IMovieRepository movieRepository, IGenreRepository genreRepository) : IMovieService
+    public class MovieService(IMovieRepository movieRepository, IGenreRepository genreRepository, IMediaFileService mediaFileService,IMediaAssetRepository mediaAssetRepository) : IMovieService
     {
         public async Task<MovieDto?> GetAsync(int id)
         {
@@ -108,7 +108,30 @@ namespace Application.Services
         }
         public async Task<bool> DeleteAsync(int id)
         {
-            return await movieRepository.DeleteAsync(id);
+            MovieEntity movie = await movieRepository.GetByIdAsync(id)
+                ?? throw new KeyNotFoundException();
+
+            if (movie.MediaAsset is not null)
+            {
+                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(movie.MediaAsset.Id))
+                    return false;
+
+                try
+                {
+                    mediaFileService.DeleteAll(movie.MediaAsset);
+
+                    return await movieRepository.DeleteAsync(movie.Id);
+
+                }
+                catch
+                {
+                    await mediaAssetRepository.SetDeletingFalseAsync(movie.MediaAsset.Id);
+                    throw;
+                }
+            }
+
+            return await movieRepository.DeleteAsync(movie.Id);
+
         }
     }
 }

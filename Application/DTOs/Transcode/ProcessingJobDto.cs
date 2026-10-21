@@ -8,6 +8,6 @@ namespace Application.DTOs.Transcode
     public class ProcessingJobDto
     {
         public int Id;
-        public MediaAssetDto MediaAsset;
+        public int MediaAssetId;
     }
 }

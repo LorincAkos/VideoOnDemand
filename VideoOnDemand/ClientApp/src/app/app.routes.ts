@@ -15,6 +15,7 @@ import { SeriesListComponent } from './features/dashboard/pages/series-list/seri
 import { SeriesEditorComponent } from './features/dashboard/pages/series-editor/series-editor.component';
 import { GenreListComponent } from './features/dashboard/pages/genre-list/genre-list.component';
 import { MediaAssetListComponent } from './features/dashboard/pages/media-asset-list/media-asset-list.component';
+import { TranscodeListComponent } from './features/dashboard/pages/transcode-list/transcode-list.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -46,6 +47,7 @@ export const routes: Routes = [
       { path: 'series-editor/edit/:id', component: SeriesEditorComponent },
       { path: 'genre-list', component: GenreListComponent },
       { path: 'media-asset-list', component: MediaAssetListComponent },
+      { path: 'transcode-list', component: TranscodeListComponent },
     ],
   },
   { path: 'search', component: SearchSummaryComponent },
