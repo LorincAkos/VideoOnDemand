@@ -24,7 +24,7 @@ export const routes: Routes = [
     path: 'movie',
     children: [
       { path: '', component: MovieSummaryComponent },
-      { path: 'details', component: MovieDetailsComponent },
+      { path: 'details/:id', component: MovieDetailsComponent },
       { path: 'details/player/:id', component: MoviePlayerComponent },
     ],
   },
@@ -32,7 +32,7 @@ export const routes: Routes = [
     path: 'series',
     children: [
       { path: '', component: SeriesSummaryComponent },
-      { path: 'details', component: SeriesDetailsComponent },
+      { path: 'details/:id', component: SeriesDetailsComponent },
       { path: 'details/player/:id', component: SeriesPlayerComponent },
     ],
   },

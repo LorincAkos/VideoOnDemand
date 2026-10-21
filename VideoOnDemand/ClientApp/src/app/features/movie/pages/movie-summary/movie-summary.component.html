@@ -1,6 +1,74 @@
-<div class="container">
 
-    @for (movie of movies; track $index) {
-        <app-movie-card [movieInfo]="movie"/>
+<div class="movie-list">
+  <header class="movie-list__header">
+    <div>
+      <h1>Explore Movies</h1>
+      <p>Discover movies available to watch.</p>
+    </div>
+  </header>
+
+  <div class="movie-list__filters">
+    <div class="movie-list__search">
+      <span class="material-symbols-outlined">search</span>
+
+      <input
+        type="text"
+        placeholder="Search movies..."
+        aria-label="Search movies"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)"
+      />
+    </div>
+
+    <select
+      class="movie-list__genre"
+      aria-label="Filter by genre"
+      [ngModel]="selectedGenre()"
+      (ngModelChange)="updateGenre($event)"
+    >
+      <option value="">All genres</option>
+
+      @for (genre of genres(); track genre) {
+        <option [value]="genre">{{ genre }}</option>
+      }
+    </select>
+  </div>
+
+  @if (loading()) {
+    <div class="movie-list__state">
+      <p>Loading movies...</p>
+    </div>
+  } @else if (error()) {
+    <div class="movie-list__state">
+      <h2>Unable to load movies</h2>
+      <p>Please try again later.</p>
+    </div>
+  } @else {
+    <div class="movie-list__results">
+      <span>{{ filteredMovies().length }} movies found</span>
+    </div>
+
+    <div class="movie-list__grid">
+      @for (movie of pagedMovies(); track movie.id) {
+        <app-movie-card [movie]="movie" />
+      } @empty {
+        <div class="movie-list__empty">
+          <span class="material-symbols-outlined">movie_off</span>
+          <h2>No movies found</h2>
+          <p>Try changing your search or genre filter.</p>
+        </div>
+      }
+    </div>
+
+    @if (filteredMovies().length > 0) {
+      <mat-paginator
+        [length]="filteredMovies().length"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[8, 12, 24, 48]"
+        (page)="onPageChange($event)"
+        aria-label="Select movie page"
+      />
     }
+  }
 </div>

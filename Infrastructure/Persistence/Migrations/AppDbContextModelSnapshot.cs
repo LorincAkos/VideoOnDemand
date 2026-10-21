@@ -76,6 +76,9 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<int?>("EpisodeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsDeleting")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("MovieId")
                         .HasColumnType("INTEGER");
 

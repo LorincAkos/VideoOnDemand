@@ -1,8 +1,74 @@
-<div class="container">
 
-    @if (!isLoading) {
-        @for (item of series; track $index) {
-            <app-series-card [seriesInfo]="item"/>
-        }
+<div class="series-list">
+  <header class="series-list__header">
+    <div>
+      <h1>Explore Series</h1>
+      <p>Discover series available to watch.</p>
+    </div>
+  </header>
+
+  <div class="series-list__filters">
+    <div class="series-list__search">
+      <span class="material-symbols-outlined">search</span>
+
+      <input
+        type="text"
+        placeholder="Search seriess..."
+        aria-label="Search seriess"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)"
+      />
+    </div>
+
+    <select
+      class="series-list__genre"
+      aria-label="Filter by genre"
+      [ngModel]="selectedGenre()"
+      (ngModelChange)="updateGenre($event)"
+    >
+      <option value="">All genres</option>
+
+      @for (genre of genres(); track genre) {
+        <option [value]="genre">{{ genre }}</option>
+      }
+    </select>
+  </div>
+
+  @if (loading()) {
+    <div class="series-list__state">
+      <p>Loading seriess...</p>
+    </div>
+  } @else if (error()) {
+    <div class="series-list__state">
+      <h2>Unable to load seriess</h2>
+      <p>Please try again later.</p>
+    </div>
+  } @else {
+    <div class="series-list__results">
+      <span>{{ filteredSeries().length }} seriess found</span>
+    </div>
+
+    <div class="series-list__grid">
+      @for (series of pagedSeries(); track series.id) {
+        <app-series-card [series]="series" />
+      } @empty {
+        <div class="series-list__empty">
+          <span class="material-symbols-outlined">series_off</span>
+          <h2>No seriess found</h2>
+          <p>Try changing your search or genre filter.</p>
+        </div>
+      }
+    </div>
+
+    @if (filteredSeries().length > 0) {
+      <mat-paginator
+        [length]="filteredSeries().length"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[8, 12, 24, 48]"
+        (page)="onPageChange($event)"
+        aria-label="Select series page"
+      />
     }
+  }
 </div>

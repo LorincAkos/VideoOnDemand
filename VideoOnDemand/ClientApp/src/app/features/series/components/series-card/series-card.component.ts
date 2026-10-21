@@ -1,15 +1,23 @@
-import { Component, Input } from '@angular/core';
+import { Component, computed, input, Input } from '@angular/core';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { Router, ActivatedRoute } from '@angular/router';
+import { toDate } from '../../../../shared/utils/utils';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-series-card',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './series-card.component.html',
   styleUrl: './series-card.component.scss'
 })
 export class SeriesCardComponent {
   @Input() seriesInfo?: SeriesDto;
+  series = input.required<SeriesDto>();
+  readonly fallbackImage = 'assets/images/media-placeholder.jpg';
+
+  releaseDate = computed( () => {
+    return toDate(this.series().releaseDate)
+  })
   constructor(private router: Router,
     private readonly route: ActivatedRoute,) { }
 
@@ -18,9 +26,8 @@ export class SeriesCardComponent {
       //404 error
       return;
     }
-      this.router.navigate(['series/details'], {
-        queryParams: { ...this.route.snapshot.queryParams, id },
-      });
-    
+    console.log(id)
+    this.router.navigate(['series/details/' + id]);
+
   }
 }

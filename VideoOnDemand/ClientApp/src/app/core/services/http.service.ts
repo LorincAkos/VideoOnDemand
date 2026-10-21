@@ -19,8 +19,8 @@ import { EpisodeUpdateDto } from '../../shared/dto/episode/EpisodeUpdateDto';
 import { MovieListDto } from '../../shared/dto/movie/MovieListDto';
 import { SeriesListDto } from '../../shared/dto/series/SeriesListDto';
 import { GenreEditDto } from '../../shared/dto/genre/GenreEditDto';
-import { MediaAssetListDto } from '../../shared/dto/mediaAsset/MediaAssetListDto';
 import { TranscodeQueueDto } from '../../shared/dto/mediaAsset/TranscodeQueueDto';
+import { MediaAssetListDto } from '../../shared/dto/mediaAsset/MediaAssetListDto';
 
 @Injectable({
   providedIn: 'root',
@@ -174,7 +174,7 @@ export class HttpService {
 
   forceTranscode(mediaAssetId: number): Observable<number> {
     return this.http.post<number>(
-      this.backendUrl + '/api/MediaAsset/ForcedTranscode/' + mediaAssetId,
+      this.backendUrl + 'MediaAsset/ForcedTranscode/' + mediaAssetId,
       null,
     );
   }

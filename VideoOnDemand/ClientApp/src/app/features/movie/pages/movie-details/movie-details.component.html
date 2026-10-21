@@ -1,42 +1,119 @@
-@if (!isLoading) {
-<div class="container">
-    <div class="main-content">
-        <div class="main-content__visual">
-            <div class="main-content__visual--title">{{ movie.title }}</div>
-            <div class="main-content__visual--img">
-                <img [src]="movie.imageUrl" alt="" />
-                @if (ribbonText()) {
-                <div class="main-content__visual--ribbon">{{ ribbonText() }}</div>
-                }
-            </div>
-        </div>
-        <div class="main-content__info">
-            <div class="main-content__info--desc">
-                Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque
-                explicabo aliquid dolorem quam pariatur laborum placeat qui dicta
-                natus soluta? Perferendis tempore illum, reprehenderit excepturi in
-                dolores qui amet ut. Lorem ipsum dolor sit amet consectetur
-                adipisicing elit. Voluptas, impedit tenetur commodi et rem id eius
-                atque temporibus odio dolorem veritatis quis sequi dolor harum maiores
-                possimus est cupiditate rerum! Lorem ipsum dolor sit amet consectetur
-                adipisicing elit. Accusantium nisi obcaecati iste ullam dolore quod
-                placeat quam corrupti consequatur iure. Delectus ipsam commodi aperiam
-                non similique, nostrum ipsum enim maxime! Lorem ipsum dolor sit amet
-                consectetur adipisicing elit. Expedita accusamus odit facere
-                exercitationem consequatur iste nam dignissimos quae tempore. Minus,
-                non repellendus. Repudiandae, dolorum saepe doloremque ducimus
-                inventore itaque culpa!
-            </div>
-            <div class="main-content__info--release">Release: {{ releaseDate() }}</div>
-            <div class="main-content__info--genre">
+<div class="movie-details">
+  <a (click)="back()" class="movie-details__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to movies
+  </a>
 
-                @for (genre of movie.genres; track $index) {
-                <button (click)="onGenreClick(genre)">{{genre}}</button>
-                }
-            </div>
+  @if (movie(); as selectedMovie) {
+  <div class="movie-details__header">
+    <h1>{{ selectedMovie.title }}</h1>
 
+
+
+    <div class="movie-details__main">
+      <div>
+      <div class="movie-details__poster">
+        <img [src]="selectedMovie.imageUrl || fallbackImage" [alt]="selectedMovie.title"
+          (error)="onImageError($event)" />
+        <div class="movie-details__metadata">
+          <span>{{ selectedMovie.releaseDate | date: 'yyyy' }}</span>
+
+          <span class="movie-details__separator"></span>
+
+          <span>
+            {{ formatDuration(selectedMovie.durationInSeconds) }}
+          </span>
         </div>
+      </div>
+      <div class="movie-details__metadata">
+      <span>{{ selectedMovie.releaseDate | date: 'yyyy' }}</span>
+
+      <span class="movie-details__separator"></span>
+
+      <span>
+        {{ formatDuration(selectedMovie.durationInSeconds) }}
+      </span>
     </div>
+      </div>
+
+      <div class="movie-details__side">
+        <div class="movie-details__genres">
+          @for (genre of selectedMovie.genres; track $index) {
+          <span class="movie-details__genre">
+            {{ genre }}
+          </span>
+          }
+        </div>
+
+        <button type="button" class="movie-details__play" (click)="play()">
+          <span class="material-symbols-outlined">
+            play_arrow
+          </span>
+          Play Movie
+        </button>
+      </div>
+    </div>
+
+    <div class="movie-details__genres">
+      @for (genre of selectedMovie.genres; track $index) {
+      <span class="movie-details__genre">
+        {{ genre }}
+      </span>
+      }
+    </div>
+
+    
+  </div>
+
+  <section class="movie-details__section">
+    <h2>Overview</h2>
+    <p class="movie-details__description">
+      {{ selectedMovie.description || 'No description available.' }}
+    </p>
+  </section>
+
+  <section class="movie-details__section">
+    <h2>Details</h2>
+
+    <dl class="movie-details__info">
+      <div class="movie-details__info-row">
+        <dt>Release date</dt>
+        <dd>
+          {{ selectedMovie.releaseDate | date: 'longDate' }}
+        </dd>
+      </div>
+
+      <div class="movie-details__info-row">
+        <dt>Duration</dt>
+        <dd>
+          {{ formatDuration(selectedMovie.durationInSeconds) }}
+        </dd>
+      </div>
+
+      <div class="movie-details__info-row">
+        <dt>Genres</dt>
+        <dd>
+          @for (genre of selectedMovie.genres; track $index; let last = $last) {
+          {{ genre }}{{ last ? '' : ', ' }}
+          }
+        </dd>
+      </div>
+
+      <div class="movie-details__info-row">
+        <dt>Type</dt>
+        <dd>Movie</dd>
+      </div>
+    </dl>
+  </section>
+  }
+  @else if (loading()) {
+  <div class="movie-details__state">
+    <p>Loading movie...</p>
+  </div>
+  } @else if (error()) {
+  <div class="movie-details__state">
+    <h2>Movie not found</h2>
+    <p>The requested movie could not be loaded.</p>
+  </div>
+  }
 </div>
-<button (click)="play()">Play</button>
-}

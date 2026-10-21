@@ -1,100 +1,178 @@
-<link
-  href="https://fonts.googleapis.com/icon?family=Material+Icons"
-  rel="stylesheet"
-/>
-@if (!isLoading) {
-  <div class="container">
-    <div class="main-content">
-      <div class="main-content__visual">
-        <div class="main-content__visual--title">{{ series.title }}</div>
-        <div class="main-content__visual--img">
-          <img [src]="series.imageUrl" alt="" />
-          @if (ribbonText()) {
-            <div class="main-content__visual--ribbon">{{ ribbonText() }}</div>
-          }
-        </div>
+
+<div class="series-details">
+  <a routerLink="/series" class="series-details__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to series
+  </a>
+
+  @if (series(); as selectedSeries) {
+    <header class="series-details__header">
+      <h1>{{ selectedSeries.title }}</h1>
+
+      <div class="series-details__metadata">
+        <span>
+          {{ selectedSeries.releaseDate | date: 'yyyy' }}
+        </span>
+
+        <span class="series-details__separator"></span>
+
+        <span>
+          {{ seasons().length }}
+          {{ seasons().length === 1 ? 'Season' : 'Seasons' }}
+        </span>
       </div>
-      <div class="main-content__info">
-        <div class="main-content__info--desc">
-          Lorem ipsum dolor, sit amet consectetur adipisicing elit. Atque
-          explicabo aliquid dolorem quam pariatur laborum placeat qui dicta
-          natus soluta? Perferendis tempore illum, reprehenderit excepturi in
-          dolores qui amet ut. Lorem ipsum dolor sit amet consectetur
-          adipisicing elit. Voluptas, impedit tenetur commodi et rem id eius
-          atque temporibus odio dolorem veritatis quis sequi dolor harum maiores
-          possimus est cupiditate rerum! Lorem ipsum dolor sit amet consectetur
-          adipisicing elit. Accusantium nisi obcaecati iste ullam dolore quod
-          placeat quam corrupti consequatur iure. Delectus ipsam commodi aperiam
-          non similique, nostrum ipsum enim maxime! Lorem ipsum dolor sit amet
-          consectetur adipisicing elit. Expedita accusamus odit facere
-          exercitationem consequatur iste nam dignissimos quae tempore. Minus,
-          non repellendus. Repudiandae, dolorum saepe doloremque ducimus
-          inventore itaque culpa!
-        </div>
-        <div class="main-content__info--release">Release: {{ releaseDate() }}</div>
-        <div class="main-content__info--genre">
-          
-          @for (genre of series.genres; track $index) {
-            <button (click)="onGenreClick(genre)">{{genre}}</button>
-          }
+
+      <div class="series-details__main">
+        <div class="series-details__poster">
+          <img
+            [src]="selectedSeries.imageUrl || fallbackImage"
+            [alt]="selectedSeries.title"
+            (error)="onImageError($event)"
+          />
         </div>
 
-      </div>
-    </div>
-    <!-- <mat-tab-group>
-      <mat-tab label="First"> -->
-    <!-- <div>
-          <mat-tab-group class="season-container">
-            @for (season of series.seasons; track $index) {
-              <mat-tab [label]="season.title">
-                @for (episode of season.episodes; track $index) {
-                  <div class="episode-container">
-                    <div class="episode-container__play">
-                      <button (click)="onPlayClick(episode.id)">
-                        <mat-icon>play_arrow</mat-icon>
-                      </button>
-                    </div>
-                    <div class="episode-container__info">
-                      <div class="episode-container__info--title">{{ episode.episodeNumber }}. {{episode.title}}</div>
-        
-                      <div class="episode-container__info--desc">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ducimus impedit vitae delectus harum placeat eveniet perferendis quos voluptatibus doloribus. Ullam culpa repellendus fugit nam nobis perferendis odio iste odit quis.</div>
-                    </div>
-                  </div>
-                }
-              </mat-tab>
+        <div class="series-details__side">
+          <div class="series-details__genres">
+            @for (genre of selectedSeries.genres; track $index) {
+              <span class="series-details__genre">
+                {{ genre }}
+              </span>
             }
-          </mat-tab-group>
-        </div> -->
-
-    <!--         
-      </mat-tab>
-      <mat-tab label="Second"> Content 2 </mat-tab>
-      <mat-tab label="Third"> Content 3 </mat-tab>
-    </mat-tab-group> -->
-    <div class="season-container">
-      <app-single-select [seasons]="series.seasons" (onSeasonChanged)="onSeasonSelect($event)"/>
-
-      @for (episode of selectedSeason()?.episodes; track $index) {
-        <div class="episode-container">
-          <div class="episode-container__play">
-            <button (click)="onPlayClick(episode.id)">
-              <mat-icon>play_arrow</mat-icon>
-            </button>
           </div>
-          <div class="episode-container__info">
-            <div class="episode-container__info--title">
-              {{ episode.episodeNumber }}. {{ episode.title }}
-            </div>
 
-            <div class="episode-container__info--desc">
-              Lorem ipsum dolor sit amet consectetur, adipisicing elit. Ducimus
-              impedit vitae delectus harum placeat eveniet perferendis quos
-              voluptatibus doloribus. Ullam culpa repellendus fugit nam nobis
-              perferendis odio iste odit quis.
-            </div>
-          </div>
+          <button
+            type="button"
+            class="series-details__play"
+            [disabled]="!firstPlayableEpisode()"
+            (click)="playFirstEpisode()"
+          >
+            <span class="material-symbols-outlined">play_arrow</span>
+            Play First Episode
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <section class="series-details__section">
+      <h2>Overview</h2>
+
+      <p class="series-details__description">
+        {{ selectedSeries.description || 'No description available.' }}
+      </p>
+    </section>
+
+    <section class="series-details__section">
+      <h2>Details</h2>
+
+      <dl class="series-details__info">
+        <div class="series-details__info-row">
+          <dt>Release date</dt>
+          <dd>{{ selectedSeries.releaseDate | date: 'longDate' }}</dd>
+        </div>
+
+        <div class="series-details__info-row">
+          <dt>Seasons</dt>
+          <dd>{{ seasons().length }}</dd>
+        </div>
+
+        <div class="series-details__info-row">
+          <dt>Episodes</dt>
+          <dd>
+            {{ totalEpisodes() }}
+          </dd>
+        </div>
+
+        <div class="series-details__info-row">
+          <dt>Genres</dt>
+          <dd>
+            @for (genre of selectedSeries.genres; track $index; let last = $last) {
+              {{ genre }}{{ last ? '' : ', ' }}
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="series-details__section">
+      <h2>Seasons & Episodes</h2>
+
+      <div class="series-details__season-tabs">
+        @for (season of seasons(); track season.id; let i = $index) {
+          <button
+            type="button"
+            class="series-details__season-tab"
+            [class.series-details__season-tab--active]="selectedSeasonIndex() === i"
+            (click)="selectSeason(i)"
+          >
+            Season {{ season.seasonNumber }}
+          </button>
+        }
+      </div>
+
+      @if (selectedSeason(); as season) {
+        <div class="series-details__season-heading">
+          <h3>{{ season.title || 'Season ' + season.seasonNumber }}</h3>
+
+          <span>
+            {{ episodes().length }}
+            {{ episodes().length === 1 ? 'episode' : 'episodes' }}
+          </span>
+        </div>
+
+        @if (season.description) {
+          <p class="series-details__season-description">
+            {{ season.description }}
+          </p>
+        }
+
+        <div class="series-details__episodes">
+          @for (episode of episodes(); track episode.id) {
+            <article class="series-details__episode">
+              <div class="series-details__episode-number">
+                {{ episode.episodeNumber }}
+              </div>
+
+              <div class="series-details__episode-content">
+                <div class="series-details__episode-heading">
+                  <h4>{{ episode.title }}</h4>
+
+                  <span>
+                    {{ formatDuration(episode.durationInSeconds) }}
+                  </span>
+                </div>
+
+                <p>
+                  {{ episode.description || 'No description available.' }}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="series-details__episode-play"
+                [attr.aria-label]="'Play ' + episode.title"
+                (click)="play(episode.id)"
+              >
+                <span class="material-symbols-outlined">
+                  play_arrow
+                </span>
+              </button>
+            </article>
+          } @empty {
+            <p class="series-details__empty">
+              No episodes available for this season.
+            </p>
+          }
         </div>
       }
+    </section>
+  } @else if (loading()) {
+    <div class="series-details__state">
+      <p>Loading series...</p>
     </div>
-  </div>
-}
+  } @else if (error()) {
+    <div class="series-details__state">
+      <h2>Series not found</h2>
+      <p>The requested series could not be loaded.</p>
+    </div>
+  }
+</div>

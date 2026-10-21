@@ -43,7 +43,7 @@ export class MovieEditorComponent {
   movieForm = this.fb.group({
     title: ['', Validators.required],
     description: ['', Validators.required],
-    imageUrl: ['', Validators.required],
+    imageUrl: [''],
     releaseDate: [new Date(), Validators.required],
     highlight: [HighlightType.None, Validators.required],
     genreNames: this.fb.control<string[]>([]),

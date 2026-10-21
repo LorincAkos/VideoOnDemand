@@ -1,68 +1,87 @@
 import id from '@angular/common/locales/id';
-import { Component, computed } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 import { EnumConverterService } from '../../../../core/services/enum-converter.service';
 import { HttpService } from '../../../../core/services/http.service';
-import { HighlightTypeText } from '../../../../shared/enums/HighlightType';
+import { HighlightType, HighlightTypeText } from '../../../../shared/enums/HighlightType';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-movie-details',
-  imports: [],
+  imports: [DatePipe],
   templateUrl: './movie-details.component.html',
   styleUrl: './movie-details.component.scss'
 })
 export class MovieDetailsComponent {
 
-  movieId: number | undefined;
-  movie!: MovieDto;
-  isLoading: boolean = true;
+
+  readonly movie = signal<MovieDto | null>(null);
+  readonly loading = signal(true);
+  readonly error = signal(false);
+  readonly fallbackImage = 'assets/images/media-placeholder.jpg';
+  highlightType = HighlightType
 
   ribbonText = computed(() =>
-    this.enumConverter.getText(this.movie.highlight, HighlightTypeText)
+    this.movie() !== null ? this.highlightType[this.movie()!.highlight] : this.highlightType.None
   );
-
-  releaseDate = computed(() => {
-    console.log(this.movie.releaseDate)
-    const date = new Date(this.movie.releaseDate);
-    return (
-      date.getFullYear().toString() +
-      '.' +
-      date.getMonth().toString() +
-      '.' +
-      date.getDate().toString()
-    );
-  });
 
   constructor(
     private router: Router,
     private readonly route: ActivatedRoute,
     private httpService: HttpService,
-    private enumConverter: EnumConverterService,
   ) { }
 
   ngOnInit(): void {
-    this.route.queryParamMap.subscribe((params) => {
-      this.movieId = Number(params.get('id'));
-    });
+    const id = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!this.movieId) {
-      this.router.navigate(["/home"])
+    if (!Number.isInteger(id) || id <= 0) {
+      this.error.set(true);
+      this.loading.set(false);
+      return;
     }
 
-    this.httpService.getMovieById(this.movieId!).subscribe({
+    this.httpService.getMovieById(id).subscribe({
       next: (movie) => {
-        this.movie = movie;
-        this.isLoading = false;
+        this.movie.set(movie);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
       },
     });
   }
 
   play() {
-    this.router.navigate(["/movie/details/player", this.movie.mediaAssetId])
+    const selectedMovie = this.movie();
+
+    if (!selectedMovie) return;
+
+    this.router.navigate(["/movie/details/player", selectedMovie.mediaAssetId]);
+  }
+
+  back() {
+    this.router.navigate(["/movie"]);
   }
 
   onGenreClick(genre: string) {
     this.router.navigate(['search'], { queryParams: { genre: genre } });
   }
+
+  formatDuration(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+
+    return hours > 0
+      ? `${hours}h ${minutes}m`
+      : `${minutes}m`;
+  }
+  onImageError(event: Event): void {
+  const image = event.target as HTMLImageElement;
+
+  if (!image.src.endsWith(this.fallbackImage)) {
+    image.src = this.fallbackImage;
+  }
+}
 }
