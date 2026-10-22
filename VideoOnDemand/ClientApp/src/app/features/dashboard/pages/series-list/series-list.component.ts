@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -15,7 +15,7 @@ import { MediaFileStatus } from '../../../../shared/enums/MediaFileStatus';
   templateUrl: './series-list.component.html',
   styleUrl: './series-list.component.scss',
 })
-export class SeriesListComponent {
+export class SeriesListComponent implements OnInit, AfterViewInit{
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   dataSource = new MatTableDataSource<SeriesListDto>();

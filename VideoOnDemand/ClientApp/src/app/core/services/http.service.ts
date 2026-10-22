@@ -33,8 +33,12 @@ export class HttpService {
     return this.http.get<GenreDto[]>(this.backendUrl + 'Genre/GetRange');
   }
 
+  getGenreById(id:number): Observable<GenreDto> {
+    return this.http.get<GenreDto>(this.backendUrl + 'Genre/GetById/' + id);
+  }
+
   addGenre(dto: GenreEditDto) {
-    return firstValueFrom(this.http.post(this.backendUrl + 'Genre/Add', dto));
+    return this.http.post<void>(this.backendUrl + 'Genre/Add', dto);
   }
 
   updateGenre(id: number, dto: GenreEditDto): Observable<void> {
@@ -64,8 +68,8 @@ export class HttpService {
     );
   }
 
-  addMovie(dto: MovieAddDto) {
-    return firstValueFrom(this.http.post(this.backendUrl + 'Movie/Add', dto));
+  addMovie(dto: MovieAddDto) : Observable<void> {
+    return this.http.post<void>(this.backendUrl + 'Movie/Add', dto);
   }
 
   updateMovie(id: number, dto: MovieUpdateDto): Observable<void> {

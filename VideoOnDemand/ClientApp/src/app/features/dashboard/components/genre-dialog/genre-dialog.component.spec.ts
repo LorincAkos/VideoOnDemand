@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { SeasonFormComponent } from './season-form.component';
+import { GenreDialogComponent } from './genre-dialog.component';
 
-describe('SeasonFormComponent', () => {
-  let component: SeasonFormComponent;
-  let fixture: ComponentFixture<SeasonFormComponent>;
+describe('GenreDialogComponent', () => {
+  let component: GenreDialogComponent;
+  let fixture: ComponentFixture<GenreDialogComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [SeasonFormComponent]
+      imports: [GenreDialogComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(SeasonFormComponent);
+    fixture = TestBed.createComponent(GenreDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

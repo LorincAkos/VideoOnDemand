@@ -16,6 +16,17 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
+        [HttpGet("{id}")]
+        public async Task<ActionResult> GetById(int id)
+        {
+            GenreDto? result = await genreService.GetAsync(id);
+            if (result is null)
+            {
+                return NotFound();
+            }
+            return Ok(result);
+        }
+
         [HttpPost]
         public async Task<ActionResult> Add(GenreEditDto dto)
         {

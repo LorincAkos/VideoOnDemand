@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
@@ -13,16 +13,11 @@ import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
   templateUrl: './genre-list.component.html',
   styleUrl: './genre-list.component.scss',
 })
-export class GenreListComponent {
+export class GenreListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   dataSource = new MatTableDataSource<GenreDto>();
-  displayedColumns: string[] = [
-    'id',
-    'name',
-    'edit',
-    'delete',
-  ];
+  displayedColumns: string[] = ['id', 'name', 'edit', 'delete'];
 
   constructor(
     private readonly httpService: HttpService,
@@ -48,8 +43,30 @@ export class GenreListComponent {
       error: (err) => console.error(err),
     });
   }
+
   onEditClick(id: number) {
+    this.dialogService.openGenreEditor(id).subscribe({
+      next: (success) => {
+        if (success) {
+          console.log('Updated successfully.');
+        } else {
+          console.log('Update failed.');
+        }
+      },
+      error: (err) => console.error(err),
+    });
   }
+
   onNewRecordClick() {
+    this.dialogService.openGenreEditor(undefined).subscribe({
+      next: (success) => {
+        if (success) {
+          console.log('Created successfully.');
+        } else {
+          console.log('Create failed.');
+        }
+      },
+      error: (err) => console.error(err),
+    });
   }
 }

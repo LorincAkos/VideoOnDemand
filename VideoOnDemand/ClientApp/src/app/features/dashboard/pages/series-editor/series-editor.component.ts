@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   FormBuilder,
   Validators,
@@ -54,7 +54,7 @@ import {
   templateUrl: './series-editor.component.html',
   styleUrl: './series-editor.component.scss',
 })
-export class SeriesEditorComponent {
+export class SeriesEditorComponent implements OnInit{
   private fb = inject(FormBuilder);
   readonly HighlightType = HighlightType;
   highlightTypes = Object.values(HighlightType).filter(

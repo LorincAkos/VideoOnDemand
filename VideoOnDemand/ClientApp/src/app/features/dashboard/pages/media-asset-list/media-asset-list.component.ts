@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { MediaAssetListDto } from '../../../../shared/dto/mediaAsset/MediaAssetListDto';
 import { HttpService } from '../../../../core/services/http.service';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
@@ -15,7 +15,7 @@ import { TitleType } from '../../../../shared/enums/TitleType';
   templateUrl: './media-asset-list.component.html',
   styleUrl: './media-asset-list.component.scss'
 })
-export class MediaAssetListComponent {
+export class MediaAssetListComponent implements OnInit, AfterViewInit {
 @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   dataSource = new MatTableDataSource<MediaAssetListDto>();

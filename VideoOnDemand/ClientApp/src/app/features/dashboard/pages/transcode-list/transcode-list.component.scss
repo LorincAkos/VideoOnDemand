@@ -1,3 +1,20 @@
 .container {
   padding: 2% 5%;
 }
+
+.app-table {
+    .mat-column-id {
+    width: 70px;
+  }
+
+  .mat-column-type {
+    font-weight: 500;
+  }
+
+  .mat-column-forced,
+  .mat-column-status,
+  .mat-column-action {
+    width: 75px;
+    text-align: center;
+  }
+}

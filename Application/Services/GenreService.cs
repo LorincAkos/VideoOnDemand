@@ -14,6 +14,20 @@ namespace Application.Services
             return [.. genres.Select(g => new GenreDto { Id = g.Id, Name = g.Name })];
         }
 
+        public async Task<GenreDto?> GetAsync(int id)
+        {
+            GenreEntity? entity = await genreRepository.GetAsync(id);
+            if(entity is null)
+            {
+                return null;
+            }
+            return new()
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+            };
+        }
+
         public async Task AddAsync(GenreEditDto dto)
         {
             GenreEntity entity = new() { Name = dto.Name };

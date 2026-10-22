@@ -220,7 +220,7 @@ namespace VideoOnDemand.Services
             }
         }
 
-        public async Task CompleteAsync(
+        public async Task<int> CompleteAsync(
             int uploadId,
             CancellationToken cancellationToken)
         {
@@ -238,7 +238,7 @@ namespace VideoOnDemand.Services
 
                 // Completion is idempotent.
                 if (session.Status == UploadStatus.Completed)
-                    return;
+                    return session.MediaAssetId;
 
                 if (session.Status != UploadStatus.Uploading)
                     throw new InvalidOperationException(
@@ -364,6 +364,8 @@ namespace VideoOnDemand.Services
                         // Cleanup can be retried later.
                     }
                 }
+
+                return session.MediaAssetId;
             }
             finally
             {

@@ -1,7 +1,12 @@
 import { Component, inject } from '@angular/core';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
+import {
+  MatDialogRef,
+  MAT_DIALOG_DATA,
+  MatDialogModule,
+} from '@angular/material/dialog';
 import { UploadService } from '../../../../core/services/upload.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-media-upload-dialog',
@@ -11,18 +16,24 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 })
 export class MediaUploadDialogComponent {
   readonly data = inject<{ id: number }>(MAT_DIALOG_DATA);
-  mediaAssetId = this.data.id
+  mediaAssetId = this.data.id;
 
   selectedFile: File | null = null;
   errorMessage: string | null = null;
   uploadProgress = 0;
   uploadStatus: 'uploading' | 'processing' | 'completed' = 'uploading';
-  progressBarMode: 'determinate' | 'query' = "determinate";
+  progressBarMode: 'determinate' | 'query' = 'determinate';
   uploadId: string | null = null;
   isUploading = false;
 
-  constructor(private readonly uploadService: UploadService,
-    private readonly dialogRef: MatDialogRef<MediaUploadDialogComponent, boolean>) { }
+  constructor(
+    private readonly uploadService: UploadService,
+    private readonly dialogRef: MatDialogRef<
+      MediaUploadDialogComponent,
+      boolean
+    >,
+    private readonly notificationService: NotificationService,
+  ) {}
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -38,9 +49,9 @@ export class MediaUploadDialogComponent {
     this.errorMessage = null;
     this.isUploading = true;
 
-    console.log(this.mediaAssetId)
+    console.log(this.mediaAssetId);
     this.uploadService.upload(this.selectedFile, this.mediaAssetId).subscribe({
-      next: progress => {
+      next: (progress) => {
         this.uploadProgress = progress.percentage;
         this.uploadId = progress.uploadId;
 
@@ -50,13 +61,25 @@ export class MediaUploadDialogComponent {
 
         if (progress.status === 'completed') {
           this.isUploading = false;
-          console.log('Upload completed');
+          if (progress.transcodingQueued === false) {
+            this.notificationService.show(
+              progress.message ??
+                'Upload succeeded, but transcoding could not be queued.',
+              'warning',
+            );
+          }
+          this.notificationService.show(
+            'File uploaded successfully.',
+            'success',
+          );
+          this.dialogRef.close(true);
         }
       },
-      error: error => {
+      error: (error) => {
         this.isUploading = false;
         console.error('Upload failed:', error);
-      }
+        this.notificationService.show('File upload failed.', 'error');
+      },
     });
   }
 
@@ -65,17 +88,14 @@ export class MediaUploadDialogComponent {
       return;
     }
 
-    this.uploadService.resume(
-      file,
-      this.uploadId
-    ).subscribe({
-      next: progress => {
+    this.uploadService.resume(file, this.uploadId).subscribe({
+      next: (progress) => {
         this.uploadProgress = progress.percentage;
         this.uploadStatus = progress.status;
       },
-      error: error => {
+      error: (error) => {
         console.error(error);
-      }
+      },
     });
   }
 

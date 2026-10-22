@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpService } from '../../../../core/services/http.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
@@ -13,12 +13,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-movie-editor',
-  imports: [ReactiveFormsModule,
+  imports: [
+    ReactiveFormsModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
@@ -26,19 +28,21 @@ import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
     MatCardModule,
     MatSelectModule,
     MatDatepickerModule,
-    MatNativeDateModule],
+    MatNativeDateModule,
+  ],
   templateUrl: './movie-editor.component.html',
-  styleUrl: './movie-editor.component.scss'
+  styleUrl: './movie-editor.component.scss',
 })
-export class MovieEditorComponent {
+export class MovieEditorComponent implements OnInit {
   private fb = inject(FormBuilder);
   readonly HighlightType = HighlightType;
-  highlightTypes = Object.values(HighlightType)
-    .filter(value => typeof value === 'number');
+  highlightTypes = Object.values(HighlightType).filter(
+    (value) => typeof value === 'number',
+  );
 
   movieId: number | undefined = undefined;
   movie: MovieDto | undefined = undefined;
-  genreList: GenreDto[] = []
+  genreList: GenreDto[] = [];
 
   movieForm = this.fb.group({
     title: ['', Validators.required],
@@ -47,16 +51,15 @@ export class MovieEditorComponent {
     releaseDate: [new Date(), Validators.required],
     highlight: [HighlightType.None, Validators.required],
     genreNames: this.fb.control<string[]>([]),
-    durationInSeconds: [0, [
-      Validators.required,
-      Validators.min(1)
-    ]]
+    durationInSeconds: [0, [Validators.required, Validators.min(1)]],
   });
 
   constructor(
     private readonly httpService: HttpService,
-    private readonly route: ActivatedRoute,) {
-  }
+    private readonly route: ActivatedRoute,
+    private readonly router : Router,
+    private readonly notificationService: NotificationService,
+  ) {}
   ngOnInit(): void {
     this.httpService.getGenreRange().subscribe({
       next: (genres) => {
@@ -75,8 +78,8 @@ export class MovieEditorComponent {
       next: (movie) => {
         this.movie = movie;
         this.formSetter();
-      }
-    })
+      },
+    });
   }
 
   formSetter() {
@@ -88,9 +91,9 @@ export class MovieEditorComponent {
         releaseDate: toDate(this.movie.releaseDate),
         highlight: this.movie.highlight,
         genreNames: this.movie.genres,
-        durationInSeconds: this.movie.durationInSeconds
+        durationInSeconds: this.movie.durationInSeconds,
       });
-      console.log('DTO:', typeof (this.movie.releaseDate));
+      console.log('DTO:', typeof this.movie.releaseDate);
       console.log('Form:', this.movie);
     }
   }
@@ -102,21 +105,37 @@ export class MovieEditorComponent {
     }
 
     const formValue = this.movieForm.getRawValue();
-    const dto = { ...formValue, releaseDate: formatDate(formValue.releaseDate!) } as MovieAddDto;
+    const dto = {
+      ...formValue,
+      releaseDate: formatDate(formValue.releaseDate!),
+    } as MovieAddDto;
 
     console.log(dto);
     if (this.movie) {
       this.httpService.updateMovie(this.movieId!, dto).subscribe({
         next: () => {
-          console.log("Successful update")
+          this.notificationService.show(
+            'Movie updated successfully.',
+            'success',
+          );
+        this.router.navigate(['/dashboard/movie-list'])
         },
         error: (err) => {
           console.error('Failed to update movie:', err);
-        }
+          this.notificationService.show('Failed to update movie.', 'error');
+        },
       });
       return;
-  }
+    }
 
-    this.httpService.addMovie(dto);
+    this.httpService.addMovie(dto).subscribe({
+      next: () => {
+        this.notificationService.show('Movie added successfully.', 'success');
+        this.router.navigate(['/dashboard/movie-list'])
+      },
+      error: () => {
+        this.notificationService.show('Failed to update movie.', 'error');
+      },
+    });
   }
 }

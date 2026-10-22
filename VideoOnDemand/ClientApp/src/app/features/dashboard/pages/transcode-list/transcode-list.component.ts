@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
 import { TranscodeQueueDto } from '../../../../shared/dto/mediaAsset/TranscodeQueueDto';
 import { HttpService } from '../../../../core/services/http.service';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
@@ -15,7 +15,7 @@ import { TranscodeQueueStatus } from '../../../../shared/enums/TranscodeQueueSta
   templateUrl: './transcode-list.component.html',
   styleUrl: './transcode-list.component.scss'
 })
-export class TranscodeListComponent {
+export class TranscodeListComponent implements OnInit, AfterViewInit{
 @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   dataSource = new MatTableDataSource<TranscodeQueueDto>();

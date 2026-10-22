@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using VideoOnDemand.Clients;
 using VideoOnDemand.Models.DTOs.Upload;
 using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
@@ -8,7 +9,7 @@ namespace VideoOnDemand.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UploadController(IUploadService uploadService) : ControllerBase
+    public class UploadController(IUploadService uploadService, TranscodeWorkerClient workerClient, ILogger logger) : ControllerBase
     {
         [HttpPost]
         public async Task<ActionResult<UploadSessionDto>> Create(
@@ -91,13 +92,13 @@ namespace VideoOnDemand.Controllers
             int uploadId,
             CancellationToken cancellationToken)
         {
+            int mediaAssetId;
             try
             {
-                await uploadService.CompleteAsync(
+                mediaAssetId = await uploadService.CompleteAsync(
                     uploadId,
                     cancellationToken);
 
-                return NoContent();
             }
             catch (KeyNotFoundException)
             {
@@ -107,6 +108,29 @@ namespace VideoOnDemand.Controllers
             {
                 return Conflict(ex.Message);
             }
+
+            try
+            {
+                await workerClient.ForcedTranscodeAsync(mediaAssetId);
+            }
+            catch (HttpRequestException ex)
+            {
+                logger.LogWarning(
+                    ex,
+                    "Upload completed, but transcoding could not be queued for MediaAsset {MediaAssetId}",
+                    mediaAssetId);
+                return Ok(new
+                {
+                    message = "File uploaded successfully, but automatic transcoding could not be started.",
+                    transcodingQueued = false
+                });
+            }
+
+            return Ok(new
+            {
+                message = "File uploaded successfully.",
+                transcodingQueued = true
+            });
         }
     }
 }

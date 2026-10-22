@@ -18,7 +18,7 @@ namespace VideoOnDemand.Services.Interfaces
             Stream content,
             CancellationToken cancellationToken);
 
-        public Task CompleteAsync(
+        public Task<int> CompleteAsync(
             int uploadId,
             CancellationToken cancellationToken);
     }

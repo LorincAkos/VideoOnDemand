@@ -3,6 +3,27 @@
   color: white;
 }
 
+.app-table {
+    .mat-column-id {
+    width: 70px;
+  }
+
+  .mat-column-title {
+    font-weight: 500;
+  }
+
+  .mat-column-releaseDate {
+    width: 140px;
+  }
+
+  .mat-column-media,
+  .mat-column-edit,
+  .mat-column-delete {
+    width: 75px;
+    text-align: center;
+  }
+}
+
 .new-record{
     display: flex;
     justify-content: end;

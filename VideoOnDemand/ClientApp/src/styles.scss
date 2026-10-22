@@ -1,6 +1,38 @@
 /* You can add global styles to this file, and also import other style files */
-body{
-    padding: 0;
-    margin: 0;
-    background-color: #1f2230;
+@use "./app/shared/styles/tables.scss";
+
+body {
+  padding: 0;
+  margin: 0;
+  background-color: #1f2230;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-shape: 10px;
+  .mdc-snackbar__surface {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    border: 5px solid rgba(255, 255, 255, 0.15);
+  }
+
+   .mat-mdc-snack-bar-action {
+    --mat-text-button-hover-state-layer-opacity: 0.1;
+
+  }
+  &.notification-success {
+    --mdc-snackbar-container-color: #2e7d32;
+    --mdc-snackbar-supporting-text-color: white;
+    --mat-snack-bar-button-color: white;
+  }
+
+  &.notification-warning {
+    --mdc-snackbar-container-color: #ed6c02;
+    --mdc-snackbar-supporting-text-color: white;
+    --mat-snack-bar-button-color: white;
+  }
+
+  &.notification-error {
+    --mdc-snackbar-container-color: #d32f2f;
+    --mdc-snackbar-supporting-text-color: white;
+    --mat-snack-bar-button-color: white;
+  }
 }

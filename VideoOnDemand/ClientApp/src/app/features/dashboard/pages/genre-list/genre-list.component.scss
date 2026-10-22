@@ -1,7 +1,20 @@
 .container {
   padding: 2% 5%;
 }
+.app-table {
+    .mat-column-id {
+    width: 70px;
+  }
 
+  .mat-column-name {
+    font-weight: 500;
+  }
+
+  .mat-column-edit,
+  .mat-column-delete {
+    text-align: center;
+  }
+}
 .new-record{
     display: flex;
     justify-content: end;

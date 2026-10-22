@@ -7,7 +7,19 @@
 }
 .button-grid{
     display: grid;
-    grid-template-columns: repeat(2,500px);
-    column-gap: 40px;
-    row-gap: 40px;
+    grid-template-columns: repeat(3,minmax(0, 1fr));
+    column-gap: 30px;
+    row-gap: 30px;
+}
+
+@media (max-width: 1250px) {
+  .button-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 800px) {
+  .button-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
 }
