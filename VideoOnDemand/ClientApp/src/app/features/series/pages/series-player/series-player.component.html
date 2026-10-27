@@ -1,1 +1,192 @@
-<p>series-player works!</p>
+<div class="series-player">
+    <button type="button" class="series-player__back" (click)="backToSeries()">
+        <span class="material-symbols-outlined" aria-hidden="true">
+            arrow_back
+        </span>
+        Back to series
+    </button>
+
+    <header class="series-player__header">
+        <span class="series-player__eyebrow">Series player</span>
+        <h1>{{ series?.title || 'Series playback' }}</h1>
+
+        @if (currentEntry; as entry) {
+        <p>
+            Season {{ entry.season.seasonNumber }}
+            <span aria-hidden="true">·</span>
+            Episode {{ entry.episode.episodeNumber }}
+        </p>
+        }
+    </header>
+
+    <div class="series-player__layout">
+        <main class="series-player__main">
+            <section class="player-card" aria-label="Episode playback">
+                <div class="player-card__screen">
+                    @if (!loading && !errorMessage) {
+                    @if (currentEpisode; as episode) {
+                    <app-custom-video-player [id]="episode.mediaAssetId" />
+                    }
+                    }
+                </div>
+
+                <div class="player-card__caption" aria-live="polite">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        live_tv
+                    </span>
+
+                    <span>{{ currentEpisode?.title || 'Episode playback' }}</span>
+
+                    @if (currentEpisode; as episode) {
+                    <span class="player-card__duration">
+                        {{ formatDuration(episode.durationInSeconds) }}
+                    </span>
+                    }
+                </div>
+            </section>
+
+            <nav class="episode-navigation" aria-label="Episode navigation">
+                <button type="button" class="episode-navigation__button" [disabled]="!previousEntry || loading"
+                    (click)="playPrevious()">
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        arrow_back
+                    </span>
+
+                    <span class="episode-navigation__text">
+                        <span class="episode-navigation__label">Previous episode</span>
+
+                        <span class="episode-navigation__title">
+                            {{ previousEntry?.episode?.title || 'You are at the beginning' }}
+                        </span>
+                    </span>
+                </button>
+
+                <button type="button" class="episode-navigation__button episode-navigation__button--next"
+                    [disabled]="!nextEntry || loading" (click)="playNext()">
+                    <span class="episode-navigation__text">
+                        <span class="episode-navigation__label">Next episode</span>
+
+                        <span class="episode-navigation__title">
+                            {{ nextEntry?.episode?.title || 'You are at the end' }}
+                        </span>
+                    </span>
+
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        arrow_forward
+                    </span>
+                </button>
+            </nav>
+
+            @if (errorMessage) {
+            <div class="series-player__error" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                    error_outline
+                </span>
+                <p>{{ errorMessage }}</p>
+            </div>
+            }
+
+            @if (currentEpisode; as episode) {
+            <section class="episode-overview">
+                <span class="series-player__eyebrow">Now playing</span>
+                <h2>{{ episode.title }}</h2>
+
+                <p>
+                    {{ episode.description || 'No description available.' }}
+                </p>
+            </section>
+            }
+        </main>
+
+        <aside class="episode-browser" aria-label="Browse episodes">
+            <header class="episode-browser__header">
+                <div class="episode-browser__heading">
+                    <h2>Episodes</h2>
+
+                    @if (selectedSeason; as season) {
+                    <span>{{ season.episodes.length }} episodes</span>
+                    }
+                </div>
+
+                @if (series; as selectedSeries) {
+                <label class="episode-browser__select-label" for="player-season">
+                    Season
+                </label>
+
+                <div class="episode-browser__select">
+                    <select id="player-season" [value]="selectedSeasonId" [disabled]="!selectedSeries.seasons.length"
+                        (change)="selectSeason($event)">
+                        @for (season of selectedSeries.seasons; track season.id) {
+                        <option [value]="season.id">
+                            Season {{ season.seasonNumber }}
+                            {{ season.title ? ' — ' + season.title : '' }}
+                        </option>
+                        }
+                    </select>
+
+                    <span class="material-symbols-outlined" aria-hidden="true">
+                        expand_more
+                    </span>
+                </div>
+                }
+            </header>
+            @if (selectedSeason; as season) {
+            <ol class="episode-browser__list">
+                @for (episode of season.episodes; track episode.id) {
+                <li>
+                    <button type="button" class="episode-item" [class.episode-item--active]="episode.id === episodeId"
+                        [attr.aria-current]="episode.id === episodeId ? 'true' : null"
+                        [attr.aria-label]="'Play episode ' + episode.episodeNumber + ': ' + episode.title"
+                        (click)="playEpisode(episode)">
+                        <span class="episode-item__number">
+                            @if (episode.id === episodeId) {
+                            <span class="material-symbols-outlined" aria-hidden="true">
+                                play_arrow
+                            </span>
+                            } @else {
+                            {{ episode.episodeNumber }}
+                            }
+                        </span>
+
+                        <span class="episode-item__content">
+                            <span class="episode-item__title">
+                                {{ episode.title }}
+                            </span>
+
+                            <span class="episode-item__metadata">
+                                Episode {{ episode.episodeNumber }}
+                                <span aria-hidden="true">·</span>
+                                {{ formatDuration(episode.durationInSeconds) }}
+                            </span>
+
+                            @if (episode.id === episodeId) {
+                            <span class="episode-item__playing">
+                                Selected
+                            </span>
+                            }
+                        </span>
+
+                        <span class="material-symbols-outlined episode-item__arrow" aria-hidden="true">
+                            chevron_right
+                        </span>
+                    </button>
+                </li>
+                } @empty {
+                <li class="episode-browser__empty">
+                    No episodes in this season yet.
+                </li>
+                }
+            </ol>
+            }
+
+            @else if (loading) {
+            <div class="episode-browser__empty" role="status">
+                Loading episodes...
+            </div>} @else {
+            <div class="episode-browser__empty">
+                No episodes available.
+            </div>
+            }
+        </aside>
+    </div>
+</div>

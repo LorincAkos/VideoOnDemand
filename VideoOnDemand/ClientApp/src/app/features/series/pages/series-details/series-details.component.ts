@@ -1,29 +1,20 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
-import { MatIcon } from '@angular/material/icon';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
-import {
-  HighlightType,
-  HighlightTypeText,
-} from '../../../../shared/enums/HighlightType';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpService } from '../../../../core/services/http.service';
-import { EnumConverterService } from '../../../../core/services/enum-converter.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatSelect, MatOption } from '@angular/material/select';
-import { SeasonDto } from '../../../../shared/dto/season/SeasonDto';
-
-import { SingleSelectComponent } from '../../../../shared/components/single-select/single-select.component';
 import { DatePipe } from '@angular/common';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-series-details',
-  imports: [MatTabsModule, MatIcon, MatFormFieldModule, SingleSelectComponent, DatePipe],
+  imports: [MatTabsModule, MatFormFieldModule, DatePipe,RouterLink],
   templateUrl: './series-details.component.html',
   styleUrl: './series-details.component.scss',
 })
 export class SeriesDetailsComponent implements OnInit {
-   readonly series = signal<SeriesDto | null>(null);
+  readonly series = signal<SeriesDto | null>(null);
   readonly loading = signal(true);
   readonly error = signal(false);
 
@@ -68,14 +59,14 @@ export class SeriesDetailsComponent implements OnInit {
   });
 
   constructor(
-    private router: Router,
+    readonly router: Router,
     private readonly route: ActivatedRoute,
     private httpService: HttpService,
-    private enumConverter: EnumConverterService,
+    readonly authService: AuthService,
   ) { }
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get('id'));
+    const id = Number(this.route.snapshot.paramMap.get('seriesId'));
 
     if (!Number.isInteger(id) || id <= 0) {
       this.error.set(true);
@@ -101,7 +92,7 @@ export class SeriesDetailsComponent implements OnInit {
   }
 
   play(id: number) {
-    this.router.navigate(['series/details/player', id]);
+    this.router.navigate(['series/' + this.series()?.id + '/player', id]);
   }
 
   playFirstEpisode(): void {

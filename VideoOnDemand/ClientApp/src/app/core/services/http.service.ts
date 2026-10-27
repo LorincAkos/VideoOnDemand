@@ -21,6 +21,7 @@ import { SeriesListDto } from '../../shared/dto/series/SeriesListDto';
 import { GenreEditDto } from '../../shared/dto/genre/GenreEditDto';
 import { TranscodeQueueDto } from '../../shared/dto/mediaAsset/TranscodeQueueDto';
 import { MediaAssetListDto } from '../../shared/dto/mediaAsset/MediaAssetListDto';
+import { TranscodeJobDto } from '../../shared/dto/transcodeJob/TranscodeJobDto';
 
 @Injectable({
   providedIn: 'root',
@@ -172,7 +173,7 @@ export class HttpService {
 
   getTranscodeQueue(): Observable<TranscodeQueueDto[]> {
     return this.http.get<TranscodeQueueDto[]>(
-      this.backendUrl + 'MediaAsset/GetTranscodeQueue',
+      this.backendUrl + 'TranscodeJob/GetTranscodeQueue',
     );
   }
 
@@ -181,5 +182,9 @@ export class HttpService {
       this.backendUrl + 'MediaAsset/ForcedTranscode/' + mediaAssetId,
       null,
     );
+  }
+
+  getTranscodeJobsByMediaAssetId(id:number): Observable<TranscodeJobDto[]>{
+    return this.http.get<TranscodeJobDto[]>(this.backendUrl+ 'TranscodeJob/GetLogsByMediaAssetId/' + id);
   }
 }

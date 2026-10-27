@@ -1,54 +1,104 @@
-<div class="container">
-  <div class="new-record">
-    <button (click)="onNewRecordClick()">
+<div class="genre-admin">
+  <a (click)="back()" class="genre-admin__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to dashboard
+  </a>
+  
+  <header class="genre-admin__header">
+    <div>
+      <!-- <span class="genre-admin__eyebrow">Content management</span> -->
+      <h1>Genres</h1>
+      <p>Manage the genres available for movies and series.</p>
+    </div>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="onNewRecordClick()"
+    >
       <mat-icon>add</mat-icon>
-      <div>New record</div>
+      New genre
     </button>
-  </div>
+  </header>
 
-  <div class="app-table">
-    <table mat-table [dataSource]="dataSource">
+  <div class="genre-admin__table-card">
+    <div class="genre-admin__table-scroll">
+      <table
+        mat-table
+        [dataSource]="dataSource"
+        class="genre-admin__table"
+      >
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="genre-admin__id">{{ element.id }}</span>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>Id.</th>
-        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
-      </ng-container>
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Genre</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="genre-admin__name">
+              <span class="genre-admin__genre-icon">
+                <mat-icon aria-hidden="true">sell</mat-icon>
+              </span>
 
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef>Name</th>
-        <td mat-cell *matCellDef="let element">{{ element.name }}</td>
-      </ng-container>
+              <span>{{ element.name }}</span>
+            </div>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="edit">
-        <th mat-header-cell *matHeaderCellDef>Edit</th>
-        <td mat-cell *matCellDef="let element">
-          <button class="button button--edit" (click)="onEditClick(element.id)">
-            <mat-icon>edit_document</mat-icon>
-          </button>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="edit">
+          <th mat-header-cell *matHeaderCellDef>Edit</th>
+          <td mat-cell *matCellDef="let element">
+            <button
+              type="button"
+              class="icon-button"
+              [attr.aria-label]="'Edit ' + element.name"
+              (click)="onEditClick(element.id)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="delete">
-        <th mat-header-cell *matHeaderCellDef>Delete</th>
-        <td mat-cell *matCellDef="let element">
-          <button
-            class="button button--delete"
-            (click)="onDeleteClick(element.id)"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="delete">
+          <th mat-header-cell *matHeaderCellDef>Delete</th>
+          <td mat-cell *matCellDef="let element">
+            <button
+              type="button"
+              class="icon-button icon-button--danger"
+              [attr.aria-label]="'Delete ' + element.name"
+              (click)="onDeleteClick(element.id)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </td>
+        </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="genre-admin__row"
+        ></tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <mat-icon aria-hidden="true">category</mat-icon>
+              {{ loadingList ? 'Loading genres...' : loadingError ? 'Genres unavailable.' : 'No genre found.' }}
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
 
     <mat-paginator
       [pageSizeOptions]="[5, 10, 20]"
       showFirstLastButtons
-      aria-label="Select page of periodic elements"
-    >
-    </mat-paginator>
+      aria-label="Select genre page"
+    ></mat-paginator>
   </div>
 </div>

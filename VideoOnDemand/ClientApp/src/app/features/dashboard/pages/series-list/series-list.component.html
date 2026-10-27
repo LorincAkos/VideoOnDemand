@@ -1,98 +1,267 @@
-<div class="container">
-  <div class="new-record">
-    <button (click)="onNewRecordClick()">
+<div class="series-admin">
+  <a (click)="back()" class="series-admin__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to dashboard
+  </a>
+  <header class="series-admin__header">
+    <div>
+      <!-- <span class="series-admin__eyebrow">Content management</span> -->
+      <h1>Series library</h1>
+      <p>Manage your series, seasons and episode videos.</p>
+    </div>
+
+    <button type="button" class="primary-button" (click)="onNewRecordClick()">
       <mat-icon>add</mat-icon>
-      <div>New record</div>
+      New series
+    </button>
+  </header>
+
+  @if (listError) {
+  <div class="empty-state" role="alert">
+    <p>{{ listError }}</p>
+    <button type="button" class="secondary-button" (click)="loadSeries()">
+      Try again
     </button>
   </div>
+  }
 
-  <div class="app-table">
-    <table mat-table [dataSource]="dataSource">
-      
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef>Id.</th>
-        <td mat-cell *matCellDef="let element">{{ element.id }}</td>
-      </ng-container>
+  <div class="series-admin__table-card" [attr.aria-busy]="loadingList">
+    <div class="series-admin__table-scroll">
+      <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="series-admin__table">
+        
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">
+            
+            <span class="series-admin__id">#{{ element.id }}</span>
+          </td>
+        </ng-container>
+        
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Series</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="series-admin__title">{{ element.title }}</div>
+          </td>
+        </ng-container>
 
-      
-      <ng-container matColumnDef="title">
-        <th mat-header-cell *matHeaderCellDef>Title</th>
-        <td mat-cell *matCellDef="let element">{{ element.title }}</td>
-      </ng-container>
+        <ng-container matColumnDef="releaseDate">
+          <th mat-header-cell *matHeaderCellDef>Release</th>
+          <td mat-cell *matCellDef="let element">
+            {{ element.releaseDate }}
+          </td>
+        </ng-container>
 
-      
-      <ng-container matColumnDef="releaseDate">
-        <th mat-header-cell *matHeaderCellDef>Release</th>
-        <td mat-cell *matCellDef="let element">{{ element.releaseDate }}</td>
-      </ng-container>
+        <ng-container matColumnDef="genreNames">
+          <th mat-header-cell *matHeaderCellDef>Genres</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="series-admin__genres">
+              @for (genre of element.genres; track $index) {
+              <span class="genre">{{ genre }}</span>
+              } @empty {
+              <span class="muted">Not specified</span>
+              }
+            </div>
+          </td>
+        </ng-container>
 
-      
-      <ng-container matColumnDef="genreNames">
-        <th mat-header-cell *matHeaderCellDef>Genre(s)</th>
-        <td mat-cell *matCellDef="let element">{{ element.genres }}</td>
-      </ng-container>
+        <ng-container matColumnDef="media">
+          <th mat-header-cell *matHeaderCellDef>Media</th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.mediaFile === mediaFileStatus.Uploaded) {
+            <span class="status status--success">
+              <span class="status__dot"></span>
+              All uploaded
+            </span>
+            } @else if (element.mediaFile === mediaFileStatus.Missing) {
+            <span class="status status--warning">
+              <span class="status__dot"></span>
+              Missing files
+            </span>
+            } @else {
+            <span class="status">
+              <span class="status__dot"></span>
+              No files
+            </span>
+            }
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="media">
-        <th mat-header-cell *matHeaderCellDef>Media</th>
-        <td mat-cell *matCellDef="let element">
-          @if (element.mediaFile == mediaFileStatus.Uploaded) {
-            <button class="button button--uploaded">
-              <mat-icon>check_circle</mat-icon>
-            </button>
-          } @else if (element.mediaFile == mediaFileStatus.Missing) {
-            <div class="button-body">
-                Missing file(s)
-                <button
-              class="button button--no-file"
-              (click)="uploadFile(element.id)"
-            >
-              <mat-icon>upload</mat-icon>
-            </button>
-        </div>  
-          } @else {
-            <div class="button-body">
-                No file
-                <button
-              class="button button--no-file"
-              (click)="uploadFile(element.id)"
-            >
-              <mat-icon>upload</mat-icon>
-            </button>
-        </div>
-          }
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="manage">
+          <th mat-header-cell *matHeaderCellDef>Manage</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="series-admin__actions">
+              <button type="button" class="secondary-button"
+                [class.secondary-button--active]="expandedSeriesId === element.id"
+                [attr.aria-expanded]="expandedSeriesId === element.id"
+                [attr.aria-controls]="'episode-panel-' + element.id" (click)="toggleEpisodes(element.id)">
+                Manage episodes
+                <mat-icon>
+                  {{ expandedSeriesId === element.id ? 'expand_less' : 'expand_more' }}
+                </mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="edit">
-        <th mat-header-cell *matHeaderCellDef>Edit</th>
-        <td mat-cell *matCellDef="let element">
-          <button class="button button--edit" (click)="onEditClick(element.id)">
-            <mat-icon>edit_document</mat-icon>
-          </button>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="edit">
+          <th mat-header-cell *matHeaderCellDef>Edit</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="series-admin__actions">
+              <button type="button" class="icon-button" [attr.aria-label]="'Edit ' + element.title"
+                (click)="onEditClick(element.id)">
+                <mat-icon>edit</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
 
-      <ng-container matColumnDef="delete">
-        <th mat-header-cell *matHeaderCellDef>Delete</th>
-        <td mat-cell *matCellDef="let element">
-          <button
-            class="button button--delete"
-            (click)="onDeleteClick(element.id)"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-        </td>
-      </ng-container>
+        <ng-container matColumnDef="delete">
+          <th mat-header-cell *matHeaderCellDef>Delete</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="series-admin__actions">
+              <button type="button" class="icon-button icon-button--danger"
+                [disabled]="uploadingEpisodeId !== null || deletingSeriesId !== null"
+                [attr.aria-label]="'Delete ' + element.title" (click)="onDeleteClick(element.id)">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
+        <ng-container matColumnDef="expandedDetail">
+          <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"
+            class="series-admin__detail-cell">
+            @if (expandedSeriesId === element.id) {
+            <section class="episode-panel" [id]="'episode-panel-' + element.id"
+              [attr.aria-label]="element.title + ' episode media'">
+              <header class="episode-panel__header">
+                <div>
+                  <span class="series-admin__eyebrow">Episode manager</span>
+                  <!-- <h2>{{ element.title }}</h2> -->
+                </div>
 
-    <mat-paginator
-      [pageSizeOptions]="[5, 10, 20]"
-      showFirstLastButtons
-      aria-label="Select page of periodic elements"
-    >
-    </mat-paginator>
+                <button type="button" class="icon-button" aria-label="Close episode panel"
+                  (click)="toggleEpisodes(element.id)">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </header>
+
+              @if (seriesDetails; as details) {
+              <div class="episode-panel__seasons" role="group" aria-label="Season">
+                @for (season of details.seasons; track season.id; let i = $index) {
+                <button type="button" class="season-button" [class.season-button--active]="selectedSeasonIndex === i"
+                  [attr.aria-pressed]="selectedSeasonIndex === i" (click)="selectSeason(i)">
+                  Season {{ season.seasonNumber }}
+                </button>
+                }
+              </div>
+
+              @if (selectedSeason; as season) {
+              <div class="episode-panel__season-heading">
+                <h3>{{ season.title || 'Season ' + season.seasonNumber }}</h3>
+                <span class="muted">
+                  {{ season.episodes.length }}
+                  {{ season.episodes.length === 1 ? 'episode' : 'episodes' }}
+                </span>
+              </div>
+
+              <div class="episode-panel__episodes">
+                @for (episode of season.episodes; track episode.id) {
+                <article class="episode">
+                  <span class="episode__number">
+                    {{ episode.episodeNumber }}
+                  </span>
+
+                  <div class="episode__content">
+                    <h4>{{ episode.title }}</h4>
+                    <span class="muted">
+                      {{ formatDuration(episode.durationInSeconds) }}
+                    </span>
+                  </div>
+
+                  <span class="status" [class.status--success]="episode.hasRawVideo">
+                    <span class="status__dot"></span>
+                    {{
+                    episode.hasRawVideo
+                    ? 'Uploaded'
+                    : episode.mediaAssetId == null
+                    ? 'Media asset missing'
+                    : 'No file'
+                    }}
+                  </span>
+
+                  <button type="button" class="upload-button"
+                    [disabled]="uploadingEpisodeId !== null || episode.mediaAssetId == null" [attr.aria-label]="
+                              (episode.hasRawVideo ? 'Replace video for ' : 'Upload video for ')
+                              + episode.title
+                            " (click)="uploadEpisode(element.id, episode)">
+                    <mat-icon>
+                      {{ episode.hasRawVideo ? 'sync' : 'upload' }}
+                    </mat-icon>
+                    {{
+                    uploadingEpisodeId === episode.id
+                    ? 'Uploading…'
+                    : episode.hasRawVideo
+                    ? 'Replace video'
+                    : 'Upload video'
+                    }}
+                  </button>
+                </article>
+                } @empty {
+                <div class="empty-state">
+                  No episodes in this season yet.
+                </div>
+                }
+              </div>
+              } @else {
+              <div class="empty-state">
+                <p>No seasons available yet.</p>
+                <button type="button" class="secondary-button" (click)="onEditClick(element.id)">
+                  Edit series
+                </button>
+              </div>
+              }
+
+              <p class="episode-panel__hint">
+                <mat-icon>info</mat-icon>
+                Upload one episode video at a time.
+              </p>
+              }
+
+              @else if (loadingDetails) {
+              <div class="empty-state" role="status">
+                Loading episodes...
+              </div>
+              } @else if (detailsError) {
+              <div class="empty-state" role="alert">
+                <p>{{ detailsError }}</p>
+                <button type="button" class="secondary-button" (click)="loadSeriesDetails(element.id)">
+                  Try again
+                </button>
+              </div>
+              }
+            </section>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="series-admin__row"
+          [class.series-admin__row--expanded]="expandedSeriesId === row.id"></tr>
+
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="series-admin__detail-row"></tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              {{ loadingList ? 'Loading series...' : listError ? 'Series unavailable.' : 'No series found.' }}
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons aria-label="Select series page"></mat-paginator>
   </div>
 </div>

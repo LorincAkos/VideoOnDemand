@@ -1,6 +1,12 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import Hls, { ErrorDetails } from 'hls.js';
 import { Subject } from 'rxjs';
+
+export interface VideoQuality {
+  index: number;
+  height: number;
+  label: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -11,12 +17,23 @@ export class VideoPlayerService {
   private errorSubject = new Subject<string>();
   readonly error$ = this.errorSubject.asObservable();
 
+  private readonly qualitiesState = signal<VideoQuality[]>([]);
+  readonly qualities = this.qualitiesState.asReadonly();
+
+  // -1 means automatic quality selection.
+  private readonly selectedQualityState = signal(-1);
+  readonly selectedQuality = this.selectedQualityState.asReadonly();
+
   load(video: HTMLVideoElement, sourceId: number): void {
     this.destroy();
     const sourceUrl = `https://localhost:7193/api/Video/${encodeURIComponent(sourceId)}/master.m3u8`;
 
     if (Hls.isSupported()) {
-      this.hls = new Hls();
+      this.hls = new Hls({
+  xhrSetup: xhr => {
+    xhr.withCredentials = true;
+  },
+});
 
       this.hls.on(Hls.Events.ERROR, (_, data) => {
         if (
@@ -36,6 +53,19 @@ export class VideoPlayerService {
 
 
       this.hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        const qualities = this.hls!.levels
+          .map((level, index): VideoQuality => ({
+            // Keep the original Hls.js index when sorting.
+            index,
+            height: level.height,
+            label: level.height
+              ? `${level.height}p`
+              : `${Math.round(level.bitrate / 1000)} kbps`
+          }))
+          .sort((a, b) => b.height - a.height);
+
+        this.qualitiesState.set(qualities);
+
         video.play().catch(err => {
           console.warn('Autoplay failed:', err);
         });
@@ -65,6 +95,22 @@ export class VideoPlayerService {
     }
   }
 
+  setQuality(index: number): void {
+    const hls = this.hls;
+
+    if (
+      !hls ||
+      !Number.isInteger(index) ||
+      index < -1 ||
+      index >= hls.levels.length
+    ) {
+      return;
+    }
+
+    hls.nextLevel = index;
+    this.selectedQualityState.set(index);
+  }
+  
   destroy(): void {
     if (this.hls) {
       this.hls.destroy();

@@ -1,35 +1,287 @@
-<div class="container">
+<div class="media-admin">
+  <a (click)="back()" class="media-admin__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to dashboard
+  </a>
+  <header class="media-admin__header">
+    <!-- <span class="media-admin__eyebrow">Content management</span> -->
+    <h1>Media assets</h1>
+    <p>Monitor media status and review transcode history.</p>
+  </header>
 
-    <div class="app-table">
-        <table mat-table [dataSource]="dataSource">
+  <div class="media-admin__table-card">
+    <div class="media-admin__table-scroll">
+      <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="media-admin__table">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="media-admin__id">#{{ element.id }}</span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="id">
-                <th mat-header-cell *matHeaderCellDef>Id.</th>
-                <td mat-cell *matCellDef="let element">{{ element.id }}</td>
-            </ng-container>
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Title</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="media-admin__title">
+              {{element.title }}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="type">
-                <th mat-header-cell *matHeaderCellDef>Type</th>
-                <td mat-cell *matCellDef="let element">{{titleType[element.type]}}
-                </td>
-            </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="type-badge">
+              {{ titleType[element.type] }}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>Status</th>
-                <td mat-cell *matCellDef="let element">{{ mediaAssetStatus[element.status] }}</td>
-            </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="status-badge" [class.status-badge--no-file]="(element.status === mediaAssetStatus.NoFile)"
+              [class.status-badge--processing]="(element.status === mediaAssetStatus.Processing)"
+              [class.status-badge--ready]="(element.status === mediaAssetStatus.Ready)"
+              [class.status-badge--error]="(element.status === mediaAssetStatus.Error)">
+              <span class="status-badge__dot"></span>
+              {{ mediaAssetStatus[element.status] }}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="log">
-                <th mat-header-cell *matHeaderCellDef>Log(s)</th>
-                <td mat-cell *matCellDef="let element">{{ element.logCount }} log</td>
-            </ng-container>
+        <ng-container matColumnDef="log">
+          <th mat-header-cell *matHeaderCellDef>Logs</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="media-admin__log-actions">
+              <span class="media-admin__log-count">
+                {{ element.logCount }}
+                {{ element.logCount === 1 ? 'log' : 'logs' }}
+              </span>
 
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        </table>
+              <button type="button" class="secondary-button"
+                [class.secondary-button--active]="expandedMediaAssetId === element.id"
+                [attr.aria-expanded]="expandedMediaAssetId === element.id"
+                [attr.aria-controls]="'media-logs-' + element.id" (click)="toggleLogs(element.id)">
+                {{ expandedMediaAssetId === element.id ? 'Hide logs' : 'View logs' }}
 
-        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
-            aria-label="Select page of periodic elements">
-        </mat-paginator>
+                <mat-icon>
+                  {{
+                  expandedMediaAssetId === element.id
+                  ? 'expand_less'
+                  : 'expand_more'
+                  }}
+                </mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let element">
+            <div class="media-admin__trancode-actions">
+              @if(element.status === mediaAssetStatus.Uploaded || element.status === mediaAssetStatus.Error){
+              <button type="button" class="force-button" [attr.aria-label]="
+                  'Force transcode for media asset ' + element.mediaAssetId
+                " (click)="onForceClick(element.id)">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  bolt
+                </span>
+                Force transcode
+              </button>
+              }
+              @else if (element.status === mediaAssetStatus.NoFile) {
+              <button type="button" class="upload-button" [attr.aria-label]="'Upload video for ' + element.id"
+                (click)="uploadFile(element.id)">
+                <mat-icon>upload</mat-icon>
+                Upload video
+              </button>
+              }
+              @else {
+              <span class="queue-admin__no-action">—</span>
+              }
+
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="expandedDetail">
+          <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"
+            class="media-admin__detail-cell">
+            @if (expandedMediaAssetId === element.id) {
+            <section class="logs-panel" [id]="'media-logs-' + element.id"
+              [attr.aria-labelledby]="'media-logs-heading-' + element.id"
+              [attr.aria-busy]="loadingLogs.has(element.id)">
+              <header class="logs-panel__header">
+                <div>
+                  <span class="media-admin__eyebrow">
+                    Transcode history
+                  </span>
+                </div>
+
+                <button type="button" class="secondary-button" [disabled]="loadingLogs.has(element.id)"
+                  (click)="loadLogs(element.id)">
+                  <mat-icon>refresh</mat-icon>
+                  Refresh logs
+                </button>
+              </header>
+
+              @if (logErrors.get(element.id); as logError) {
+              <div class="empty-state empty-state--error" role="alert">
+                <mat-icon>error_outline</mat-icon>
+                <p>{{ logError }}</p>
+
+                <button type="button" class="secondary-button" (click)="loadLogs(element.id)">
+                  Try again
+                </button>
+              </div>
+              }
+              @else if (loadingLogs.has(element.id)) {
+              <div class="empty-state" role="status">
+                Loading transcode logs...
+              </div>
+              } @else {
+              <div class="logs-grid">
+                @for (
+                log of logsByAsset.get(element.id) ?? [];
+                track log.id
+                ) {
+                <article class="log-card" [class.log-card--processing]="(log.status === transcodeStatus.Processing)"
+                  [class.log-card--ready]="(log.status === transcodeStatus.Completed)"
+                  [class.log-card--error]="(log.status === transcodeStatus.Error)">
+                  <header class="log-card__header">
+                    <div class="log-card__identity">
+                      <span class="log-card__icon">
+                        <mat-icon aria-hidden="true">
+                          {{ log.errorMessage ? 'error_outline' : 'history' }}
+                        </mat-icon>
+                      </span>
+
+                      <div>
+                        <h3>Job #{{ log.id }}</h3>
+                        <span>Transcode job</span>
+                      </div>
+                    </div>
+
+                    <span class="status-badge"
+                      [class.status-badge--processing]="(log.status === transcodeStatus.Processing)"
+                      [class.status-badge--ready]="(log.status === transcodeStatus.Completed)"
+                      [class.status-badge--error]="(log.status === transcodeStatus.Error)">
+                      <span class="status-badge__dot"></span>
+                      {{ transcodeStatus[log.status] }}
+                    </span>
+                  </header>
+
+                  <div class="log-card__trigger">
+                    <mat-icon aria-hidden="true">
+                      {{ log.isForced ? 'bolt' : 'schedule' }}
+                    </mat-icon>
+
+                    {{ log.isForced ? 'Forced transcode' : 'Queue transcode' }}
+                  </div>
+
+                  <div class="log-card__dates">
+                    <div>
+                      <span>Created</span>
+                      <span class="log-card__dates--time">{{ log.createdAt | date: 'MMM d, yyyy, HH:mm:ss' }}</span>
+                    </div>
+                    <div>
+                      <span>Started</span>
+                      <span class="log-card__dates--time">{{
+                        log.startedAt
+                        ? (log.startedAt | date: 'MMM d, yyyy, HH:mm:ss')
+                        : 'Not started'
+                        }}</span>
+                    </div>
+                    <div>
+                      <span>Completed</span>
+                      <span class="log-card__dates--time">{{
+                        log.completedAt
+                        ? (log.completedAt | date: 'MMM d, yyyy, HH:mm:ss')
+                        : '—'
+                        }}</span>
+                    </div>
+                  </div>
+                  <!-- <dl class="log-card__dates">
+                          <div>
+                            <dt>Created</dt>
+                            <dd>
+                              {{ log.createdAt | date: 'MMM d, yyyy, HH:mm:ss' }}
+                            </dd>
+                          </div>
+
+                          <div>
+                            <dt>Started</dt>
+                            <dd>
+                              {{
+                                log.startedAt
+                                  ? (log.startedAt | date: 'MMM d, yyyy, HH:mm:ss')
+                                  : 'Not started'
+                              }}
+                            </dd>
+                          </div>
+
+                          <div>
+                            <dt>Completed</dt>
+                            <dd>
+                              {{
+                                log.completedAt
+                                  ? (log.completedAt | date: 'MMM d, yyyy, HH:mm:ss')
+                                  : '—'
+                              }}
+                            </dd>
+                          </div>
+                        </dl> -->
+
+                  @if (log.errorMessage) {
+                  <details class="log-card__error">
+                    <summary>
+                      <mat-icon aria-hidden="true">
+                        error_outline
+                      </mat-icon>
+                      Error details
+                      <mat-icon class="log-card__error-chevron" aria-hidden="true">
+                        expand_more
+                      </mat-icon>
+                    </summary>
+
+                    <p>{{ log.errorMessage }}</p>
+                  </details>
+                  }
+                </article>
+                } @empty {
+                <div class="empty-state logs-grid__empty">
+                  <mat-icon aria-hidden="true">history</mat-icon>
+                  <p>No transcode logs yet.</p>
+                </div>
+                }
+              </div>
+              }
+            </section>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="media-admin__row"
+          [class.media-admin__row--expanded]="expandedMediaAssetId === row.id"></tr>
+
+        <tr mat-row *matRowDef="let row; columns: ['expandedDetail']" class="media-admin__detail-row"></tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <mat-icon aria-hidden="true">video_library</mat-icon>
+              <p>No media assets to display.</p>
+            </div>
+          </td>
+        </tr>
+      </table>
     </div>
+
+    <mat-paginator [pageSizeOptions]="[20, 35, 50]" showFirstLastButtons
+      aria-label="Select media asset page"></mat-paginator>
+  </div>
 </div>

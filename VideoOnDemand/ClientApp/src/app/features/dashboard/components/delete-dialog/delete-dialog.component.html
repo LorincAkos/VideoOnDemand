@@ -1,7 +1,38 @@
-<div class="container">
-    <div class="container--text">Are you sure you want to delete this record?</div>
-    <div class="button-container">
-        <button class="button-container--delete" (click)="onDeleteClick()">Yes</button>
-        <button class="button-container--cancel" (click)="onCloseClick()">No</button>
-    </div>
+<div class="delete-dialog">
+  <header class="delete-dialog__header">
+    <span
+      class="material-symbols-outlined delete-dialog__icon"
+      aria-hidden="true"
+    >
+      delete
+    </span>
+
+    <h2 mat-dialog-title>Delete record?</h2>
+    <p>This action cannot be undone.</p>
+  </header>
+
+  <mat-dialog-content class="delete-dialog__content">
+    Are you sure you want to delete this record?
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="delete-dialog__actions">
+    <button
+      type="button"
+      class="cancel-button"
+      (click)="onCloseClick()"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      class="delete-button"
+      (click)="onDeleteClick()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        delete
+      </span>
+      Delete record
+    </button>
+  </mat-dialog-actions>
 </div>

@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.Genre;
 using Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VideoOnDemand.Controllers
@@ -8,6 +9,7 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class GenreController(IGenreService genreService) : ControllerBase
     {
+        [AllowAnonymous]
         [HttpGet]
         public async Task<ActionResult> GetRange()
         {
@@ -16,6 +18,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult> GetById(int id)
         {
@@ -27,6 +30,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult> Add(GenreEditDto dto)
         {
@@ -34,6 +38,7 @@ namespace VideoOnDemand.Controllers
             return Ok();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(int id, [FromBody] GenreEditDto dto)
         {
@@ -41,6 +46,7 @@ namespace VideoOnDemand.Controllers
             return result ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {

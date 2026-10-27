@@ -1,5 +1,35 @@
-  <video
-  #videoPlayer
-  controls
-  width="100%"
-></video>
+<div class="movie-player">
+  <header class="movie-player__header">
+    <div>
+      <span class="movie-player__eyebrow">Movie player</span>
+      <h1>Now playing</h1>
+      <p>Sit back and enjoy your movie.</p>
+    </div>
+
+    @if (movieId) {
+      <span class="movie-player__badge">
+        <span class="movie-player__badge-dot"></span>
+        Movie #{{ movieId }}
+      </span>
+    }
+  </header>
+
+  <section class="movie-player__panel" aria-label="Movie playback">
+    @if (movieId) {
+      <app-custom-video-player [id]="movieId" />
+    }
+
+    <footer class="movie-player__footer">
+      <div class="movie-player__footer-label">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          movie
+        </span>
+        <span>Movie playback</span>
+      </div>
+
+      <span class="movie-player__hint">
+        Choose your quality from the player settings.
+      </span>
+    </footer>
+  </section>
+</div>

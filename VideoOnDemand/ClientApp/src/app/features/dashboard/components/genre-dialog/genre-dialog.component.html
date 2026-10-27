@@ -1,8 +1,23 @@
-<form>
-  <mat-form-field appearance="outline">
-    <mat-label>Name</mat-label>
-    <input matInput [formControl]="genreName" />
-  </mat-form-field>
-</form>
+<form class="genre-dialog" (ngSubmit)="submit()">
+  <header class="genre-dialog__header">
+    <span class="genre-dialog__eyebrow">Content management</span>
+    <h2 mat-dialog-title>Genre details</h2>
+    <p>Choose a name for your genre.</p>
+  </header>
 
-<button (click)="submit()" mat-flat-button type="submit">Save series</button>
+  <mat-dialog-content class="genre-dialog__content">
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput [formControl]="genreName" />
+    </mat-form-field>
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="genre-dialog__actions">
+    <button class="save-button" type="submit">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        save
+      </span>
+      Save genre
+    </button>
+  </mat-dialog-actions>
+</form>

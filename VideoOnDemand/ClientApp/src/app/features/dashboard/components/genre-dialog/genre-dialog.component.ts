@@ -1,5 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { HttpService } from '../../../../core/services/http.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
@@ -9,10 +9,10 @@ import { MatInputModule } from '@angular/material/input';
 
 @Component({
   selector: 'app-genre-dialog',
-  imports: [
+  imports: [MatDialogModule,
     MatFormFieldModule,
-    MatInputModule,ReactiveFormsModule,
-],
+    MatInputModule, ReactiveFormsModule,
+  ],
   templateUrl: './genre-dialog.component.html',
   styleUrl: './genre-dialog.component.scss',
 })
@@ -26,7 +26,7 @@ export class GenreDialogComponent implements OnInit {
   constructor(
     private readonly httpService: HttpService,
     private readonly dialogRef: MatDialogRef<GenreDialogComponent, boolean>,
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     const id = this.data.id;
@@ -40,7 +40,7 @@ export class GenreDialogComponent implements OnInit {
     }
   }
 
-  formSetter(){
+  formSetter() {
   }
   isGenremodified(): boolean {
     return this.originalGenre?.name !== this.genreName.value;
@@ -64,15 +64,15 @@ export class GenreDialogComponent implements OnInit {
       });
       return;
     }
-    if(this.isGenremodified())
-    this.httpService.updateGenre(this.originalGenre.id, dto).subscribe({
-      next: () => {
-        this.dialogRef.close(true);
-      },
-      error: () => {
-        this.dialogRef.close(false);
-      },
-    });
+    if (this.isGenremodified())
+      this.httpService.updateGenre(this.originalGenre.id, dto).subscribe({
+        next: () => {
+          this.dialogRef.close(true);
+        },
+        error: () => {
+          this.dialogRef.close(false);
+        },
+      });
   }
 
   close(): void {

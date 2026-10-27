@@ -25,8 +25,11 @@ namespace Infrastructure.Persistence
             modelBuilder.Entity<SeasonEntity>().HasIndex(x => new { x.SeriesId, x.SeasonNumber }).IsUnique();
             modelBuilder.Entity<EpisodeEntity>().HasIndex(x => new { x.SeasonId, x.EpisodeNumber }).IsUnique();
             modelBuilder.Entity<UserEntity>().HasIndex(x => x.Email).IsUnique();
-            modelBuilder.Entity<UserEntity>().Property(x => x.Email).HasMaxLength(250);
+            modelBuilder.Entity<UserEntity>().Property(x => x.Email).HasMaxLength(254);
+            modelBuilder.Entity<UserEntity>().HasIndex(x => x.NormalizedEmail).IsUnique();
+            modelBuilder.Entity<UserEntity>().Property(x => x.NormalizedEmail).HasMaxLength(254);
             modelBuilder.Entity<UserEntity>().Property(x => x.DisplayName).HasMaxLength(100);
+
             modelBuilder.Entity<GenreEntity>().Property(x => x.Name).HasMaxLength(50);
             modelBuilder.Entity<MovieEntity>()
                 .HasOne(m => m.MediaAsset)

@@ -138,4 +138,8 @@ export class MovieEditorComponent implements OnInit {
       },
     });
   }
+
+  back() {
+    this.router.navigate(["/dashboard/movie-list"]);
+  }
 }

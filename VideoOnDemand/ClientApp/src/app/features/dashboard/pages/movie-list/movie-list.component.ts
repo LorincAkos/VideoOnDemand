@@ -89,4 +89,8 @@ export class MovieListComponent implements OnInit, AfterViewInit {
       },
     });
   }
+
+  back() {
+    this.router.navigate(["/dashboard"]);
+  }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using TranscodeWorker.Models;
 
 namespace TranscodeWorker.Services
 {
@@ -14,7 +15,7 @@ namespace TranscodeWorker.Services
         string outputPath,
         CancellationToken ct)
         {
-            var metadata = await probe.ProbeAsync(inputPath, ct);
+            MediaMetadata metadata = await probe.ProbeAsync(inputPath, ct);
 
             if (metadata.Video is null)
                 throw new InvalidOperationException(

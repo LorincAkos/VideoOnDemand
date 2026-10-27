@@ -15,6 +15,7 @@ namespace Application
             services.AddScoped<IEpisodeService, EpisodeService>();
             services.AddScoped<IGenreService, GenreService>();
             services.AddScoped<IMediaAssetService, MediaAssetService>();
+            services.AddScoped<ITranscodeJobService, TranscodeJobService>();
 
             return services;
         }

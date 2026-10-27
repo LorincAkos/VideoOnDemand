@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.Season;
 using Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VideoOnDemand.Controllers
@@ -8,6 +9,7 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class SeasonController(ISeasonService seasonService) : ControllerBase
     {
+        [AllowAnonymous]
         [HttpGet("{id}")]
         public async Task<ActionResult> GetById(int id)
         {
@@ -21,6 +23,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpGet("{seriesId}")]
         public async Task<ActionResult> GetRangeBySeriesId(int seriesId)
         {
@@ -29,6 +32,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("{seriesId}")]
         public async Task<ActionResult> Add(int seriesId,SeasonAddDto dto)
         {
@@ -41,6 +45,7 @@ namespace VideoOnDemand.Controllers
             return Ok();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}")]
         public async Task<ActionResult> Update(int id, [FromBody] SeasonUpdateDto dto)
         {
@@ -48,6 +53,7 @@ namespace VideoOnDemand.Controllers
             return result ? NoContent() : NotFound();
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<ActionResult> Delete(int id)
         {

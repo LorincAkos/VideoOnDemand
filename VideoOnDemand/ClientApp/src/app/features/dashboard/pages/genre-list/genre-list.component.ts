@@ -18,6 +18,8 @@ export class GenreListComponent implements OnInit, AfterViewInit {
 
   dataSource = new MatTableDataSource<GenreDto>();
   displayedColumns: string[] = ['id', 'name', 'edit', 'delete'];
+  loadingList:boolean = true;
+  loadingError:boolean = false;
 
   constructor(
     private readonly httpService: HttpService,
@@ -30,7 +32,9 @@ export class GenreListComponent implements OnInit, AfterViewInit {
     this.httpService.getGenreRange().subscribe({
       next: (genre) => {
         this.dataSource.data = genre;
+        this.loadingList = false;
       },
+      error:() => this.loadingError = true
     });
   }
   ngAfterViewInit(): void {
@@ -68,5 +72,9 @@ export class GenreListComponent implements OnInit, AfterViewInit {
       },
       error: (err) => console.error(err),
     });
+  }
+
+   back() {
+    this.router.navigate(["/dashboard"]);
   }
 }

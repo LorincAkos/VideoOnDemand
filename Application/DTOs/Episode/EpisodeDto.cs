@@ -7,5 +7,8 @@
         public int EpisodeNumber { get; set; }
         public string Description { get; set; } = string.Empty;
         public int DurationInSeconds { get; set; }
+
+        public int MediaAssetId { get; set; }
+        public bool HasRawVideo { get; set; }
     }
 }

@@ -1,76 +1,75 @@
-<section>
-  <nav class="navbar">
-    <div class="navbar_container">
-      <a href="" id="navbar_logo">VoD</a>
-      <ul class="navbar_menu">
-        <li class="navbar_item">
-          <a
-            routerLink="/home"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar_links"
-            >Home</a
-          >
+<header class="app-header">
+  <nav class="navbar" aria-label="Main navigation">
+    <div class="navbar__container">
+      <a href="" class="navbar__brand" aria-label="VoD home">
+        <span class="navbar__brand-icon" aria-hidden="true">
+          <span class="material-symbols-outlined">play_arrow</span>
+        </span>
+
+        <span class="navbar__brand-name">VoD<span>.</span></span>
+      </a>
+
+      <ul class="navbar__menu">
+        <li>
+          <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              home
+            </span>
+            Home
+          </a>
         </li>
-        <li class="navbar_item">
-          <a
-            routerLink="/movie"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar_links"
-            >Movies</a
-          >
+
+        <li>
+          <a routerLink="/movie" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              movie
+            </span>
+            Movies
+          </a>
         </li>
-        <li class="navbar_item">
-          <a
-            routerLink="/series"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar_links"
-            >Series</a
-          >
+
+        <li>
+          <a routerLink="/series" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              live_tv
+            </span>
+            Series
+          </a>
         </li>
-        <li class="navbar_item">
-          <a
-            routerLink=""
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar_links"
-            >Search</a
-          >
-        </li>
-        <li class="navbar_item">
-          <a
-            routerLink="/dashboard"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar_links"
-            >Dashboard</a
-          >
-        </li>
-        <!-- @if (authService.isAdmin()) {
-        <li class="navbar_item">
-          <a routerLink="/add-record" routerLinkActive="active" ariaCurrentWhenActive="page"
-            class="navbar_links">+Add</a>
-        </li>
-        <li class="navbar_item">
-          <a routerLink="/storage" routerLinkActive="active" ariaCurrentWhenActive="page"
-            class="navbar_links">Storage</a>
-        </li>
-      } -->
-        <!-- @if(!authService.isLoggedIn()){
-        <li class="navbar_item">
-          <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar_links">Login</a>
+        @if (authService.isLoggedIn()) {
+        <li>
+          <a routerLink="" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              person
+            </span>
+            Profile
+          </a>
         </li>
         }
         @else {
-          <li class="navbar_item">
-            <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar_links">Profile</a>
-          </li>
-        } -->
+        <li>
+          <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              login
+            </span>
+            Login
+          </a>
+        </li>
+        }
+        @if (authService.isAdmin()) {
+        <li class="navbar__dashboard">
+          <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"
+            class="navbar__link navbar__link--dashboard">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              dashboard
+            </span>
+            Dashboard
+          </a>
+        </li>
+        }
       </ul>
     </div>
   </nav>
-</section>
+</header>
 
 <router-outlet />

@@ -9,7 +9,7 @@ import { GenreDialogComponent } from '../../features/dashboard/components/genre-
   providedIn: 'root',
 })
 export class DialogService {
-  constructor(private readonly dialog: MatDialog) {}
+  constructor(private readonly dialog: MatDialog) { }
 
   openMediaUpload(id: number): Observable<boolean | undefined> {
     return this.dialog
@@ -17,17 +17,27 @@ export class DialogService {
         MediaUploadDialogComponent,
         { id: number },
         boolean
-      >(MediaUploadDialogComponent, { width: '500px', data: { id }, disableClose: true })
+      >(MediaUploadDialogComponent, {
+        width: '500px',
+        data: { id },
+        panelClass: 'media-upload-dialog',
+        disableClose: true
+      })
       .afterClosed();
   }
 
-  openGenreEditor(id: number |undefined): Observable<boolean | undefined> {
+  openGenreEditor(id: number | undefined): Observable<boolean | undefined> {
     return this.dialog
       .open<
         GenreDialogComponent,
-        { id: number| undefined },
+        { id: number | undefined },
         boolean
-      >(GenreDialogComponent, { width: '500px', data: { id }, disableClose: false })
+      >(GenreDialogComponent, {
+        width: '500px',
+        data: { id },
+        panelClass: 'genre-editor-dialog',
+        disableClose: false
+      })
       .afterClosed();
   }
 
@@ -35,7 +45,8 @@ export class DialogService {
     return this.dialog
       .open<DeleteDialogComponent, boolean>(DeleteDialogComponent, {
         width: '400px',
-        height:'150px',
+        height: '320px',
+        panelClass: 'delete-confirmation-dialog',
         disableClose: false,
       })
       .afterClosed()

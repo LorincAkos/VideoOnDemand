@@ -27,7 +27,7 @@ export class SeriesCardComponent {
       return;
     }
     console.log(id)
-    this.router.navigate(['series/details/' + id]);
+    this.router.navigate(['series/' +id + '/details']);
 
   }
 }

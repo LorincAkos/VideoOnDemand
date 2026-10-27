@@ -1,9 +1,15 @@
 
 using Application;
+using Domain.Entities;
 using Infrastructure;
 using Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Threading.RateLimiting;
+using VideoOnDemand.Authentication;
 using VideoOnDemand.Clients;
 using VideoOnDemand.Repositories;
 using VideoOnDemand.Repositories.Interfaces;
@@ -21,23 +27,19 @@ namespace VideoOnDemand
             // Add services to the container.
             builder.Services.AddCors(options =>
             {
-                options.AddPolicy("AllowAngularDev", policy =>
+                options.AddPolicy("Angular", policy =>
                 {
                     policy
-                        .WithOrigins("http://localhost:4200")
+                        .WithOrigins(
+                            "http://localhost:4200",
+                            "https://localhost:4200")
                         .AllowAnyHeader()
-                        .AllowAnyMethod();
-                });
-                options.AddPolicy("AllowAngularDevTwo", policy =>
-                {
-                    policy
-                        .WithOrigins("http://localhost:59651")
-                        .AllowAnyHeader()
-                        .AllowAnyMethod();
+                        .AllowAnyMethod()
+                        .AllowCredentials();
                 });
             });
 
-            builder.Services.AddControllers();
+            //builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -58,6 +60,59 @@ namespace VideoOnDemand
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IUploadService, UploadService>();
 
+            builder.Services.AddScoped<IPasswordHasher<UserEntity>, PasswordHasher<UserEntity>>();
+
+            builder.Services.AddScoped<DatabaseCookieEvents>();
+
+            builder.Services
+                .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.Cookie.Name = "VoD.Auth";
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.Cookie.SameSite = SameSiteMode.Lax;
+
+                    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+                    options.SlidingExpiration = true;
+
+                    options.EventsType = typeof(DatabaseCookieEvents);
+                });
+
+            builder.Services.AddAuthorization();
+
+            builder.Services.AddAntiforgery(options =>
+            {
+                options.HeaderName = "X-CSRF-TOKEN";
+
+                options.Cookie.Name = "VoD.Csrf";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+            });
+
+            // Add the filter to your existing AddControllers registration.
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+            });
+
+            builder.Services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+                options.AddPolicy("auth", httpContext =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = 10,
+                            Window = TimeSpan.FromMinutes(1),
+                            QueueLimit = 0,
+                            AutoReplenishment = true
+                        }));
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -75,13 +130,15 @@ namespace VideoOnDemand
                 await DataSeeder.SeedAsync(context);
             }
 
-            //app.UseHttpsRedirection();
+            app.UseHttpsRedirection();
 
-            app.UseCors("AllowAngularDev");
-            app.UseCors("AllowAngularDevTwo");
+            app.UseRouting();
 
+            app.UseCors("Angular");
+
+            app.UseRateLimiter();
+            app.UseAuthentication();
             app.UseAuthorization();
-
 
             app.MapControllers();
 

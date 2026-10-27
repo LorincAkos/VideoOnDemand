@@ -4,4 +4,7 @@ export interface EpisodeDto {
   episodeNumber: number;
   description: string;
   durationInSeconds: number;
+
+  mediaAssetId: number;
+  hasRawVideo: boolean;
 }

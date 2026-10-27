@@ -1,45 +1,106 @@
-<div class="container">
+<div class="queue-admin">
+  <a (click)="back()" class="queue-admin__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to dashboard
+  </a>
+  <header class="queue-admin__header">
+    <!-- <span class="queue-admin__eyebrow">Media processing</span> -->
+    <h1>Transcode queue</h1>
+    <p>Monitor queued media and manage transcode requests.</p>
+  </header>
 
-    <div class="app-table">
-        <table mat-table [dataSource]="dataSource">
+  <div class="queue-admin__table-card">
+    <div class="queue-admin__table-scroll">
+      <table mat-table [dataSource]="dataSource" class="queue-admin__table">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef>Media asset</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="queue-admin__id">
+              #{{ element.mediaAssetId }}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="id">
-                <th mat-header-cell *matHeaderCellDef>Id.</th>
-                <td mat-cell *matCellDef="let element">{{ element.mediaAssetId }}</td>
-            </ng-container>
+        
+        <ng-container matColumnDef="title">
+          <th mat-header-cell *matHeaderCellDef>Title</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="queue-admin__title">
+              {{ element.title}}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="type">
-                <th mat-header-cell *matHeaderCellDef>Type</th>
-                <td mat-cell *matCellDef="let element">{{titleType[element.type]}}
-                </td>
-            </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Type</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="type-badge">
+              {{ titleType[element.type] }}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="forced">
-                <th mat-header-cell *matHeaderCellDef>Forced</th>
-                <td mat-cell *matCellDef="let element">{{element.isForced}}
-                </td>
-            </ng-container>
+        <ng-container matColumnDef="forced">
+          <th mat-header-cell *matHeaderCellDef>Trigger</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="trigger" [class.trigger--forced]="element.isForced">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ element.isForced ? 'bolt' : 'schedule' }}
+              </span>
 
-            <ng-container matColumnDef="status">
-                <th mat-header-cell *matHeaderCellDef>Status</th>
-                <td mat-cell *matCellDef="let element">{{ transcodeQueueStatus[element.status] }}</td>
-            </ng-container>
+              {{ element.isForced ? 'Forced' : 'Automatic' }}
+            </span>
+          </td>
+        </ng-container>
 
-            <ng-container matColumnDef="action">
-                <th mat-header-cell *matHeaderCellDef>Action</th>
-                <td mat-cell *matCellDef="let element">
-                    @if (element.status == transcodeQueueStatus.Waiting) {
-                        <button (click)="onForceClick(element.mediaAssetId)">Force transcode</button>
-                    }
-                </td>
-            </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let element">
+            <span class="status-badge" [class.status-badge--waiting]="
+                element.status === transcodeQueueStatus.Waiting
+              ">
+              <span class="status-badge__dot"></span>
+              {{ transcodeQueueStatus[element.status] }}
+            </span>
+          </td>
+        </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-        </table>
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Action</th>
+          <td mat-cell *matCellDef="let element">
+            @if (element.status === transcodeQueueStatus.Waiting) {
+            <button type="button" class="force-button" [attr.aria-label]="
+                  'Force transcode for media asset ' + element.mediaAssetId
+                " (click)="onForceClick(element.mediaAssetId)">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                bolt
+              </span>
+              Force transcode
+            </button>
+            } @else {
+            <span class="queue-admin__no-action">—</span>
+            }
+          </td>
+        </ng-container>
 
-        <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
-            aria-label="Select page of periodic elements">
-        </mat-paginator>
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+
+        <tr mat-row *matRowDef="let row; columns: displayedColumns" class="queue-admin__row"></tr>
+
+        <tr *matNoDataRow>
+          <td [attr.colspan]="displayedColumns.length">
+            <div class="empty-state">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                video_settings
+              </span>
+              <p>No active transcoding to display.</p>
+            </div>
+          </td>
+        </tr>
+      </table>
     </div>
+
+    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons
+      aria-label="Select transcode queue page"></mat-paginator>
+  </div>
 </div>

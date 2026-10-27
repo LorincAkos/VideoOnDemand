@@ -19,28 +19,18 @@ namespace Infrastructure.Persistence.Repositories
         {
             return await context.MediaAssets
                 .Include(m => m.TranscodeJobs)
+                .Include(m => m.Movie)
+                .ThenInclude(m => m.TitleEntity)
+                .Include(m => m.Episode)
+                    .ThenInclude(e => e.Season)
+                    .ThenInclude(s => s.Series)
+                    .ThenInclude(s => s.TitleEntity)
                 .ToListAsync();
         }
 
-        public async Task<List<TranscodeQueueDto>> GetQueueAsync()
+        public async Task<List<MediaAssetEntity>> GetWaitingTranscodesAsync()
         {
-            List<TranscodeQueueDto> activeJobs = await context.TranscodeJobs
-                .AsNoTracking()
-                .Where(j =>
-                    j.Status == TranscodeStatus.Pending ||
-                    j.Status == TranscodeStatus.Processing)
-                .Select(j => new TranscodeQueueDto
-                {
-                    MediaAssetId = j.MediaAssetId,
-                    JobId = j.Id,
-                    IsForced = j.IsForced,
-                    Status = j.Status == TranscodeStatus.Pending
-                        ? TranscodeQueueStatus.Pending
-                        : TranscodeQueueStatus.Processing,
-                })
-                .ToListAsync();
-
-            var waitingAssets = await context.MediaAssets
+            return await context.MediaAssets
                 .AsNoTracking()
                 .Where(m =>
                     m.Status == MediaAssetStatus.Uploaded &&
@@ -48,20 +38,13 @@ namespace Infrastructure.Persistence.Repositories
                         j.MediaAssetId == m.Id &&
                         (j.Status == TranscodeStatus.Pending ||
                          j.Status == TranscodeStatus.Processing)))
-                .Select(m => new TranscodeQueueDto
-                {
-
-                    MediaAssetId = m.Id,
-                    JobId = null,
-                    IsForced = false,
-                    Status = TranscodeQueueStatus.Waiting,
-                })
+                .Include(m => m.Movie)
+                    .ThenInclude(m => m.TitleEntity)
+                .Include(m => m.Episode)
+                    .ThenInclude(e => e.Season)
+                    .ThenInclude(sea => sea.Series)
+                    .ThenInclude(s => s.TitleEntity)
                 .ToListAsync();
-
-            return [.. activeJobs
-                .Concat(waitingAssets)
-                .OrderBy(x => x.Status == TranscodeQueueStatus.Processing ? 0 :
-                              x.Status == TranscodeQueueStatus.Pending ? 1 : 2)];
         }
         public async Task UpdateAsync()
         {

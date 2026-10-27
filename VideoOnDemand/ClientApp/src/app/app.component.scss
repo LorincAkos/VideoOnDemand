@@ -1,67 +1,206 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+
+  background: #0b111bf2;
+  border-bottom: 1px solid #ffffff12;
+  backdrop-filter: blur(16px);
+}
+
 .navbar {
-    background: #131313;
-    height: 80px;
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: 1.2rem;
-    position: sticky;
-    top: 0;
-    right: 0;
-    left: 0;
-  }
-  .navbar_container {
-    display: flex;
-    justify-content: space-between;
-    height: 80px;
-    width: 100%;
-    margin: 0 10px;
-    padding: 0 5px;
-  }
-  
-  #navbar_logo {
-    margin-left: 2%;
-    background-color: #ff8177;
-    background-image: linear-gradient(to top, #ff0844 0%, #ffb199 100%);
-    background-size: 100%;
-    -webkit-background-clip: text;
-    -moz-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    -moz-text-fill-color: transparent;
+  &__container {
     display: flex;
     align-items: center;
-    cursor: pointer;
+    gap: 48px;
+
+    max-width: 1440px;
+    min-height: 76px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  a {
     text-decoration: none;
-    font-size: xx-large;
+
+    &:focus-visible {
+      outline: 2px solid #71a7ff;
+      outline-offset: 4px;
+    }
   }
-  
-  .navbar_menu {
-    display: flex;
+
+  &__brand {
+    display: inline-flex;
     align-items: center;
-    margin-right: 5%;
-    font-size: x-large;
+    gap: 11px;
+    flex-shrink: 0;
+    border-radius: 8px;
+  }
+
+  &__brand-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+
+    color: #091426;
+    background: #71a7ff;
+    border: 1px solid #95beff40;
+    border-radius: 10px;
+
+    .material-symbols-outlined {
+      font-size: 26px;
+      line-height: 1;
+      font-variation-settings: 'FILL' 1;
+    }
+  }
+
+  &__brand-name {
+    color: #f3f6fc;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.06em;
+
+    > span {
+      color: #71a7ff;
+    }
+  }
+
+  &__menu {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    flex: 1;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+
     list-style: none;
-    text-align: center;
+
+    > li {
+      flex-shrink: 0;
+    }
   }
-  
-  .navbar_item {
-    height: 80px;
-  }
-  
-  .navbar_links {
-    color: #fff;
-    display: flex;
+
+  &__link {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-decoration: none;
-    padding: 0 1rem;
-    height: 100%;
+    gap: 8px;
+
+    min-height: 40px;
+    padding: 9px 14px;
+
+    color: #9baabd;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition:
+      color 160ms ease,
+      background-color 160ms ease,
+      border-color 160ms ease;
+
+    .material-symbols-outlined {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    &:hover {
+      color: #e3ebf7;
+      background: #ffffff05;
+    }
+
+    &.active {
+      color: #b9d3ff;
+      background: #71a7ff12;
+      border-color: #71a7ff25;
+
+      .material-symbols-outlined {
+        color: #71a7ff;
+      }
+    }
+
+    &--dashboard {
+      border-color: #ffffff18;
+
+      &:hover {
+        border-color: #71a7ff35;
+      }
+    }
   }
-  
-  .navbar_links:hover {
-    color: #f77062;
-    transition: all 0.3s ease;
+
+  &__dashboard {
+    // margin-left: auto;
+    padding-left: 16px;
   }
-  
+}
+
+@media (max-width: 900px) {
+  .navbar {
+    &__container {
+      gap: 24px;
+      padding-inline: 24px;
+    }
+
+    &__link {
+      gap: 6px;
+      padding-inline: 10px;
+    }
+
+    &__dashboard {
+      padding-left: 0;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .navbar {
+    &__container {
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 16px 0;
+    }
+
+    &__brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
+    &__brand-name {
+      font-size: 22px;
+    }
+
+    &__menu {
+      flex-basis: 100%;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 5px 4px 14px;
+
+      scrollbar-width: thin;
+      scrollbar-color: #33425a transparent;
+    }
+
+    &__link {
+      min-height: 38px;
+      padding: 8px 12px;
+      font-size: 11px;
+    }
+
+    &__dashboard {
+      margin-left: auto;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar__link {
+    transition: none;
+  }
+}

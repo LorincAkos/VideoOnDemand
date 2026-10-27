@@ -36,6 +36,8 @@ namespace Application.Services
                             EpisodeNumber = e.EpisodeNumber,
                             Description =e.Description,
                             DurationInSeconds = e.DurationInSeconds,
+                            MediaAssetId = e.MediaAsset.Id,
+                            HasRawVideo = !(e.MediaAsset.Status == MediaAssetStatus.NoFile)
                         })],
                     })],
                 };

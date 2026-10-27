@@ -1,1 +1,206 @@
-<p>home works!</p>
+<div class="home">
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero__content">
+      <span class="home__eyebrow">Your personal cinema</span>
+
+      <h1 id="home-title">
+        Your next story<br />
+        <span>starts here.</span>
+      </h1>
+
+      <p class="hero__description">
+        Discover movies, explore series and pick your next episode.
+        Your library, ready when you are.
+      </p>
+
+      <div class="hero__actions">
+        <a routerLink="/movies" class="primary-button">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            movie
+          </span>
+          Browse movies
+        </a>
+
+        <a routerLink="/series" class="secondary-button">
+          Explore series
+          <span class="material-symbols-outlined" aria-hidden="true">
+            arrow_forward
+          </span>
+        </a>
+      </div>
+
+      <div class="hero__note">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          play_circle
+        </span>
+        <span>A good story is only a play button away.</span>
+      </div>
+    </div>
+
+    <div class="hero-art" aria-hidden="true">
+      <div class="hero-art__glow"></div>
+
+      <div class="cinema-card cinema-card--back">
+        <span class="cinema-card__label">Series</span>
+
+        <div class="cinema-card__scene cinema-card__scene--series">
+          <span class="material-symbols-outlined">live_tv</span>
+        </div>
+
+        <div class="cinema-card__lines">
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+
+      <div class="cinema-card cinema-card--front">
+        <div class="cinema-card__top">
+          <span class="cinema-card__label">Movies</span>
+          <span class="cinema-card__dots">
+            <i></i><i></i><i></i>
+          </span>
+        </div>
+
+        <div class="cinema-card__scene cinema-card__scene--movie">
+          <span class="hero-art__orbit"></span>
+
+          <span class="hero-art__play">
+            <span class="material-symbols-outlined">play_arrow</span>
+          </span>
+        </div>
+
+        <div class="cinema-card__lines">
+          <span></span>
+          <span></span>
+        </div>
+
+        <div class="cinema-card__progress">
+          <span></span>
+        </div>
+      </div>
+
+      <div class="hero-art__caption">
+        <span class="material-symbols-outlined">auto_awesome</span>
+        Find your next favorite
+      </div>
+    </div>
+  </section>
+
+  <section class="library" aria-labelledby="library-title">
+    <header class="section-heading">
+      <div>
+        <span class="home__eyebrow">Explore your library</span>
+        <h2 id="library-title">What are you watching today?</h2>
+      </div>
+
+      <p>Choose a movie night or settle into a series.</p>
+    </header>
+
+    <div class="library__grid">
+      <a routerLink="/movie" class="library-card library-card--movies">
+        <div class="library-card__top">
+          <span class="library-card__icon">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              movie
+            </span>
+          </span>
+
+          <span class="library-card__arrow">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_outward
+            </span>
+          </span>
+        </div>
+
+        <div class="library-card__content">
+          <span class="library-card__category">Made for movie nights</span>
+          <h3>Movies</h3>
+          <p>
+            Explore the collection and find a story worth
+            switching off for.
+          </p>
+        </div>
+
+        <span class="library-card__link">
+          Browse movies
+          <span class="material-symbols-outlined" aria-hidden="true">
+            arrow_forward
+          </span>
+        </span>
+      </a>
+
+      <a routerLink="/series" class="library-card library-card--series">
+        <div class="library-card__top">
+          <span class="library-card__icon">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              live_tv
+            </span>
+          </span>
+
+          <span class="library-card__arrow">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_outward
+            </span>
+          </span>
+        </div>
+
+        <div class="library-card__content">
+          <span class="library-card__category">One episode at a time</span>
+          <h3>Series</h3>
+          <p>
+            Discover a new series and explore its seasons
+            and episodes.
+          </p>
+        </div>
+
+        <span class="library-card__link">
+          Explore series
+          <span class="material-symbols-outlined" aria-hidden="true">
+            arrow_forward
+          </span>
+        </span>
+      </a>
+    </div>
+  </section>
+
+  <section class="features" aria-label="Viewing features">
+    <article class="feature">
+      <span class="feature__icon">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          tune
+        </span>
+      </span>
+
+      <div>
+        <h3>Find your kind of story</h3>
+        <p>Explore genres and discover something that fits your mood.</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <span class="feature__icon">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          video_settings
+        </span>
+      </span>
+
+      <div>
+        <h3>Streaming that adapts</h3>
+        <p>Adaptive video quality adjusts to your connection.</p>
+      </div>
+    </article>
+
+    <article class="feature">
+      <span class="feature__icon">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          playlist_play
+        </span>
+      </span>
+
+      <div>
+        <h3>Keep the story going</h3>
+        <p>Browse seasons and move easily between episodes.</p>
+      </div>
+    </article>
+  </section>
+</div>

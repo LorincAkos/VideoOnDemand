@@ -1,49 +1,150 @@
-.container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding-top: 10%;
-
-    &--text {
-        font-size: larger;
-    }
+:host {
+  display: block;
+  color: #f3f6fc;
 }
 
-.button-container {
+.delete-dialog {
+  background: #121b29;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  &__header {
+    padding: 28px 24px 0;
+
+    h2 {
+      margin: 18px 0 8px;
+      padding: 0;
+
+      color: #f3f6fc;
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.3;
+
+      &::before {
+        display: none;
+      }
+    }
+
+    p {
+      margin: 0;
+      color: #9baabd;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+
+    color: #f2adad;
+    background: #f8717110;
+    border: 1px solid #f8717125;
+    border-radius: 12px;
+
+    font-size: 26px;
+  }
+
+  &__content {
+    padding: 20px 24px 26px;
+
+    color: #c8d5e6;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  &__actions {
     display: flex;
-    width: 50%;
-    justify-content: space-evenly;
-    padding-top: 5%;
+    justify-content: flex-end;
+    gap: 10px;
+    min-height: auto;
+    padding: 18px 24px;
 
-    &--delete {
-        background-color: green;
-
-        &:hover {
-            background-color: violet;
-            cursor: pointer;
-        }
-    }
-
-    &--cancel {
-        background-color: red;
-
-        &:hover {
-            background-color: violet;
-            cursor: pointer;
-        }
-    }
+    border-top: 1px solid #ffffff12;
+  }
 }
 
-button {
-    border: none;
-    width: 70px;
-    height: 30px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: all 0.3s ease;
-    &:hover{
-        
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transform: translateY(-0.5px);
+.cancel-button,
+.delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+
+  &:focus-visible {
+    outline: 2px solid #71a7ff;
+    outline-offset: 3px;
+  }
+
+  .material-symbols-outlined {
+    font-size: 19px;
+    line-height: 1;
+  }
+}
+
+.cancel-button {
+  color: #bccbe0;
+  background: transparent;
+  border-color: #ffffff18;
+
+  &:hover {
+    background: #ffffff08;
+    border-color: #ffffff30;
+  }
+}
+
+.delete-button {
+  color: #ffffff;
+  background: #bd3e4b;
+  border-color: #bd3e4b;
+
+  &:hover {
+    background: #d04a58;
+    border-color: #d04a58;
+  }
+}
+
+@media (max-width: 480px) {
+  .delete-dialog {
+    &__header {
+      padding: 24px 18px 0;
     }
+
+    &__content {
+      padding: 18px 18px 24px;
+    }
+
+    &__actions {
+      padding: 16px 18px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cancel-button,
+  .delete-button {
+    transition: none;
+  }
 }

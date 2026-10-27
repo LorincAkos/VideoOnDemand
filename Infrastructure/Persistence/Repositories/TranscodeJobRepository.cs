@@ -1,5 +1,4 @@
 ﻿using Application.DTOs.Transcode;
-using Application.Enums;
 using Application.Interfaces.Repositories;
 using Domain.Entities;
 using Domain.Enums;
@@ -211,25 +210,27 @@ namespace Infrastructure.Persistence.Repositories
             await transaction.CommitAsync(ct);
         }
 
-        public async Task<IReadOnlyList<TranscodeJobDto>> GetJobsAsync(
-            CancellationToken ct)
+        public async Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id)
+        {
+            return await context.TranscodeJobs
+                .Where(j => j.MediaAssetId == id)
+                .ToListAsync();
+        }
+
+        public async Task<List<TranscodeJobEntity>> GetActivejobsAsync()
         {
             return await context.TranscodeJobs
                 .AsNoTracking()
-                .OrderByDescending(j => j.CreatedAt)
-                .Select(j => new TranscodeJobDto
-                {
-                    Id = j.Id,
-                    MediaAssetId = j.MediaAssetId,
-                    Status = j.Status,
-                    IsForced = j.IsForced,
-                    CreatedAt = j.CreatedAt,
-                    StartedAt = j.StartedAt,
-                    CompletedAt = j.CompletedAt,
-                    ErrorMessage = j.ErrorMessage
-                })
-                .Take(100)
-                .ToListAsync(ct);
+                .Where(j => (j.Status == TranscodeStatus.Pending || j.Status == TranscodeStatus.Processing))
+                .Include(j => j.MediaAsset)
+
+                .Include(j => j.MediaAsset.Movie)
+                    .ThenInclude(m => m.TitleEntity)
+                .Include(j => j.MediaAsset.Episode)
+                    .ThenInclude(e => e.Season)
+                    .ThenInclude(sea => sea.Series)
+                    .ThenInclude(s => s.TitleEntity)
+                .ToListAsync();
         }
 
         public async Task<int> RecoverInterruptedJobsAsync()

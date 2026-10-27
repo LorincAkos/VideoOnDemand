@@ -1,7 +1,5 @@
 ﻿using Application.DTOs.Transcode;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Domain.Entities;
 
 namespace Application.Interfaces.Repositories
 {
@@ -30,8 +28,8 @@ namespace Application.Interfaces.Repositories
             string errorMessage,
             CancellationToken cancellationToken);
 
-        Task<IReadOnlyList<TranscodeJobDto>> GetJobsAsync(
-            CancellationToken cancellationToken);
+        Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id);
+        Task<List<TranscodeJobEntity>> GetActivejobsAsync();
 
         Task<int> RecoverInterruptedJobsAsync();
     }

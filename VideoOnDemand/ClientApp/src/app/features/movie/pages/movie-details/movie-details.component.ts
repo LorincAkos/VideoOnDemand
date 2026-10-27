@@ -6,6 +6,7 @@ import { EnumConverterService } from '../../../../core/services/enum-converter.s
 import { HttpService } from '../../../../core/services/http.service';
 import { HighlightType, HighlightTypeText } from '../../../../shared/enums/HighlightType';
 import { DatePipe } from '@angular/common';
+import { AuthService } from '../../../../core/services/auth.service';
 
 @Component({
   selector: 'app-movie-details',
@@ -27,9 +28,11 @@ export class MovieDetailsComponent {
   );
 
   constructor(
-    private router: Router,
+    private readonly router: Router,
     private readonly route: ActivatedRoute,
-    private httpService: HttpService,
+    private readonly httpService: HttpService,
+    readonly authService: AuthService,
+
   ) { }
 
   ngOnInit(): void {
@@ -83,5 +86,8 @@ export class MovieDetailsComponent {
   if (!image.src.endsWith(this.fallbackImage)) {
     image.src = this.fallbackImage;
   }
+}
+login(){
+  this.router.navigate(["/movie"], {queryParams:{returnUrl:this.router.url} });
 }
 }

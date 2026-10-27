@@ -1,17 +1,32 @@
-<form class="form" [formGroup]="seriesForm" (ngSubmit)="submit()">
+<form class="series-editor" [formGroup]="seriesForm" (ngSubmit)="submit()">
+  <a (click)="back()" class="series-editor__back">
+    <span class="material-symbols-outlined">arrow_back</span>
+    Back to series list
+  </a>
+  <header class="series-editor__header">
+    <span class="series-editor__eyebrow">Content management</span>
+    <h1>Series editor</h1>
+    <p>Manage series information, seasons and episodes.</p>
+  </header>
 
-  <mat-card class="series-card">
+  <!-- SERIES INFORMATION -->
 
-    <mat-card-header>
-      <mat-card-title>Add series</mat-card-title>
-    </mat-card-header>
+  <section class="editor-panel" aria-labelledby="series-information-title">
+    <header class="editor-panel__header">
+      <div class="editor-panel__heading">
+        <span class="editor-panel__icon">
+          <mat-icon>live_tv</mat-icon>
+        </span>
 
-    <mat-card-content>
+        <div>
+          <h2 id="series-information-title">Series information</h2>
+          <p>The main details displayed in your library.</p>
+        </div>
+      </div>
+    </header>
 
-      <!-- SERIES -->
-
+    <div class="editor-panel__body">
       <div class="form-grid">
-
         <mat-form-field appearance="outline">
           <mat-label>Title</mat-label>
           <input matInput formControlName="title">
@@ -23,84 +38,111 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Release</mat-label>
+          <mat-label>Release date</mat-label>
 
           <input matInput [matDatepicker]="picker" formControlName="releaseDate">
 
-          <mat-datepicker-toggle matIconSuffix [for]="picker">
-          </mat-datepicker-toggle>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
 
-          <mat-datepicker #picker></mat-datepicker>
+          <mat-datepicker #picker panelClass="editor-calendar"></mat-datepicker>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>Highlight type</mat-label>
 
-          <mat-select formControlName="highlight">
+          <mat-select formControlName="highlight" panelClass="editor-select-panel">
             @for (type of highlightTypes; track type) {
             <mat-option [value]="type">
               {{ HighlightType[type] }}
             </mat-option>
             }
           </mat-select>
-
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Genre(s)</mat-label>
+        <mat-form-field appearance="outline" class="form-grid__full">
+          <mat-label>Genres</mat-label>
 
-          <mat-select formControlName="genreNames" multiple>
+          <mat-select formControlName="genreNames" panelClass="editor-select-panel" multiple>
             @for (genre of genreList; track $index) {
             <mat-option [value]="genre.name">
               {{ genre.name }}
             </mat-option>
             }
           </mat-select>
-
         </mat-form-field>
-
       </div>
 
       <mat-form-field appearance="outline" class="full-width">
-
         <mat-label>Description</mat-label>
-
-        <textarea matInput rows="4" formControlName="description">
-        </textarea>
-
+        <textarea matInput rows="4" formControlName="description"></textarea>
       </mat-form-field>
+    </div>
+  </section>
 
+  <!-- SEASONS -->
 
-      <!-- SEASONS -->
+  <section class="seasons-section" aria-labelledby="seasons-title">
+    <header class="seasons-section__header">
+      <div>
+        <span class="series-editor__eyebrow">Series structure</span>
+        <h2 id="seasons-title">Seasons & episodes</h2>
+      </div>
 
-      <div formArrayName="seasons">
+      <span class="count-badge">
+        {{ seasons.controls.length }}
+        {{ seasons.controls.length === 1 ? 'season' : 'seasons' }}
+      </span>
+    </header>
 
-        @for (
-        season of seasons.controls;
-        track season;
-        let seasonIndex = $index
-        ) {
+    <div class="season-list" formArrayName="seasons">
+      @for (
+      season of seasons.controls;
+      track season;
+      let seasonIndex = $index
+      ) {
+      <details class="editor-panel season-panel" [formGroupName]="seasonIndex">
+        <summary class="season-panel__summary">
+          <div class="editor-panel__heading">
+            <span class="season-panel__number">
+              {{ seasonIndex + 1 }}
+            </span>
 
-        <mat-card class="season-card" [formGroupName]="seasonIndex">
+            <div>
+              <h3>
+                {{ season.controls.title.value || 'Season ' + (seasonIndex + 1) }}
+              </h3>
 
-          <mat-card-header>
+              <p>
+                Season {{ season.controls.seasonNumber.value }}
+                ·
+                {{ getEpisodes(seasonIndex).controls.length }}
+                {{
+                getEpisodes(seasonIndex).controls.length === 1
+                ? 'episode'
+                : 'episodes'
+                }}
+              </p>
+            </div>
+          </div>
 
-            <mat-card-title>
-              Season {{ seasonIndex + 1 }}
-            </mat-card-title>
+          <span class="season-panel__expand">
+            <span class="season-panel__expand-label">Edit season</span>
+            <mat-icon>expand_more</mat-icon>
+          </span>
+        </summary>
 
-            <button type="button" mat-icon-button (click)="removeSeason(seasonIndex)">
+        <div class="editor-panel__body">
+          <div class="season-panel__toolbar">
+            <span>Season details</span>
 
+            <button type="button" class="icon-button icon-button--danger"
+              [attr.aria-label]="'Remove season ' + (seasonIndex + 1)" (click)="removeSeason(seasonIndex)">
               <mat-icon>delete</mat-icon>
-
             </button>
+          </div>
 
-          </mat-card-header>
-
-          <mat-card-content>
-
-            <div class="form-grid">
-
+          <div class="editor-panel__body">
+            <div class="form-grid form-grid--season">
               <mat-form-field appearance="outline">
                 <mat-label>Season title</mat-label>
                 <input matInput formControlName="title">
@@ -110,131 +152,113 @@
                 <mat-label>Season number</mat-label>
                 <input matInput type="number" formControlName="seasonNumber">
               </mat-form-field>
-
             </div>
 
             <mat-form-field appearance="outline" class="full-width">
-
-              <mat-label>Description</mat-label>
-
-              <textarea matInput formControlName="description">
-                </textarea>
-
+              <mat-label>Season description</mat-label>
+              <textarea matInput rows="3" formControlName="description"></textarea>
             </mat-form-field>
-
 
             <!-- EPISODES -->
 
-            <div formArrayName="episodes">
-
-              @for (
-              episode of getEpisodes(seasonIndex).controls;
-              track episode;
-              let episodeIndex = $index
-              ) {
-
-              <div class="episode" [formGroupName]="episodeIndex">
-
-                <div class="episode-header">
-
-                  <h3>
-                    Episode {{ episodeIndex + 1 }}
-                  </h3>
-
-                  <button type="button" mat-icon-button (click)="removeEpisode(
-                          seasonIndex,
-                          episodeIndex
-                        )">
-
-                    <mat-icon>delete</mat-icon>
-
-                  </button>
-
-                </div>
-
-                <div class="form-grid">
-
-                  <mat-form-field appearance="outline">
-
-                    <mat-label>Episode title</mat-label>
-
-                    <input matInput formControlName="title">
-
-                  </mat-form-field>
-
-
-                  <mat-form-field appearance="outline">
-
-                    <mat-label>Episode number</mat-label>
-
-                    <input matInput type="number" formControlName="episodeNumber">
-
-                  </mat-form-field>
-
-
-                  <mat-form-field appearance="outline">
-
-                    <mat-label>Duration (seconds)</mat-label>
-
-                    <input matInput type="number" formControlName="durationInSeconds">
-
-                  </mat-form-field>
-
-                </div>
-
-
-                <mat-form-field appearance="outline" class="full-width">
-
-                  <mat-label>Description</mat-label>
-
-                  <textarea matInput formControlName="description">
-                      </textarea>
-
-                </mat-form-field>
-
+            <div class="episodes-section">
+              <div class="episodes-section__heading">
+                <h4>Episodes</h4>
+                <span>Episode details and duration</span>
               </div>
 
-              }
+              <div class="episode-list" formArrayName="episodes">
+                @for (
+                episode of getEpisodes(seasonIndex).controls;
+                track episode;
+                let episodeIndex = $index
+                ) {
+                <section class="episode" [formGroupName]="episodeIndex" [attr.aria-labelledby]="
+                      'episode-heading-' + seasonIndex + '-' + episodeIndex
+                    ">
+                  <header class="episode__header">
+                    <div class="episode__heading">
+                      <span class="episode__number">
+                        {{ episodeIndex + 1 }}
+                      </span>
 
+                      <h5 [id]="
+                            'episode-heading-' + seasonIndex + '-' + episodeIndex
+                          ">
+                        Episode {{ episodeIndex + 1 }}
+                      </h5>
+                    </div>
+
+                    <button type="button" class="icon-button icon-button--danger" [attr.aria-label]="
+                          'Remove episode ' + (episodeIndex + 1)
+                          + ' from season ' + (seasonIndex + 1)
+                        " (click)="removeEpisode(seasonIndex, episodeIndex)">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </header>
+
+                  <div class="form-grid form-grid--episode">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Episode title</mat-label>
+                      <input matInput formControlName="title">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Episode number</mat-label>
+                      <input matInput type="number" formControlName="episodeNumber">
+                    </mat-form-field>
+
+                    <mat-form-field appearance="outline">
+                      <mat-label>Duration (seconds)</mat-label>
+                      <input matInput type="number" formControlName="durationInSeconds">
+                    </mat-form-field>
+                  </div>
+
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Episode description</mat-label>
+                    <textarea matInput rows="3" formControlName="description"></textarea>
+                  </mat-form-field>
+                </section>
+                } @empty {
+                <div class="empty-state">
+                  <mat-icon>video_library</mat-icon>
+                  <p>No episodes in this season yet.</p>
+                  <span>Add an episode to get started.</span>
+                </div>
+                }
+              </div>
+
+              <button type="button" class="secondary-button episodes-section__add" (click)="addEpisode(seasonIndex)">
+                <mat-icon>add</mat-icon>
+                Add episode
+              </button>
             </div>
-
-
-            <button type="button" mat-stroked-button (click)="addEpisode(seasonIndex)">
-
-              <mat-icon>add</mat-icon>
-              Add episode
-
-            </button>
-
-          </mat-card-content>
-
-        </mat-card>
-
-        }
-
+          </div>
+        </div>
+      </details>
+      } @empty {
+      <div class="empty-state empty-state--seasons">
+        <mat-icon>subscriptions</mat-icon>
+        <p>No seasons added yet.</p>
+        <span>Create a season, then add its episodes.</span>
       </div>
+      }
+    </div>
 
+    <button type="button" class="add-season-button" (click)="addSeason()">
+      <mat-icon>add</mat-icon>
+      Add season
+    </button>
+  </section>
 
-      <button type="button" mat-stroked-button (click)="addSeason()">
+  <!-- SAVE -->
 
-        <mat-icon>add</mat-icon>
-        Add season
+  <footer class="series-editor__footer">
+    <span>Save your changes when you are ready.</span>
 
-      </button>
-
-    </mat-card-content>
-
-
-    <mat-card-actions align="end">
-
-      <button mat-flat-button type="submit">
-
-        Save series
-
-      </button>
-
-    </mat-card-actions>
-
-  </mat-card>
-
+    <button type="submit" class="primary-button">
+      <mat-icon>save</mat-icon>
+      Save series
+    </button>
+  </footer>
 </form>

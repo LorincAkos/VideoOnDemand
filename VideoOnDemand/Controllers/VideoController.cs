@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
@@ -9,6 +10,7 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class VideoController(IVideoService videoService) : ControllerBase
     {
+        [Authorize]
         [HttpGet("{mediaAssetId}/{**path}")]
         public IActionResult GetHls(int mediaAssetId, string? path)
         {

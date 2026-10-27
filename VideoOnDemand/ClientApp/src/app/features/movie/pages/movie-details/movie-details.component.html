@@ -12,9 +12,19 @@
 
     <div class="movie-details__main">
       <div>
-      <div class="movie-details__poster">
-        <img [src]="selectedMovie.imageUrl || fallbackImage" [alt]="selectedMovie.title"
-          (error)="onImageError($event)" />
+        <div class="movie-details__poster">
+          <img [src]="selectedMovie.imageUrl || fallbackImage" [alt]="selectedMovie.title"
+            (error)="onImageError($event)" />
+          <div class="movie-details__metadata">
+            <span>{{ selectedMovie.releaseDate | date: 'yyyy' }}</span>
+
+            <span class="movie-details__separator"></span>
+
+            <span>
+              {{ formatDuration(selectedMovie.durationInSeconds) }}
+            </span>
+          </div>
+        </div>
         <div class="movie-details__metadata">
           <span>{{ selectedMovie.releaseDate | date: 'yyyy' }}</span>
 
@@ -24,16 +34,6 @@
             {{ formatDuration(selectedMovie.durationInSeconds) }}
           </span>
         </div>
-      </div>
-      <div class="movie-details__metadata">
-      <span>{{ selectedMovie.releaseDate | date: 'yyyy' }}</span>
-
-      <span class="movie-details__separator"></span>
-
-      <span>
-        {{ formatDuration(selectedMovie.durationInSeconds) }}
-      </span>
-    </div>
       </div>
 
       <div class="movie-details__side">
@@ -45,12 +45,22 @@
           }
         </div>
 
+        @if (authService.isLoggedIn()) {
+
         <button type="button" class="movie-details__play" (click)="play()">
           <span class="material-symbols-outlined">
             play_arrow
           </span>
           Play Movie
         </button>
+        }@else {
+        <a class="movie-details__play" (click)="login()">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            login
+          </span>
+          Sign in to watch
+        </a>
+        }
       </div>
     </div>
 
@@ -62,7 +72,7 @@
       }
     </div>
 
-    
+
   </div>
 
   <section class="movie-details__section">

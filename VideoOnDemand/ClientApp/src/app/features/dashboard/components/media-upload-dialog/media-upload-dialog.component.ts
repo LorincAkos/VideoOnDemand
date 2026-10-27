@@ -33,7 +33,7 @@ export class MediaUploadDialogComponent {
       boolean
     >,
     private readonly notificationService: NotificationService,
-  ) {}
+  ) { }
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
@@ -64,14 +64,15 @@ export class MediaUploadDialogComponent {
           if (progress.transcodingQueued === false) {
             this.notificationService.show(
               progress.message ??
-                'Upload succeeded, but transcoding could not be queued.',
+              'Upload succeeded, but transcoding could not be queued.',
               'warning',
             );
+          } else {
+            this.notificationService.show(
+              'File uploaded successfully.',
+              'success',
+            );
           }
-          this.notificationService.show(
-            'File uploaded successfully.',
-            'success',
-          );
           this.dialogRef.close(true);
         }
       },

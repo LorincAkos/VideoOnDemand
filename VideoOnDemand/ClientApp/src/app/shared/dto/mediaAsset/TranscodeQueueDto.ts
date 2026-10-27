@@ -3,8 +3,9 @@ import { TranscodeQueueStatus } from "../../enums/TranscodeQueueStatus";
 
 export interface TranscodeQueueDto {
     mediaAssetId: number;
-    type:TitleType;
     jobId: number;
+    title: string;
+    type:TitleType;
     isForced: boolean;
     status: TranscodeQueueStatus
 }

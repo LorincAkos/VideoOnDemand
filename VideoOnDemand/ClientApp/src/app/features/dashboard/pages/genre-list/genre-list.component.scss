@@ -1,81 +1,296 @@
-.container {
-  padding: 2% 5%;
+:host {
+  --genre-border: #ffffff12;
+  --genre-text: #f3f6fc;
+  --genre-muted: #9baabd;
+  --genre-accent: #71a7ff;
+
+  --mat-table-background-color: transparent;
+  --mat-table-header-headline-color: #9baabd;
+  --mat-table-row-item-label-text-color: #dce5f2;
+  --mat-table-row-item-outline-color: #ffffff12;
+
+  --mat-paginator-container-background-color: transparent;
+  --mat-paginator-container-text-color: #9baabd;
+  --mat-paginator-enabled-icon-color: #c8d5e6;
+  --mat-paginator-disabled-icon-color: #ffffff26;
+
+  display: block;
+  min-height: 100%;
+  color: var(--genre-text);
 }
-.app-table {
-    .mat-column-id {
-    width: 70px;
+
+.genre-admin {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 40px 32px 64px;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 
-  .mat-column-name {
-    font-weight: 500;
+  button {
+    font-family: inherit;
+
+    &:focus-visible {
+      outline: 2px solid var(--genre-accent);
+      outline-offset: 3px;
+    }
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
   }
 
-  .mat-column-edit,
-  .mat-column-delete {
-    text-align: center;
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    font-size: 20px;
   }
-}
-.new-record{
+  &__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    margin-bottom: 12px;
+    color: #aebbc7;
+    font-size: 14px;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: #3185fc;
+      cursor: pointer;
+    }
+
+    .material-symbols-outlined {
+      font-size: 20px;
+    }
+  }
+
+  &__header {
     display: flex;
-    justify-content: end;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 30px;
 
-    button{
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        border: none;
-        width: 130px;
-        height: 40px;
-        padding: 1px 2px;
-        font-size: 18px;
-        background-color: lightblue;
-
-        &:hover{
-            cursor: pointer;
-            background-color: aqua;
-        }
+    h1 {
+      margin: 8px 0 10px;
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
     }
+
+    p {
+      margin: 0;
+      color: var(--genre-muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+  }
+
+  &__eyebrow {
+    color: var(--genre-accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  &__table-card {
+    overflow: hidden;
+    background: #ffffff02;
+    border: 1px solid var(--genre-border);
+    border-radius: 16px;
+  }
+
+  &__table-scroll {
+    overflow-x: auto;
+  }
+
+  &__table {
+    width: 100%;
+    min-width: 500px;
+    background: transparent;
+
+    th {
+      padding: 18px 20px;
+      background: #ffffff03;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    td {
+      padding: 18px 20px;
+      font-size: 13px;
+    }
+
+    .mat-column-id {
+      width: 90px;
+    }
+
+    .mat-column-edit,
+    .mat-column-delete {
+      width: 85px;
+      text-align: center;
+    }
+  }
+
+  &__row {
+    transition: background-color 160ms ease;
+
+    &:hover,
+    &:focus-within {
+      background: #71a7ff05;
+    }
+  }
+
+  &__id {
+    color: var(--genre-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__name {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    color: var(--genre-text);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  &__genre-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+
+    color: #9ebeff;
+    background: #71a7ff0d;
+    border: 1px solid #71a7ff18;
+    border-radius: 9px;
+
+    mat-icon {
+      width: 17px;
+      height: 17px;
+      font-size: 17px;
+    }
+  }
+
+  mat-paginator {
+    border-top: 1px solid var(--genre-border);
+  }
 }
-.button {
-    border: none;
-    background-color: transparent;
-    padding: 0;
-    height: 24px;
-  
-  &:hover {
-    cursor: pointer;
+
+.primary-button,
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-height: 40px;
+  padding: 9px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.primary-button {
+  flex-shrink: 0;
+  padding-inline: 18px;
+
+  color: #091426;
+  background: var(--genre-accent);
+
+  &:hover:not(:disabled) {
+    background: #95beff;
+  }
+}
+
+.icon-button {
+  width: 40px;
+  padding: 0;
+
+  color: #bccbe0;
+  background: transparent;
+  border-color: #ffffff14;
+
+  &:hover:not(:disabled) {
+    color: var(--genre-text);
+    background: #ffffff08;
+    border-color: #ffffff25;
   }
 
-  &--delete {
-    mat-icon {
-      color: red;
-      &:hover {
-        color: blueviolet;
-      }
+  &--danger {
+    color: #ee9b9b;
+
+    &:hover:not(:disabled) {
+      color: #ffb3b3;
+      background: #f8717112;
+      border-color: #f8717135;
     }
   }
-  &--edit {
-    mat-icon {
-      color: blue;
-      &:hover {
-        color: blueviolet;
-      }
+}
+
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 48px 20px;
+
+  color: var(--genre-muted);
+  font-size: 13px;
+  text-align: center;
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    color: #6c829e;
+    font-size: 32px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+@media (max-width: 650px) {
+  .genre-admin {
+    padding: 24px 16px 44px;
+
+    &__header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
     }
   }
-  &--uploaded {
-    mat-icon {
-      color: green;
-      &:hover {
-        color: blueviolet;
-      }
-    }
-  }
-  &--no-file {
-    mat-icon {
-      color: blue;
-      &:hover {
-        color: blueviolet;
-      }
-    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .genre-admin button,
+  .genre-admin__row {
+    transition: none;
   }
 }

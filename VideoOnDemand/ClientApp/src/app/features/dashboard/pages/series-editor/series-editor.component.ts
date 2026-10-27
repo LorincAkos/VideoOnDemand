@@ -5,7 +5,7 @@ import {
   FormArray,
   ReactiveFormsModule,
 } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
 import { HttpService } from '../../../../core/services/http.service';
@@ -79,6 +79,7 @@ export class SeriesEditorComponent implements OnInit{
   constructor(
     private readonly httpService: HttpService,
     private readonly route: ActivatedRoute,
+    private readonly router : Router,
   ) { }
   ngOnInit(): void {
     this.httpService.getGenreRange().subscribe({
@@ -101,7 +102,7 @@ export class SeriesEditorComponent implements OnInit{
     });
   }
 
-  get seasons(): FormArray {
+  get seasons(): FormArray<SeasonForm> {
     return this.seriesForm.controls.seasons;
   }
 
@@ -165,8 +166,8 @@ export class SeriesEditorComponent implements OnInit{
     this.seasons.removeAt(index);
   }
 
-  getEpisodes(seasonIndex: number): FormArray {
-    return this.seasons.at(seasonIndex).get('episodes') as FormArray;
+  getEpisodes(seasonIndex: number): FormArray<EpisodeForm> {
+    return this.seasons.at(seasonIndex).get('episodes') as FormArray<EpisodeForm>;
   }
 
   addEpisode(seasonIndex: number): void {
@@ -331,5 +332,9 @@ export class SeriesEditorComponent implements OnInit{
         next: () => console.log('Update saved successfully.'),
         error: (err) => console.log('Update failed: ' + err),
       });
+  }
+
+  back() {
+    this.router.navigate(["/dashboard/series-list"]);
   }
 }

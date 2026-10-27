@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.MediaAsset;
 using Application.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
@@ -18,13 +19,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
-        [HttpGet]
-        public async Task<ActionResult> GetTranscodeQueue()
-        {
-            List<TranscodeQueueDto> result = await mediaAssetService.GetTranscodeQueueAsync();
-            return Ok(result);
-        }
-
+        [Authorize(Roles = "Admin")]
         [HttpPost("{mediaAssetId}")]
         public async Task<ActionResult> ForcedTranscode(int mediaAssetId)
         {
@@ -51,6 +46,7 @@ namespace VideoOnDemand.Controllers
             }
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<ActionResult> DeleteFiles(int id)
         {

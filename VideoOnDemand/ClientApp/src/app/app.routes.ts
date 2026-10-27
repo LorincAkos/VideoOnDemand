@@ -16,6 +16,9 @@ import { SeriesEditorComponent } from './features/dashboard/pages/series-editor/
 import { GenreListComponent } from './features/dashboard/pages/genre-list/genre-list.component';
 import { MediaAssetListComponent } from './features/dashboard/pages/media-asset-list/media-asset-list.component';
 import { TranscodeListComponent } from './features/dashboard/pages/transcode-list/transcode-list.component';
+import { LoginComponent } from './features/auth/pages/login/login.component';
+import { adminGuard } from './core/guards/admin.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -25,19 +28,21 @@ export const routes: Routes = [
     children: [
       { path: '', component: MovieSummaryComponent },
       { path: 'details/:id', component: MovieDetailsComponent },
-      { path: 'details/player/:id', component: MoviePlayerComponent },
+      { path: 'details/player/:id', component: MoviePlayerComponent, canActivate:[authGuard] },
     ],
   },
   {
     path: 'series',
     children: [
       { path: '', component: SeriesSummaryComponent },
-      { path: 'details/:id', component: SeriesDetailsComponent },
-      { path: 'details/player/:id', component: SeriesPlayerComponent },
+      { path: ':seriesId/details', component: SeriesDetailsComponent },
+      { path: ':seriesId/player/:id', component: SeriesPlayerComponent, canActivate:[authGuard] },
     ],
   },
   {
     path: 'dashboard',
+    canActivate: [adminGuard],
+    canActivateChild: [adminGuard],
     children: [
       { path: '', component: DashboardSummaryComponent },
       { path: 'movie-list', component: MovieListComponent },
@@ -50,6 +55,6 @@ export const routes: Routes = [
       { path: 'transcode-list', component: TranscodeListComponent },
     ],
   },
-  { path: 'search', component: SearchSummaryComponent },
+  { path: 'login', component: LoginComponent },
   { path: 'error/video-not-found', component: VideoNotFoundComponent },
 ];

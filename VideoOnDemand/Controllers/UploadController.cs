@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VideoOnDemand.Clients;
 using VideoOnDemand.Models.DTOs.Upload;
@@ -9,8 +10,9 @@ namespace VideoOnDemand.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class UploadController(IUploadService uploadService, TranscodeWorkerClient workerClient, ILogger logger) : ControllerBase
+    public class UploadController(IUploadService uploadService, TranscodeWorkerClient workerClient, ILogger<UploadController> logger) : ControllerBase
     {
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<ActionResult<UploadSessionDto>> Create(
         [FromBody] CreateUploadDto dto,
@@ -30,6 +32,7 @@ namespace VideoOnDemand.Controllers
             }
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet("{uploadId:int}")]
         public async Task<ActionResult<UploadSessionDto>> Get(
             int uploadId,
@@ -45,6 +48,7 @@ namespace VideoOnDemand.Controllers
             return Ok(session);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPut("{uploadId:int}/chunks/{index:int}")]
         [RequestSizeLimit(12 * 1024 * 1024)]
         [RequestFormLimits(
@@ -87,6 +91,7 @@ namespace VideoOnDemand.Controllers
             }
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("{uploadId:int}/complete")]
         public async Task<IActionResult> Complete(
             int uploadId,

@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.MediaAsset;
+using Application.DTOs.Transcode;
 using Application.Enums;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
@@ -16,16 +17,12 @@ namespace Application.Services
             return [.. entities.Select(m => new MediaAssetListDto
             {
                 Id = m.Id,
+                Title = GetTitle(m),
                 Type = m.MovieId is null ? TitleType.Series : TitleType.Movie,
                 Status = m.Status,
                 LogCount = m.TranscodeJobs.Count,
             }
             )];
-        }
-
-        public async Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync()
-        {
-            return await mediaAssetRepository.GetQueueAsync();
         }
 
         public async Task<bool> DeleteFilesAsync(int mediaAssetId)
@@ -52,6 +49,14 @@ namespace Application.Services
                 await mediaAssetRepository.SetDeletingFalseAsync(mediaAssetId);
                 throw;
             }
+        }
+
+        private static string GetTitle(MediaAssetEntity entity)
+        {
+            return entity.Movie == null ?
+                entity.Episode == null ? "Title fetch error"
+                : entity.Episode.Season.Series.TitleEntity.Title + "/S" + entity.Episode.Season.SeasonNumber + "/E" + entity.Episode.EpisodeNumber
+                : entity.Movie.TitleEntity.Title;
         }
     }
 }

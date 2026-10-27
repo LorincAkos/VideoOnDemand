@@ -1,178 +1,213 @@
-
 <div class="series-details">
   <a routerLink="/series" class="series-details__back">
-    <span class="material-symbols-outlined">arrow_back</span>
+    <span class="material-symbols-outlined" aria-hidden="true">
+      arrow_back
+    </span>
     Back to series
   </a>
 
   @if (series(); as selectedSeries) {
-    <header class="series-details__header">
-      <h1>{{ selectedSeries.title }}</h1>
+  <header class="series-details__header">
+    <span class="series-details__eyebrow">Series</span>
 
-      <div class="series-details__metadata">
-        <span>
-          {{ selectedSeries.releaseDate | date: 'yyyy' }}
-        </span>
+    <h1>{{ selectedSeries.title }}</h1>
 
-        <span class="series-details__separator"></span>
+    <div class="series-details__metadata">
+      <span>{{ selectedSeries.releaseDate | date: 'yyyy' }}</span>
+      <span class="series-details__separator" aria-hidden="true"></span>
+      <span>
+        {{ seasons().length }}
+        {{ seasons().length === 1 ? 'Season' : 'Seasons' }}
+      </span>
+      <span class="series-details__separator" aria-hidden="true"></span>
+      <span>
+        {{ totalEpisodes() }}
+        {{ totalEpisodes() === 1 ? 'Episode' : 'Episodes' }}
+      </span>
+    </div>
 
-        <span>
-          {{ seasons().length }}
-          {{ seasons().length === 1 ? 'Season' : 'Seasons' }}
-        </span>
+    <div class="series-details__main">
+      <div class="series-details__poster">
+        <img [src]="selectedSeries.imageUrl || fallbackImage" [alt]="selectedSeries.title"
+          (error)="onImageError($event)" />
       </div>
 
-      <div class="series-details__main">
-        <div class="series-details__poster">
-          <img
-            [src]="selectedSeries.imageUrl || fallbackImage"
-            [alt]="selectedSeries.title"
-            (error)="onImageError($event)"
-          />
-        </div>
-
-        <div class="series-details__side">
-          <div class="series-details__genres">
-            @for (genre of selectedSeries.genres; track $index) {
-              <span class="series-details__genre">
-                {{ genre }}
-              </span>
-            }
-          </div>
-
-          <button
-            type="button"
-            class="series-details__play"
-            [disabled]="!firstPlayableEpisode()"
-            (click)="playFirstEpisode()"
-          >
-            <span class="material-symbols-outlined">play_arrow</span>
-            Play First Episode
-          </button>
-        </div>
-      </div>
-    </header>
-
-    <section class="series-details__section">
-      <h2>Overview</h2>
-
-      <p class="series-details__description">
-        {{ selectedSeries.description || 'No description available.' }}
-      </p>
-    </section>
-
-    <section class="series-details__section">
-      <h2>Details</h2>
-
-      <dl class="series-details__info">
-        <div class="series-details__info-row">
-          <dt>Release date</dt>
-          <dd>{{ selectedSeries.releaseDate | date: 'longDate' }}</dd>
-        </div>
-
-        <div class="series-details__info-row">
-          <dt>Seasons</dt>
-          <dd>{{ seasons().length }}</dd>
-        </div>
-
-        <div class="series-details__info-row">
-          <dt>Episodes</dt>
-          <dd>
-            {{ totalEpisodes() }}
-          </dd>
-        </div>
-
-        <div class="series-details__info-row">
-          <dt>Genres</dt>
-          <dd>
-            @for (genre of selectedSeries.genres; track $index; let last = $last) {
-              {{ genre }}{{ last ? '' : ', ' }}
-            }
-          </dd>
-        </div>
-      </dl>
-    </section>
-
-    <section class="series-details__section">
-      <h2>Seasons & Episodes</h2>
-
-      <div class="series-details__season-tabs">
-        @for (season of seasons(); track season.id; let i = $index) {
-          <button
-            type="button"
-            class="series-details__season-tab"
-            [class.series-details__season-tab--active]="selectedSeasonIndex() === i"
-            (click)="selectSeason(i)"
-          >
-            Season {{ season.seasonNumber }}
-          </button>
-        }
-      </div>
-
-      @if (selectedSeason(); as season) {
-        <div class="series-details__season-heading">
-          <h3>{{ season.title || 'Season ' + season.seasonNumber }}</h3>
-
-          <span>
-            {{ episodes().length }}
-            {{ episodes().length === 1 ? 'episode' : 'episodes' }}
-          </span>
-        </div>
-
-        @if (season.description) {
-          <p class="series-details__season-description">
-            {{ season.description }}
-          </p>
-        }
-
-        <div class="series-details__episodes">
-          @for (episode of episodes(); track episode.id) {
-            <article class="series-details__episode">
-              <div class="series-details__episode-number">
-                {{ episode.episodeNumber }}
-              </div>
-
-              <div class="series-details__episode-content">
-                <div class="series-details__episode-heading">
-                  <h4>{{ episode.title }}</h4>
-
-                  <span>
-                    {{ formatDuration(episode.durationInSeconds) }}
-                  </span>
-                </div>
-
-                <p>
-                  {{ episode.description || 'No description available.' }}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                class="series-details__episode-play"
-                [attr.aria-label]="'Play ' + episode.title"
-                (click)="play(episode.id)"
-              >
-                <span class="material-symbols-outlined">
-                  play_arrow
-                </span>
-              </button>
-            </article>
-          } @empty {
-            <p class="series-details__empty">
-              No episodes available for this season.
-            </p>
+      <div class="series-details__side">
+        <div class="series-details__genres">
+          @for (genre of selectedSeries.genres; track $index) {
+          <span class="series-details__genre">{{ genre }}</span>
           }
         </div>
+
+
+        <div class="series-details__actions">
+          @if (!firstPlayableEpisode()) {
+          <span class="series-details__availability">
+            No playable episodes available yet.
+          </span>
+          }
+          @else if (authService.isLoggedIn()) {
+
+          <button type="button" class="series-details__play" [disabled]="!firstPlayableEpisode()"
+            (click)="playFirstEpisode()">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              play_arrow
+            </span>
+            Play First Episode
+          </button>
+          }@else {
+          <a class="series-details__play" routerLink="/login" [queryParams]="{ returnUrl: router.url }">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              login
+            </span>
+            Sign in to watch
+          </a>
+          }
+
+        </div>
+        <div class="series-details__overview">
+          <h2>Overview</h2>
+
+          <p class="series-details__description">
+            {{ selectedSeries.description || 'No description available.' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="series-details__details" aria-label="Series details">
+    <dl class="series-details__info">
+      <div class="series-details__info-row">
+        <dt>Release date</dt>
+        <dd>{{ selectedSeries.releaseDate | date: 'longDate' }}</dd>
+      </div>
+
+      <div class="series-details__info-row">
+        <dt>Seasons</dt>
+        <dd>{{ seasons().length }}</dd>
+      </div>
+
+      <div class="series-details__info-row">
+        <dt>Episodes</dt>
+        <dd>{{ totalEpisodes() }}</dd>
+      </div>
+
+      <div class="series-details__info-row">
+        <dt>Genres</dt>
+        <dd>
+          @for (genre of selectedSeries.genres; track $index; let last = $last) {
+          {{ genre }}{{ last ? '' : ', ' }}
+          } @empty {
+          Not specified
+          }
+        </dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="series-details__section">
+    <div class="series-details__section-heading">
+      <div>
+        <span class="series-details__eyebrow">Explore the series</span>
+        <h2>Seasons & Episodes</h2>
+      </div>
+
+      <span class="series-details__count">
+        {{ totalEpisodes() }} total
+      </span>
+    </div>
+
+    <div class="series-details__season-tabs" role="group" aria-label="Choose a season">
+      @for (season of seasons(); track season.id; let i = $index) {
+      <button type="button" class="series-details__season-tab"
+        [class.series-details__season-tab--active]="selectedSeasonIndex() === i"
+        [attr.aria-pressed]="selectedSeasonIndex() === i" (click)="selectSeason(i)">
+        Season {{ season.seasonNumber }}
+      </button>
       }
-    </section>
+    </div>
+
+    @if (selectedSeason(); as season) {
+    <div class="series-details__season-heading">
+      <h3>{{ season.title || 'Season ' + season.seasonNumber }}</h3>
+
+      <span>
+        {{ episodes().length }}
+        {{ episodes().length === 1 ? 'episode' : 'episodes' }}
+      </span>
+    </div>
+
+    @if (season.description) {
+    <p class="series-details__season-description">
+      {{ season.description }}
+    </p>
+    }
+
+    <div class="series-details__episodes">
+      @for (episode of episodes(); track episode.id) {
+      <article class="series-details__episode">
+        <div class="series-details__episode-number" aria-hidden="true">
+          {{ episode.episodeNumber }}
+        </div>
+
+        <div class="series-details__episode-content">
+          <div class="series-details__episode-heading">
+            <h4>{{ episode.title }}</h4>
+
+            <span class="series-details__duration">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                schedule
+              </span>
+              {{ formatDuration(episode.durationInSeconds) }}
+            </span>
+          </div>
+
+          <p>
+            {{ episode.description || 'No description available.' }}
+          </p>
+        </div>
+
+        <button type="button" class="series-details__episode-play"
+          [attr.aria-label]="'Play episode ' + episode.episodeNumber + ': ' + episode.title" (click)="play(episode.id)">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            play_arrow
+          </span>
+        </button>
+      </article>
+      } @empty {
+      <div class="series-details__empty">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          video_library
+        </span>
+        <p>No episodes available for this season.</p>
+      </div>
+      }
+    </div>
+    } @else {
+    <div class="series-details__empty">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        video_library
+      </span>
+      <p>No seasons available yet.</p>
+    </div>
+    }
+  </section>
   } @else if (loading()) {
-    <div class="series-details__state">
-      <p>Loading series...</p>
-    </div>
+  <div class="series-details__state" role="status">
+    <span class="series-details__loader" aria-hidden="true"></span>
+    <p>Loading series...</p>
+  </div>
   } @else if (error()) {
-    <div class="series-details__state">
-      <h2>Series not found</h2>
-      <p>The requested series could not be loaded.</p>
-    </div>
+  <div class="series-details__state" role="alert">
+    <span class="material-symbols-outlined" aria-hidden="true">
+      error_outline
+    </span>
+    <h2>Series not found</h2>
+    <p>The requested series could not be loaded.</p>
+    <a routerLink="/series" class="series-details__state-link">
+      Browse series
+    </a>
+  </div>
   }
 </div>

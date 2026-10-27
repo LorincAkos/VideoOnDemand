@@ -1,36 +1,95 @@
-<h2 >Upload video</h2>
+<div class="upload-dialog" [attr.aria-busy]="isUploading">
+  <header class="upload-dialog__header">
+    <span class="upload-dialog__eyebrow">Media library</span>
+    <h2 mat-dialog-title>Upload video</h2>
+    <p>Select a video file to upload.</p>
+  </header>
 
-<mat-dialog-content>
-  <input
-    type="file"
-    accept="video/*"
-    [disabled]="isUploading"
-    (change)="onFileSelected($event)"
-  />
+  <mat-dialog-content class="upload-dialog__content">
+    <label
+      class="file-picker"
+      [class.file-picker--disabled]="isUploading"
+      [class.file-picker--selected]="selectedFile"
+    >
+      <input
+        class="file-picker__input"
+        type="file"
+        accept="video/*"
+        aria-label="Choose a video file"
+        [disabled]="isUploading"
+        (change)="onFileSelected($event)"
+      />
 
-  @if (errorMessage) {
-    <p class="error">{{ errorMessage }}</p>
-  }
-</mat-dialog-content>
+      <span
+        class="material-symbols-outlined file-picker__icon"
+        aria-hidden="true"
+      >
+        {{ selectedFile ? 'video_file' : 'upload_file' }}
+      </span>
 
-<mat-dialog-actions align="end">
-  <button
-    mat-button
-    [disabled]="isUploading"
-    (click)="onCloseClick()"
-  >
-    Cancel
-  </button>
+      <span class="file-picker__title">
+        {{ selectedFile ? selectedFile.name : 'Choose a video' }}
+      </span>
 
-  <button
-    mat-flat-button
-    [disabled]="!selectedFile || isUploading"
-    (click)="upload()"
-  >
-    {{ isUploading ? 'Uploading...' : 'Upload' }}
-  </button>
-</mat-dialog-actions>
+      <span class="file-picker__hint">
+        {{ selectedFile ? 'Click to choose a different file' : 'Browse files on your device' }}
+      </span>
 
-@if (isUploading) {
-  <mat-progress-bar [mode]="progressBarMode" [value]="uploadProgress"></mat-progress-bar>
-}
+      <span class="file-picker__button">
+        {{ selectedFile ? 'Change file' : 'Browse files' }}
+      </span>
+    </label>
+
+    @if (errorMessage) {
+      <div class="upload-dialog__error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          error_outline
+        </span>
+        <p>{{ errorMessage }}</p>
+      </div>
+    }
+
+    @if (isUploading) {
+      <div class="upload-progress" role="status">
+        <div class="upload-progress__heading">
+          <span>Uploading video...</span>
+
+          @if (progressBarMode === 'determinate') {
+            <span>{{ uploadProgress }}%</span>
+          }
+        </div>
+
+        <mat-progress-bar
+          aria-label="Video upload progress"
+          [mode]="progressBarMode"
+          [value]="uploadProgress"
+        ></mat-progress-bar>
+
+        <p>Please keep this dialog open until the upload finishes.</p>
+      </div>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions class="upload-dialog__actions">
+    <button
+      type="button"
+      class="secondary-button"
+      [disabled]="isUploading"
+      (click)="onCloseClick()"
+    >
+      Cancel
+    </button>
+
+    <button
+      type="button"
+      class="primary-button"
+      [disabled]="!selectedFile || isUploading"
+      (click)="upload()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        upload
+      </span>
+      {{ isUploading ? 'Uploading...' : 'Upload video' }}
+    </button>
+  </mat-dialog-actions>
+</div>
