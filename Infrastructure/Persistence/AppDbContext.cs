@@ -16,6 +16,8 @@ namespace Infrastructure.Persistence
         public DbSet<TranscodeJobEntity> TranscodeJobs { get; set; }
         public DbSet<GenreEntity> Genres { get; set; }
         public DbSet<UserEntity> Users { get; set; }
+        public DbSet<WatchStateEntity> WatchStates { get; set; }
+        public DbSet<WatchProgressEntity> WatchProgresses { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -61,6 +63,57 @@ namespace Infrastructure.Persistence
                 .WithMany(x => x.UploadSessions)
                 .HasForeignKey(x => x.MediaAssetId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<WatchStateEntity>(entity =>
+            {
+                entity.HasIndex(x => new
+                {
+                    x.UserId,
+                    x.TitleId
+                }).IsUnique();
+
+                entity.HasIndex(x => new
+                {
+                    x.UserId,
+                    x.State,
+                    x.UpdatedAt
+                });
+
+                entity.HasOne(x => x.User)
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.Title)
+                    .WithMany()
+                    .HasForeignKey(x => x.TitleId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<WatchProgressEntity>(entity =>
+            {
+                entity.HasIndex(x => new
+                {
+                    x.UserId,
+                    x.MediaAssetId
+                }).IsUnique();
+
+                entity.HasIndex(x => new
+                {
+                    x.UserId,
+                    x.LastWatchedAt
+                });
+
+                entity.HasOne(x => x.User)
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.MediaAsset)
+                    .WithMany()
+                    .HasForeignKey(x => x.MediaAssetId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
         }
 
     }

@@ -11,35 +11,43 @@ namespace Infrastructure.Persistence
             const int demoMediaAssetId = 1;
 
             // Prevent duplicate inserts
-            if (await context.MediaAssets.AnyAsync(m => m.Id == demoMediaAssetId))
+            if (!await context.MediaAssets.AnyAsync(m => m.Id == demoMediaAssetId))
             {
-                return;
+
+                var title = new TitleEntity
+                {
+                    Title = "Demo Movie",
+                    Description = "Pre-transcoded demonstration movie.",
+                    Type = TitleType.Movie,
+                    ReleaseDate = new DateOnly(2026, 10, 15),
+                    ImageUrl = ""
+                };
+
+                var movie = new MovieEntity
+                {
+                    TitleEntity = title,
+                    DurationInSeconds = 600
+                };
+
+                var mediaAsset = new MediaAssetEntity
+                {
+                    Id = demoMediaAssetId,
+                    Movie = movie,
+                    OriginalExtension = ".mp4",
+                    Status = MediaAssetStatus.Ready,
+                };
+
+                context.MediaAssets.Add(mediaAsset);
             }
 
-            var title = new TitleEntity
-            {
-                Title = "Demo Movie",
-                Description = "Pre-transcoded demonstration movie.",
-                Type = TitleType.Movie,
-                ReleaseDate = new DateOnly(2026, 10, 15),
-                ImageUrl = ""
-            };
+            const int userId = 1;
 
-            var movie = new MovieEntity
+            if (await context.Users.AnyAsync(u => u.Id == userId))
             {
-                TitleEntity = title,
-                DurationInSeconds = 600
-            };
-
-            var mediaAsset = new MediaAssetEntity
-            {
-                Id = demoMediaAssetId,
-                Movie = movie,
-                OriginalExtension = ".mp4",
-                Status = MediaAssetStatus.Ready,
-            };
-
-            context.MediaAssets.Add(mediaAsset);
+                var user = await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+                user?.Role = UserRole.Admin;
+                user?.DisplayName = "Admin";
+            }
 
             await context.SaveChangesAsync();
         }

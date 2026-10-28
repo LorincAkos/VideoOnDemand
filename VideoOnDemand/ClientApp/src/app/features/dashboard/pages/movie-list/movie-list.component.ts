@@ -10,6 +10,7 @@ import { MovieListDto } from '../../../../shared/dto/movie/MovieListDto';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { filter } from 'rxjs';
 import { MediaFileStatus } from '../../../../shared/enums/MediaFileStatus';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-movie-list',
@@ -37,8 +38,7 @@ export class MovieListComponent implements OnInit, AfterViewInit {
     private readonly httpService: HttpService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
-    private readonly dialogService: DialogService,
-  ) {}
+    private readonly dialogService: DialogService  ) {}
 
   ngOnInit(): void {
     this.httpService.getMovieList(this.movieSearch).subscribe({

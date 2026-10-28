@@ -1,0 +1,103 @@
+<div class="profile-page">
+  <header class="profile-page__header">
+    <span class="profile-page__eyebrow">Your account</span>
+    <h1>Profile</h1>
+    <p>Your account details and recently watched titles.</p>
+  </header>
+
+  <section class="profile-card" aria-labelledby="profile-name">
+    <div class="profile-card__identity">
+      <span class="profile-card__avatar">
+        <span class="material-symbols-outlined" aria-hidden="true">
+          person
+        </span>
+      </span>
+
+      <div class="profile-card__details">
+        <span class="profile-page__eyebrow">Personal profile</span>
+
+        <h2 id="profile-name">{{ authService.user()?.displayName }}</h2>
+
+        <span class="profile-card__email">
+          {{ authService.user()?.email }}
+        </span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="logout-button"
+      [disabled]="isLoggingOut"
+      (click)="logout()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        logout
+      </span>
+
+      {{ isLoggingOut ? 'Signing out...' : 'Sign out' }}
+    </button>
+  </section>
+
+  @if (errorMessage) {
+    <p class="profile-page__error" role="alert">
+      {{ errorMessage }}
+    </p>
+  }
+
+  <section class="history-panel" aria-labelledby="history-title">
+    <header class="history-panel__header">
+      <div class="history-panel__heading">
+        <span class="history-panel__icon">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            history
+          </span>
+        </span>
+
+        <div>
+          <h2 id="history-title">Watch history</h2>
+          <p>Your most recent viewing activity.</p>
+        </div>
+      </div>
+
+      <span class="count-badge">
+        {{ watchHistory.length }}
+        {{ watchHistory.length === 1 ? 'entry' : 'entries' }}
+      </span>
+    </header>
+
+    <ul class="history-list">
+      @for (item of pagedHistory; track item.id) {
+        
+      } @empty {
+        <li class="empty-state">
+          <span class="empty-state__icon">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              history
+            </span>
+          </span>
+
+          <h3>Your watch history starts here</h3>
+          <p>Titles you watch will appear in this section.</p>
+
+          <a routerLink="/movie" class="browse-button">
+            Browse movies
+            <span class="material-symbols-outlined" aria-hidden="true">
+              arrow_forward
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    <mat-paginator
+      [length]="watchHistory.length"
+      [pageIndex]="pageIndex"
+      [pageSize]="pageSize"
+      [pageSizeOptions]="[5, 10, 20]"
+      [disabled]="watchHistory.length === 0"
+      (page)="onPageChange($event)"
+      showFirstLastButtons
+      aria-label="Select watch history page"
+    ></mat-paginator>
+  </section>
+</div>

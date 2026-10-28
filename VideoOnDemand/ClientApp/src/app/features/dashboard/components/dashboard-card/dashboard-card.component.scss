@@ -1,33 +1,85 @@
-.card {
-  width: 100%;
+:host {
+  display: block;
   height: 100%;
-  background-color: #363a54;
-  border-radius: 25px;
-  padding: 0;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
+}
 
-  &:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    transform: translateY(-2px);
-    cursor: pointer;
+.card {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 26px;
+
+  color: #f3f6fc;
+  background:
+    radial-gradient(
+      ellipse at 100% 0%,
+      #71a7ff0c,
+      transparent 65%
+    ),
+    #121b29;
+
+  border: 1px solid #ffffff12;
+  border-radius: 14px;
+
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease,
+    box-shadow 180ms ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: #71a7ff40;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px #00000020;
   }
 }
 
-.card-body{
-  padding: 20px 25px;
+.card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 
-  &--label{
-    font-size: 38px;
+  mat-icon {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 24px;
+
+    color: #a8c8ff;
+    background: #71a7ff0d;
+    border: 1px solid #71a7ff20;
+    border-radius: 11px;
+
+    font-size: 25px;
   }
-  &--sub-text{
+
+  &--label {
+    margin-bottom: 9px;
+
+    color: #e9eff8;
     font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  &--sub-text {
+    color: #9baabd;
+    font-size: 13px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
   }
 }
 
-mat-icon {
-  font-size: 40px;
-  width: 40px;
-  height: 40px;
-  font-variation-settings: 'opsz' 40;
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+
+    &:hover,
+    &:focus-within {
+      transform: none;
+    }
+  }
 }

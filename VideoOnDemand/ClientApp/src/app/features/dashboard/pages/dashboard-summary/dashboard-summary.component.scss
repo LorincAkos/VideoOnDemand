@@ -1,9 +1,13 @@
 .container{
     padding: 2% 5%;
 }
-.title{
-    font-size: 48px;
-    font-weight: lighter;
+.header{
+    color: #f3f6fc;
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1.2;
+      margin-bottom: 30px;
 }
 .button-grid{
     display: grid;

@@ -4,6 +4,7 @@ import { tap, catchError, of, throwError } from 'rxjs';
 
 export interface AuthUser {
   id: number;
+  displayName: string;
   email: string;
   role: 'User' | 'Admin';
 }

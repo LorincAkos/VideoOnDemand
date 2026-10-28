@@ -88,10 +88,11 @@ export class SeriesEditorComponent implements OnInit{
       },
     });
 
-    this.seriesId = Number(this.route.snapshot.paramMap.get('id'));
-    if (this.seriesId === null) {
+    const seriesIdParam = this.route.snapshot.paramMap.get('id');
+    if (seriesIdParam === null) {
       return;
     }
+    this.seriesId = Number(seriesIdParam);
 
     this.httpService.getSeriesById(this.seriesId).subscribe({
       next: (series) => {

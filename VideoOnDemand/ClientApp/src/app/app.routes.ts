@@ -19,6 +19,7 @@ import { TranscodeListComponent } from './features/dashboard/pages/transcode-lis
 import { LoginComponent } from './features/auth/pages/login/login.component';
 import { adminGuard } from './core/guards/admin.guard';
 import { authGuard } from './core/guards/auth.guard';
+import { ProfileComponent } from './features/profile/pages/profile/profile.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full' },
@@ -56,5 +57,6 @@ export const routes: Routes = [
     ],
   },
   { path: 'login', component: LoginComponent },
+  { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
   { path: 'error/video-not-found', component: VideoNotFoundComponent },
 ];

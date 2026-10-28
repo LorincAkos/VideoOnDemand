@@ -60,6 +60,7 @@ namespace VideoOnDemand.Controllers
             UserEntity user = new()
             {
                 Email = email,
+                DisplayName = displayName,
                 NormalizedEmail = normalizedEmail,
                 Role = UserRole.User
             };
