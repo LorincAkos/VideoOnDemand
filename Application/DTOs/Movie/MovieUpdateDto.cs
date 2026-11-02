@@ -9,7 +9,6 @@ namespace Application.DTOs.Movie
         public string ImageUrl { get; set; } = string.Empty;
         public DateOnly ReleaseDate { get; set; }
         public HighlightType Highlight { get; set; }
-        public int DurationInSeconds { get; set; }
         public List<string> GenreNames { get; set; } = [];
     }
 }

@@ -1,11 +1,11 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, MatPaginator } from '@angular/material/paginator';
 import { MatTableModule, MatTableDataSource } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService } from '../../../../core/services/dialog.service';
-import { HttpService } from '../../../../core/services/http.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
+import { GenreService } from '../../../../core/api/genre.service';
 
 @Component({
   selector: 'app-genre-list',
@@ -15,6 +15,7 @@ import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 })
 export class GenreListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  private readonly genreService = inject(GenreService)
 
   dataSource = new MatTableDataSource<GenreDto>();
   displayedColumns: string[] = ['id', 'name', 'edit', 'delete'];
@@ -22,14 +23,13 @@ export class GenreListComponent implements OnInit, AfterViewInit {
   loadingError:boolean = false;
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly dialogService: DialogService,
   ) {}
 
   ngOnInit(): void {
-    this.httpService.getGenreRange().subscribe({
+    this.genreService.getGenreRange().subscribe({
       next: (genre) => {
         this.dataSource.data = genre;
         this.loadingList = false;
@@ -42,7 +42,7 @@ export class GenreListComponent implements OnInit, AfterViewInit {
   }
 
   onDeleteClick(id: number) {
-    this.httpService.deleteGenre(id).subscribe({
+    this.genreService.deleteGenre(id).subscribe({
       next: () => console.log('Deleted successfully.'),
       error: (err) => console.error(err),
     });

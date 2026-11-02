@@ -1,4 +1,6 @@
-﻿using Application.DTOs.Movie;
+﻿using Application.DTOs.Catalog;
+using Application.DTOs.Movie;
+using Application.DTOs.Page;
 using Application.Enums;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
@@ -7,7 +9,7 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    public class MovieService(IMovieRepository movieRepository, IGenreRepository genreRepository, IMediaFileService mediaFileService,IMediaAssetRepository mediaAssetRepository) : IMovieService
+    public class MovieService(IMovieRepository movieRepository, IGenreRepository genreRepository, IMediaFileService mediaFileService, IMediaAssetRepository mediaAssetRepository) : IMovieService
     {
         public async Task<MovieDto?> GetAsync(int id)
         {
@@ -30,27 +32,27 @@ namespace Application.Services
             return null;
         }
 
-        public async Task<List<MovieDto>> GetRangeAsync(MovieSearchDto movieSearchDto)
+        public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearchDto)
         {
-            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearchDto.Highlight);
+            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearchDto);
 
-
-            return [.. entities.Select(m => new MovieDto
+            return new()
             {
-                Id = m.Id,
-                Title = m.TitleEntity.Title,
-                Description = m.TitleEntity.Description,
-                ImageUrl = m.TitleEntity.ImageUrl,
-                ReleaseDate = m.TitleEntity.ReleaseDate,
-                Highlight = m.TitleEntity.Highlight,
-                Genres = [.. m.TitleEntity.Genres.Select(g => g.Name)],
-                DurationInSeconds = m.DurationInSeconds
-            })];
+                Items = [.. entities.Select(m => new CatalogDto
+                {
+                    Id = m.Id,
+                    Type = m.TitleEntity.Type,
+                    Title = m.TitleEntity.Title,
+                    ImageUrl = m.TitleEntity.ImageUrl,
+                    ReleaseDate = m.TitleEntity.ReleaseDate,
+                })],
+                TotalCount = entities.Count,
+            };
         }
 
         public async Task<List<MovieListDto>> GetListAsync(MovieSearchDto movieSearch)
         {
-            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch.Highlight);
+            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch);
 
 
             return [.. entities.Select(m => new MovieListDto
@@ -68,7 +70,6 @@ namespace Application.Services
         {
             MovieEntity entity = new()
             {
-                DurationInSeconds = dto.DurationInSeconds,
                 TitleEntity = new()
                 {
                     Title = dto.Title,
@@ -101,7 +102,6 @@ namespace Application.Services
             entity.TitleEntity.ReleaseDate = dto.ReleaseDate;
             entity.TitleEntity.Highlight = dto.Highlight;
             entity.TitleEntity.Genres = await genreRepository.GetByNameAsync(dto.GenreNames);
-            entity.DurationInSeconds = dto.DurationInSeconds;
 
             await movieRepository.SaveUpdateAsync();
             return true;

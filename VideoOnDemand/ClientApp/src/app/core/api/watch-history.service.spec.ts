@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { EnumConverterService } from './enum-converter.service';
+import { WatchHistoryService } from './watch-history.service';
 
-describe('EnumConverterService', () => {
-  let service: EnumConverterService;
+describe('WatchHistoryService', () => {
+  let service: WatchHistoryService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(EnumConverterService);
+    service = TestBed.inject(WatchHistoryService);
   });
 
   it('should be created', () => {

@@ -1,6 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HttpService } from '../../../../core/services/http.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { MovieAddDto } from '../../../../shared/dto/movie/MovieAddDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
@@ -16,6 +15,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { GenreService } from '../../../../core/api/genre.service';
+import { MovieService } from '../../../../core/api/movie.service';
 
 @Component({
   selector: 'app-movie-editor',
@@ -35,6 +36,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 })
 export class MovieEditorComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private readonly genreService = inject(GenreService)
+    private readonly movieService = inject(MovieService)
   readonly HighlightType = HighlightType;
   highlightTypes = Object.values(HighlightType).filter(
     (value) => typeof value === 'number',
@@ -51,17 +54,15 @@ export class MovieEditorComponent implements OnInit {
     releaseDate: [new Date(), Validators.required],
     highlight: [HighlightType.None, Validators.required],
     genreNames: this.fb.control<string[]>([]),
-    durationInSeconds: [0, [Validators.required, Validators.min(1)]],
   });
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly route: ActivatedRoute,
-    private readonly router : Router,
+    private readonly router: Router,
     private readonly notificationService: NotificationService,
-  ) {}
+  ) { }
   ngOnInit(): void {
-    this.httpService.getGenreRange().subscribe({
+    this.genreService.getGenreRange().subscribe({
       next: (genres) => {
         this.genreList = genres;
       },
@@ -74,7 +75,7 @@ export class MovieEditorComponent implements OnInit {
       return;
     }
 
-    this.httpService.getMovieById(this.movieId).subscribe({
+    this.movieService.getMovieById(this.movieId).subscribe({
       next: (movie) => {
         this.movie = movie;
         this.formSetter();
@@ -91,7 +92,6 @@ export class MovieEditorComponent implements OnInit {
         releaseDate: toDate(this.movie.releaseDate),
         highlight: this.movie.highlight,
         genreNames: this.movie.genres,
-        durationInSeconds: this.movie.durationInSeconds,
       });
       console.log('DTO:', typeof this.movie.releaseDate);
       console.log('Form:', this.movie);
@@ -112,13 +112,13 @@ export class MovieEditorComponent implements OnInit {
 
     console.log(dto);
     if (this.movie) {
-      this.httpService.updateMovie(this.movieId!, dto).subscribe({
+      this.movieService.updateMovie(this.movieId!, dto).subscribe({
         next: () => {
           this.notificationService.show(
             'Movie updated successfully.',
             'success',
           );
-        this.router.navigate(['/dashboard/movie-list'])
+          this.router.navigate(['/dashboard/movie-list'])
         },
         error: (err) => {
           console.error('Failed to update movie:', err);
@@ -128,7 +128,7 @@ export class MovieEditorComponent implements OnInit {
       return;
     }
 
-    this.httpService.addMovie(dto).subscribe({
+    this.movieService.addMovie(dto).subscribe({
       next: () => {
         this.notificationService.show('Movie added successfully.', 'success');
         this.router.navigate(['/dashboard/movie-list'])

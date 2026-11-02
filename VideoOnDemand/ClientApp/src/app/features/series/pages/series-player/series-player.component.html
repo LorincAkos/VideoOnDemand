@@ -29,20 +29,6 @@
                     }
                     }
                 </div>
-
-                <div class="player-card__caption" aria-live="polite">
-                    <span class="material-symbols-outlined" aria-hidden="true">
-                        live_tv
-                    </span>
-
-                    <span>{{ currentEpisode?.title || 'Episode playback' }}</span>
-
-                    @if (currentEpisode; as episode) {
-                    <span class="player-card__duration">
-                        {{ formatDuration(episode.durationInSeconds) }}
-                    </span>
-                    }
-                </div>
             </section>
 
             <nav class="episode-navigation" aria-label="Episode navigation">
@@ -84,17 +70,6 @@
                 </span>
                 <p>{{ errorMessage }}</p>
             </div>
-            }
-
-            @if (currentEpisode; as episode) {
-            <section class="episode-overview">
-                <span class="series-player__eyebrow">Now playing</span>
-                <h2>{{ episode.title }}</h2>
-
-                <p>
-                    {{ episode.description || 'No description available.' }}
-                </p>
-            </section>
             }
         </main>
 
@@ -156,7 +131,7 @@
                             <span class="episode-item__metadata">
                                 Episode {{ episode.episodeNumber }}
                                 <span aria-hidden="true">·</span>
-                                {{ formatDuration(episode.durationInSeconds) }}
+                                {{ formatDuration(episode.durationInSeconds!) }}
                             </span>
 
                             @if (episode.id === episodeId) {

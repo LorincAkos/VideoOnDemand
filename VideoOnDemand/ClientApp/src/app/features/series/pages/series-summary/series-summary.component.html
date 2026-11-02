@@ -20,18 +20,25 @@
       />
     </div>
 
-    <select
-      class="series-list__genre"
-      aria-label="Filter by genre"
-      [ngModel]="selectedGenre()"
-      (ngModelChange)="updateGenre($event)"
-    >
-      <option value="">All genres</option>
+    <mat-form-field appearance="outline" class="series-list__genre form-outline" >
+          <mat-label>Genres</mat-label>
 
-      @for (genre of genres(); track genre) {
-        <option [value]="genre">{{ genre }}</option>
-      }
-    </select>
+          <mat-select
+            panelClass="editor-select-panel"
+            (selectionChange)="onGenreChange($event)"
+            multiple
+          >
+            @for (genre of genres; track $index) {
+              <mat-option [value]="genre.id">
+                {{ genre.name }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button class="series-list__search-button"
+        aria-label="Search button"
+        (click)="search()">Search</button>
   </div>
 
   @if (loading()) {
@@ -45,12 +52,12 @@
     </div>
   } @else {
     <div class="series-list__results">
-      <span>{{ filteredSeries().length }} seriess found</span>
+      <span>{{ totalCount() }} seriess found</span>
     </div>
 
     <div class="series-list__grid">
-      @for (series of pagedSeries(); track series.id) {
-        <app-series-card [series]="series" />
+      @for (series of series(); track series.id) {
+        <app-item-card [item]="series" />
       } @empty {
         <div class="series-list__empty">
           <span class="material-symbols-outlined">series_off</span>
@@ -60,9 +67,9 @@
       }
     </div>
 
-    @if (filteredSeries().length > 0) {
+    @if (totalCount() > 0) {
       <mat-paginator
-        [length]="filteredSeries().length"
+        [length]="totalCount()"
         [pageIndex]="pageIndex()"
         [pageSize]="pageSize()"
         [pageSizeOptions]="[8, 12, 24, 48]"

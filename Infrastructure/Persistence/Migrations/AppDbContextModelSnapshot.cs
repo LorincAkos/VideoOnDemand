@@ -27,7 +27,7 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("DurationInSeconds")
+                    b.Property<int?>("DurationInSeconds")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("EpisodeNumber")
@@ -83,6 +83,7 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("OriginalExtension")
+                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Status")
@@ -105,7 +106,7 @@ namespace Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("DurationInSeconds")
+                    b.Property<int?>("DurationInSeconds")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("TitleId")
@@ -331,6 +332,69 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("Domain.Entities.WatchProgressEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("LastWatchedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MediaAssetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PositionInSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaAssetId");
+
+                    b.HasIndex("UserId", "LastWatchedAt");
+
+                    b.HasIndex("UserId", "MediaAssetId")
+                        .IsUnique();
+
+                    b.ToTable("WatchProgresses");
+                });
+
+            modelBuilder.Entity("Domain.Entities.WatchStateEntity", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("State")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TitleId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TitleId");
+
+                    b.HasIndex("UserId", "TitleId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "State", "UpdatedAt");
+
+                    b.ToTable("WatchStates");
+                });
+
             modelBuilder.Entity("GenreEntityTitleEntity", b =>
                 {
                     b.Property<int>("GenresId")
@@ -438,6 +502,44 @@ namespace Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("UploadSession");
+                });
+
+            modelBuilder.Entity("Domain.Entities.WatchProgressEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.MediaAssetEntity", "MediaAsset")
+                        .WithMany()
+                        .HasForeignKey("MediaAssetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MediaAsset");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Domain.Entities.WatchStateEntity", b =>
+                {
+                    b.HasOne("Domain.Entities.TitleEntity", "Title")
+                        .WithMany()
+                        .HasForeignKey("TitleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Domain.Entities.UserEntity", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Title");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GenreEntityTitleEntity", b =>

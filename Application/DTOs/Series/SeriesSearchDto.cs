@@ -1,10 +1,11 @@
-﻿using Domain.Enums;
+﻿using Application.DTOs.Page;
+using Domain.Enums;
 
 namespace Application.DTOs.Series
 {
-    public class SeriesSearchDto
+    public class SeriesSearchDto : PageRequestDto
     {
-        public HighlightType Highlight { get; set; } = HighlightType.All;
-        public string[]? Genres { get; set; } = null;
+        public string Title { get; set; } = string.Empty;
+        public List<int> GenreIds { get; set; } = [];
     }
 }

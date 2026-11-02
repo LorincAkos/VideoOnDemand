@@ -8,7 +8,6 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
-import { HttpService } from '../../../../core/services/http.service';
 import { toDate } from '../../../../shared/utils/utils';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { MatButtonModule } from '@angular/material/button';
@@ -37,6 +36,8 @@ import {
   seriesFormtoSeriesAddDto,
   seriesFormToSeriesUpdateDto,
 } from './series-form.utils';
+import { GenreService } from '../../../../core/api/genre.service';
+import { SeriesService } from '../../../../core/api/series.service';
 
 @Component({
   selector: 'app-series-editor',
@@ -54,8 +55,10 @@ import {
   templateUrl: './series-editor.component.html',
   styleUrl: './series-editor.component.scss',
 })
-export class SeriesEditorComponent implements OnInit{
+export class SeriesEditorComponent implements OnInit {
   private fb = inject(FormBuilder);
+  private readonly genreService = inject(GenreService)
+  private readonly seriesService = inject(SeriesService)
   readonly HighlightType = HighlightType;
   highlightTypes = Object.values(HighlightType).filter(
     (value) => typeof value === 'number',
@@ -77,12 +80,11 @@ export class SeriesEditorComponent implements OnInit{
   });
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly route: ActivatedRoute,
-    private readonly router : Router,
+    private readonly router: Router,
   ) { }
   ngOnInit(): void {
-    this.httpService.getGenreRange().subscribe({
+    this.genreService.getGenreRange().subscribe({
       next: (genres) => {
         this.genreList = genres;
       },
@@ -94,7 +96,7 @@ export class SeriesEditorComponent implements OnInit{
     }
     this.seriesId = Number(seriesIdParam);
 
-    this.httpService.getSeriesById(this.seriesId).subscribe({
+    this.seriesService.getSeriesById(this.seriesId).subscribe({
       next: (series) => {
         console.log(series)
         this.series = series;
@@ -152,10 +154,6 @@ export class SeriesEditorComponent implements OnInit{
       ],
       title: [episode?.title ?? '', Validators.required],
       description: [episode?.description ?? ''],
-      durationInSeconds: [
-        episode?.durationInSeconds ?? 0,
-        [Validators.required, Validators.min(1)],
-      ],
     });
   }
 
@@ -228,8 +226,7 @@ export class SeriesEditorComponent implements OnInit{
     return (
       form.title !== original.title ||
       form.description !== original.description ||
-      form.episodeNumber !== original.episodeNumber ||
-      form.durationInSeconds !== original.durationInSeconds
+      form.episodeNumber !== original.episodeNumber
     );
   }
 
@@ -242,7 +239,7 @@ export class SeriesEditorComponent implements OnInit{
     if (!this.series) {
       const dto = seriesFormtoSeriesAddDto(this.seriesForm.getRawValue());
 
-      this.httpService.addSeries(dto).subscribe({
+      this.seriesService.addSeries(dto).subscribe({
         next: () => {
           console.log('Successful add');
         },
@@ -263,7 +260,7 @@ export class SeriesEditorComponent implements OnInit{
 
     //Check for modified series data
     if (this.isSeriesDataModified()) {
-      updateRequests.push(this.httpService.updateSeries(this.seriesId!, seriesFormToSeriesUpdateDto(this.seriesForm.getRawValue())))
+      updateRequests.push(this.seriesService.updateSeries(this.seriesId!, seriesFormToSeriesUpdateDto(this.seriesForm.getRawValue())))
     }
 
     //Filter for modified seasons then update: make formValue.seasons to SeasonUpdateDto and filter for null ids, since the update dto has ids
@@ -272,7 +269,7 @@ export class SeriesEditorComponent implements OnInit{
       .filter((s) => s.id !== null && this.isSeasonModified(s))
       .forEach((s) => {
         updateRequests.push(
-          this.httpService.updateSeason(s.id!, seasonFormToSeasonUpdateDto(s)),
+          this.seriesService.updateSeason(s.id!, seasonFormToSeasonUpdateDto(s)),
         );
       });
 
@@ -281,7 +278,7 @@ export class SeriesEditorComponent implements OnInit{
       .filter((s) => s.id === null)
       .forEach((s) =>
         addRequests.push(
-          this.httpService.addSeason(
+          this.seriesService.addSeason(
             this.seriesId!,
             seasonFormToSeasonAddDto(s),
           ),
@@ -303,7 +300,7 @@ export class SeriesEditorComponent implements OnInit{
       )
       .forEach((e) =>
         updateRequests.push(
-          this.httpService.updateEpisode(
+          this.seriesService.updateEpisode(
             e.id!,
             episodeFormToEpisodeUpdateDto(e),
           ),
@@ -318,7 +315,7 @@ export class SeriesEditorComponent implements OnInit{
           .filter((e) => e.id === null)
           .forEach((e) =>
             addRequests.push(
-              this.httpService.addEpisode(s.id!, episodeFormToEpisodeAddDto(e)),
+              this.seriesService.addEpisode(s.id!, episodeFormToEpisodeAddDto(e)),
             ),
           );
       });

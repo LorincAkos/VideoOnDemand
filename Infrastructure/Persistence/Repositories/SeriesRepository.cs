@@ -9,7 +9,7 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class SeriesRepository(AppDbContext context) : ISeriesRepository
     {
-        public async Task<List<SeriesEntity>> GetRangeAsync(HighlightType highlight, string[]? genreNames)
+        public async Task<List<SeriesEntity>> GetRangeAsync(SeriesSearchDto search)
         {
             return await context.Series
                 .Include(s => s.TitleEntity)
@@ -17,7 +17,11 @@ namespace Infrastructure.Persistence.Repositories
                 .Include(s => s.Seasons)
                   .ThenInclude(se => se.Episodes)
                     .ThenInclude(e => e.MediaAsset)
-                .Where(s => highlight.HasFlag(s.TitleEntity.Highlight))
+                .OrderBy(s => s.Id)
+                .Where(s => (string.IsNullOrWhiteSpace(search.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{search.Title}%")) &&
+                            (search.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => search.GenreIds.Contains(g.Id))))
+                .Skip(search.PageIndex * search.PageSize)
+                .Take(search.PageSize)
                 .ToListAsync();
         }
 
@@ -32,10 +36,14 @@ namespace Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(s => s.Id.Equals(id));
         }
 
-        public async Task<List<SeriesListDto>> GetListAsync()
+        public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto search)
         {
 
-            return [.. (await context.Series
+            return [.. (await context.Series.OrderBy(s => s.Id)
+                .Where(s => (string.IsNullOrWhiteSpace(search.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{search.Title}%")) &&
+                            (search.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => search.GenreIds.Contains(g.Id))))
+                .Skip(search.PageIndex * search.PageSize)
+                .Take(search.PageSize)
                 .Select(s => new
                 {
                     s.Id,

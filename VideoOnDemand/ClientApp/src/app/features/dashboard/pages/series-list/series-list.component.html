@@ -16,10 +16,44 @@
     </button>
   </header>
 
+  <div class="series-admin__filters">
+    <div class="series-admin__search">
+      <span class="material-symbols-outlined">search</span>
+
+      <input
+        type="text"
+        placeholder="Search seriess..."
+        aria-label="Search seriess"
+        [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)"
+      />
+    </div>
+
+    <mat-form-field appearance="outline" class="series-admin__genre form-outline" >
+          <mat-label>Genres</mat-label>
+
+          <mat-select
+            panelClass="editor-select-panel"
+            (selectionChange)="onGenreChange($event)"
+            multiple
+          >
+            @for (genre of genres; track $index) {
+              <mat-option [value]="genre.id">
+                {{ genre.name }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <button class="series-admin__search-button"
+        aria-label="Search button"
+        (click)="search()">Search</button>
+  </div>
+
   @if (listError) {
   <div class="empty-state" role="alert">
     <p>{{ listError }}</p>
-    <button type="button" class="secondary-button" (click)="loadSeries()">
+    <button type="button" class="secondary-button" (click)="loadItems()">
       Try again
     </button>
   </div>
@@ -179,10 +213,10 @@
                     </span>
                   </div>
 
-                  <span class="status" [class.status--success]="episode.hasRawVideo">
+                  <span class="status" [class.status--success]="!(episode.mediaAssetStatus === mediaAssetStatus.NoFile)">
                     <span class="status__dot"></span>
                     {{
-                    episode.hasRawVideo
+                    !(episode.mediaAssetStatus === mediaAssetStatus.NoFile)
                     ? 'Uploaded'
                     : episode.mediaAssetId == null
                     ? 'Media asset missing'
@@ -192,16 +226,16 @@
 
                   <button type="button" class="upload-button"
                     [disabled]="uploadingEpisodeId !== null || episode.mediaAssetId == null" [attr.aria-label]="
-                              (episode.hasRawVideo ? 'Replace video for ' : 'Upload video for ')
+                              (!(episode.mediaAssetStatus === mediaAssetStatus.NoFile) ? 'Replace video for ' : 'Upload video for ')
                               + episode.title
                             " (click)="uploadEpisode(element.id, episode)">
                     <mat-icon>
-                      {{ episode.hasRawVideo ? 'sync' : 'upload' }}
+                      {{ !(episode.mediaAssetStatus === mediaAssetStatus.NoFile) ? 'sync' : 'upload' }}
                     </mat-icon>
                     {{
                     uploadingEpisodeId === episode.id
                     ? 'Uploading…'
-                    : episode.hasRawVideo
+                    : !(episode.mediaAssetStatus === mediaAssetStatus.NoFile)
                     ? 'Replace video'
                     : 'Upload video'
                     }}
@@ -262,6 +296,10 @@
       </table>
     </div>
 
-    <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons aria-label="Select series page"></mat-paginator>
+    <mat-paginator
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[8, 12, 24, 48]"
+        (page)="onPageChange($event)" showFirstLastButtons aria-label="Select series page"></mat-paginator>
   </div>
 </div>

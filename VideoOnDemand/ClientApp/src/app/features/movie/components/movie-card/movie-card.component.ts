@@ -1,6 +1,5 @@
 import { Component, computed, input, Input } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CatalogDto } from '../../../../shared/dto/catalogDto';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 import { toDate } from '../../../../shared/utils/utils';
 import { DatePipe } from '@angular/common';

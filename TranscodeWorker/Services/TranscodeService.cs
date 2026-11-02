@@ -9,7 +9,6 @@ namespace TranscodeWorker.Services
     internal class TranscodeService(
     ITranscodeJobRepository jobRepository,
     IMediaAssetRepository mediaAssetRepository,
-    IVideoPathService videoPathService,
     IMediaFileService mediaFileService,
     HlsTranscodingService hlsTranscodingService,
     ILogger<TranscodeService> logger)
@@ -42,8 +41,7 @@ namespace TranscodeWorker.Services
                 mediaFileService.DeleteHls(mediaAsset);
 
                 await hlsTranscodingService.ConvertAsync(
-                    videoPathService.GetRawPath(mediaAsset, mediaAsset.OriginalExtension),
-                    videoPathService.GetHlsDirectory(mediaAsset),
+                    mediaAsset,
                     cancellationToken);
 
             }

@@ -28,5 +28,4 @@ export type EpisodeForm = FormGroup<{
   episodeNumber: FormControl<number>;
   title: FormControl<string>;
   description: FormControl<string>;
-  durationInSeconds: FormControl<number>;
 }>;

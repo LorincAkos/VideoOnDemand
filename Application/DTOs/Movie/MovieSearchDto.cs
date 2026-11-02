@@ -1,10 +1,11 @@
-﻿using Domain.Enums;
+﻿using Application.DTOs.Page;
+using Domain.Enums;
 
 namespace Application.DTOs.Movie
 {
-    public class MovieSearchDto
+    public class MovieSearchDto : PageRequestDto
     {
-        public HighlightType Highlight { get; set; }
-        public List<string> Genres { get; set; } = [];
+        public string Title { get; set; } = string.Empty;
+        public List<int> GenreIds { get; set; } = [];
     }
 }

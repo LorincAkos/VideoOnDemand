@@ -7,7 +7,7 @@ namespace Domain.Entities
         public int Id { get; set; }
         public int? MovieId { get; set; }
         public int? EpisodeId { get; set; }
-        public string? OriginalExtension { get; set; }
+        public string OriginalExtension { get; set; } = string.Empty;
         public bool IsDeleting { get; set; } = false;
         public MediaAssetStatus Status { get; set; } = MediaAssetStatus.NoFile;
 

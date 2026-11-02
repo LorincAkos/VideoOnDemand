@@ -51,7 +51,6 @@ namespace Application.Services
                 Title = dto.Title,
                 EpisodeNumber = dto.EpisodeNumber,
                 Description = dto.Description,
-                DurationInSeconds = dto.DurationInSeconds,
                 MediaAsset = new()
             };
 
@@ -71,14 +70,13 @@ namespace Application.Services
             entity.Title = dto.Title;
             entity.Description = dto.Description;
             entity.EpisodeNumber = dto.EpisodeNumber;
-            entity.DurationInSeconds = dto.DurationInSeconds;
 
             await episodeRepository.SaveUpdateAsync();
             return true;
         }
         public async Task<bool> DeleteAsync(int id)
         {
-            return await seasonRepository.DeleteAsync(id);
+            return await episodeRepository.DeleteAsync(id);
         }
     }
 }

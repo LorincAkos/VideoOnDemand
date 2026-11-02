@@ -1,11 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { HttpService } from '../../../../core/services/http.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators, ɵInternalFormsSharedModule } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { GenreEditDto } from '../../../../shared/dto/genre/GenreEditDto';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { GenreService } from '../../../../core/api/genre.service';
 
 @Component({
   selector: 'app-genre-dialog',
@@ -18,20 +18,20 @@ import { MatInputModule } from '@angular/material/input';
 })
 export class GenreDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
+    private readonly genreService = inject(GenreService)
   readonly data = inject<{ id: number | undefined }>(MAT_DIALOG_DATA);
   originalGenre: GenreDto | undefined;
 
   genreName = this.fb.nonNullable.control<string>('');
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly dialogRef: MatDialogRef<GenreDialogComponent, boolean>,
   ) { }
 
   ngOnInit(): void {
     const id = this.data.id;
     if (id) {
-      this.httpService.getGenreById(id).subscribe({
+      this.genreService.getGenreById(id).subscribe({
         next: (genre) => {
           this.originalGenre = genre;
           this.genreName.setValue(genre.name);
@@ -52,7 +52,7 @@ export class GenreDialogComponent implements OnInit {
 
     if (!this.originalGenre) {
       console.log(dto)
-      this.httpService.addGenre(dto).subscribe({
+      this.genreService.addGenre(dto).subscribe({
         next: () => {
           console.log("Added")
           this.dialogRef.close(true);
@@ -65,7 +65,7 @@ export class GenreDialogComponent implements OnInit {
       return;
     }
     if (this.isGenremodified())
-      this.httpService.updateGenre(this.originalGenre.id, dto).subscribe({
+      this.genreService.updateGenre(this.originalGenre.id, dto).subscribe({
         next: () => {
           this.dialogRef.close(true);
         },

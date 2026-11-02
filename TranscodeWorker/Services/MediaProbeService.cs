@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using TranscodeWorker.Models;
@@ -16,14 +17,16 @@ namespace TranscodeWorker.Services
             string json = await runner.RunAsync("ffprobe",
             [
                 "-v", "error", "-show_entries",
-            "stream=index,codec_type,width,height:stream_tags=language,title",
+            "format=duration:stream=index,codec_type,width,height:stream_tags=language,title",
             "-of", "json", inputPath
             ], null, ct);
 
+            VideoSource? video = null;
+            List<AudioSource> audio = [];
+            double duration = 0;
+
             using var document = JsonDocument.Parse(json);
             var streams = document.RootElement.GetProperty("streams");
-            VideoSource? video = null;
-            var audio = new List<AudioSource>();
 
             foreach (var stream in streams.EnumerateArray())
             {
@@ -40,9 +43,8 @@ namespace TranscodeWorker.Services
                 {
                     string language = "und";
                     string name = $"Audio {audio.Count + 1}";
-                    if (stream.TryGetProperty("tags", out var tags))
+                    if (stream.TryGetProperty("tags", out JsonElement tags))
                     {
-                        // ffprobe tag casing can vary by container.
                         foreach (var tag in tags.EnumerateObject())
                         {
                             if (tag.Name.Equals("language", StringComparison.OrdinalIgnoreCase))
@@ -54,7 +56,16 @@ namespace TranscodeWorker.Services
                     audio.Add(new AudioSource(index, language, name));
                 }
             }
-            return new MediaMetadata(video, audio);
+
+            if (document.RootElement.TryGetProperty("format", out var format) &&
+                format.TryGetProperty("duration", out var durationElement))
+            {
+                double.TryParse(
+                    durationElement.GetString(),
+                    CultureInfo.InvariantCulture,
+                    out duration);
+            }
+            return new MediaMetadata(video, audio, duration);
         }
     }
 }

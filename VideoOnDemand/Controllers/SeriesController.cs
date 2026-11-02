@@ -1,4 +1,6 @@
-﻿using Application.DTOs.Series;
+﻿using Application.DTOs.Catalog;
+using Application.DTOs.Page;
+using Application.DTOs.Series;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -26,7 +28,7 @@ namespace VideoOnDemand.Controllers
         [HttpPost]
         public async Task<ActionResult> GetRange(SeriesSearchDto seriesSearchDto)
         {
-            List<SeriesDto> result = await seriesService.GetRangeAsync(seriesSearchDto);
+            PagedResultDto<CatalogDto> result = await seriesService.GetRangeAsync(seriesSearchDto);
             return Ok(result);
         }
 

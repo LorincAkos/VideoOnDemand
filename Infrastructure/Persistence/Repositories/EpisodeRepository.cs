@@ -31,6 +31,13 @@ namespace Infrastructure.Persistence.Repositories
             await context.SaveChangesAsync();
         }
 
+        public async Task UpdateDurationAsync(int id, int duration)
+        {
+            await context.Episodes
+                .Where(e => e.Id == id)
+                .ExecuteUpdateAsync(
+                    s => s.SetProperty(m => m.DurationInSeconds, duration));
+        }
         public async Task<bool> DeleteAsync(int id)
         {
             int affectedRows = await context.Episodes

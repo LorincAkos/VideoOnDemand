@@ -1,9 +1,8 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { AfterViewInit, Component, inject, OnInit, signal, ViewChild } from '@angular/core';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router } from '@angular/router';
 import { DialogService } from '../../../../core/services/dialog.service';
-import { HttpService } from '../../../../core/services/http.service';
 import { SeriesListDto } from '../../../../shared/dto/series/SeriesListDto';
 import { SeriesSearchDto } from '../../../../shared/dto/series/SeriesSearchDto';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,15 +11,24 @@ import { finalize } from 'rxjs';
 import { EpisodeDto } from '../../../../shared/dto/episode/EpisodeDto';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { MediaAssetStatus } from '../../../../shared/enums/MediaAssetStatus';
+import { SeriesService } from '../../../../core/api/series.service';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatOption, MatSelectChange } from '@angular/material/select';
+import { FormsModule } from '@angular/forms';
+import { GenreService } from '../../../../core/api/genre.service';
+import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 
 @Component({
   selector: 'app-series-list',
-  imports: [MatTableModule, MatPaginatorModule, MatIconModule],
+  imports: [FormsModule, MatTableModule, MatPaginatorModule, MatIconModule, MatFormField, MatLabel, MatSelect, MatOption],
   templateUrl: './series-list.component.html',
   styleUrl: './series-list.component.scss',
 })
 export class SeriesListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  private readonly seriesService = inject(SeriesService)
+  private readonly genreService = inject(GenreService)
 
   dataSource = new MatTableDataSource<SeriesListDto>();
 
@@ -35,8 +43,8 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
     'delete',
   ];
 
-  seriesSearch = new SeriesSearchDto();
   mediaFileStatus = MediaFileStatus;
+  mediaAssetStatus = MediaAssetStatus;
 
   expandedSeriesId: number | null = null;
   seriesDetails: SeriesDto | null = null;
@@ -47,6 +55,15 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   listError = '';
   detailsError = '';
 
+  readonly searchTerm = signal('');
+  readonly selectedGenre = signal('');
+
+  readonly pageIndex = signal(0);
+  readonly pageSize = signal(12);
+
+  genres: GenreDto[] = [];
+  selectedGenreIds: number[] = [];
+
   uploadingEpisodeId: number | null = null;
   deletingSeriesId: number | null = null;
 
@@ -55,26 +72,32 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   }
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly router: Router,
     private readonly dialogService: DialogService,
     private readonly notificationService: NotificationService,
   ) { }
 
   ngOnInit(): void {
-    this.loadSeries();
+    this.genreService.getGenreRange().subscribe({
+      next: (genres) => {
+        this.genres = genres;
+      },
+    });
+    this.loadItems();
   }
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
   }
 
-  loadSeries(): void {
-    this.loadingList = true;
-    this.listError = '';
-
-    this.httpService.getSeriesList(this.seriesSearch)
-      .pipe(finalize(() => this.loadingList = false))
+  loadItems() {
+    this.seriesService.getSeriesList(
+      {
+        title: this.searchTerm(),
+        genreIds: this.selectedGenreIds,
+        pageIndex: this.pageIndex(),
+        pageSize: this.pageSize()
+      }).pipe(finalize(() => this.loadingList = false))
       .subscribe({
         next: series => {
           this.dataSource.data = series;
@@ -84,6 +107,7 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
         },
       });
   }
+
 
   toggleEpisodes(id: number): void {
     if (this.expandedSeriesId === id) {
@@ -102,7 +126,7 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
     this.loadingDetails = true;
     this.detailsError = '';
 
-    this.httpService.getSeriesById(id).subscribe({
+    this.seriesService.getSeriesById(id).subscribe({
       next: series => {
         // Ignore responses for a panel that has already been closed or changed.
         if (this.expandedSeriesId !== id) return;
@@ -149,21 +173,16 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
       .subscribe({
         next: success => {
           // Refresh even after cancellation: the server may have changed.
-          this.loadSeries();
+          this.loadItems();
 
           if (this.expandedSeriesId === seriesId) {
             this.loadSeriesDetails(seriesId);
           }
 
-          if (success) {
-            this.notificationService.show(
-              'File uploaded successfully.',
-              'success',
-            );
-          }
+
         },
-        error: () => {
-          this.notificationService.show('Failed to upload the file.', 'error');
+        error: (err) => {
+          console.error(err);
         },
       });
   }
@@ -182,7 +201,7 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
 
         this.deletingSeriesId = id;
 
-        this.httpService.deleteSeries(id)
+        this.seriesService.deleteSeries(id)
           .pipe(finalize(() => this.deletingSeriesId = null))
           .subscribe({
             next: () => {
@@ -191,14 +210,14 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
                 this.seriesDetails = null;
               }
 
-              this.loadSeries();
+              this.loadItems();
             },
             error: () => {
-          this.notificationService.show('Series could not be detected.', 'error');
-        },
-      });
-    },
-    error: () => {
+              this.notificationService.show('Series could not be detected.', 'error');
+            },
+          });
+      },
+      error: () => {
         this.notificationService.show('The confirmation dialog could not be opened.', 'error');
       },
     });
@@ -212,7 +231,8 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
     this.router.navigate(['/dashboard/series-editor/new']);
   }
 
-  formatDuration(seconds: number): string {
+  formatDuration(seconds: number | undefined): string {
+    if (seconds === undefined) return 'Unknown'
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = Math.floor(seconds % 60);
 
@@ -221,5 +241,24 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
 
   back() {
     this.router.navigate(["/dashboard"]);
+  }
+
+  updateSearch(value: string): void {
+    this.searchTerm.set(value);
+    this.pageIndex.set(0);
+  }
+
+  onGenreChange(event: MatSelectChange): void {
+    this.selectedGenreIds = event.value
+  }
+  
+  onPageChange(event: PageEvent): void {
+    this.pageIndex.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+    this.loadItems()
+  }
+
+  search(){
+    this.loadItems()
   }
 }

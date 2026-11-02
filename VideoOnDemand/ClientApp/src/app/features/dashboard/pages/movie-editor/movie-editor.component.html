@@ -30,17 +30,17 @@
 
     <div class="editor-panel__body">
       <div class="form-grid">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Title</mat-label>
           <input matInput formControlName="title" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Image URL</mat-label>
           <input matInput formControlName="imageUrl" />
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Release date</mat-label>
 
           <input
@@ -60,7 +60,7 @@
           ></mat-datepicker>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Highlight type</mat-label>
 
           <mat-select
@@ -75,7 +75,7 @@
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Genres</mat-label>
 
           <mat-select
@@ -91,18 +91,9 @@
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Duration (seconds)</mat-label>
-
-          <input
-            matInput
-            type="number"
-            formControlName="durationInSeconds"
-          />
-        </mat-form-field>
       </div>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline" class="full-width" class="form-outline">
         <mat-label>Description</mat-label>
 
         <textarea

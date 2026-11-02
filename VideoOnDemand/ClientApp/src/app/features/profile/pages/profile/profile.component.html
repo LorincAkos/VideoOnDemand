@@ -44,60 +44,128 @@
     </p>
   }
 
-  <section class="history-panel" aria-labelledby="history-title">
-    <header class="history-panel__header">
-      <div class="history-panel__heading">
-        <span class="history-panel__icon">
-          <span class="material-symbols-outlined" aria-hidden="true">
-            history
-          </span>
-        </span>
-
-        <div>
-          <h2 id="history-title">Watch history</h2>
-          <p>Your most recent viewing activity.</p>
-        </div>
-      </div>
-
-      <span class="count-badge">
-        {{ watchHistory.length }}
-        {{ watchHistory.length === 1 ? 'entry' : 'entries' }}
-      </span>
-    </header>
-
-    <ul class="history-list">
-      @for (item of pagedHistory; track item.id) {
-        
-      } @empty {
-        <li class="empty-state">
-          <span class="empty-state__icon">
-            <span class="material-symbols-outlined" aria-hidden="true">
-              history
-            </span>
-          </span>
-
-          <h3>Your watch history starts here</h3>
-          <p>Titles you watch will appear in this section.</p>
-
-          <a routerLink="/movie" class="browse-button">
-            Browse movies
-            <span class="material-symbols-outlined" aria-hidden="true">
-              arrow_forward
-            </span>
-          </a>
-        </li>
+  @for (
+    list of [
+      {
+        state: WatchState.Watching,
+        title: 'Watching',
+        description: 'Pick up where you left off.',
+        icon: 'history'
+      },
+      {
+        state: WatchState.PlanToWatch,
+        title: 'Plan to watch',
+        description: 'Stories saved for another day.',
+        icon: 'bookmark'
+      },
+      {
+        state: WatchState.Completed,
+        title: 'Completed',
+        description: 'Movies and series you have finished.',
+        icon: 'check_circle'
       }
-    </ul>
+    ];
+    track list.state
+  ) {
+    <section
+      class="history-panel"
+      [class.history-panel--expanded]="selectedState === list.state"
+    >
+      <h2 class="history-panel__toggle-heading">
+        <button
+          type="button"
+          class="history-panel__toggle"
+          [id]="'watch-heading-' + list.state"
+          [attr.aria-expanded]="selectedState === list.state"
+          [attr.aria-controls]="'watch-content-' + list.state"
+          (click)="toggleList(list.state)"
+        >
+          <span class="history-panel__heading">
+            <span class="history-panel__icon">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ list.icon }}
+              </span>
+            </span>
 
-    <mat-paginator
-      [length]="watchHistory.length"
-      [pageIndex]="pageIndex"
-      [pageSize]="pageSize"
-      [pageSizeOptions]="[5, 10, 20]"
-      [disabled]="watchHistory.length === 0"
-      (page)="onPageChange($event)"
-      showFirstLastButtons
-      aria-label="Select watch history page"
-    ></mat-paginator>
-  </section>
+            <span class="history-panel__heading-text">
+              <span class="history-panel__title">
+                {{ list.title }}
+              </span>
+
+              <span class="history-panel__description">
+                {{ list.description }}
+              </span>
+            </span>
+          </span>
+
+          <span class="history-panel__toggle-actions">
+            @if (selectedState === list.state) {
+              <span class="count-badge">
+                {{ totalCount }}
+                {{ totalCount === 1 ? 'entry' : 'entries' }}
+              </span>
+            }
+
+            <span
+              class="material-symbols-outlined history-panel__chevron"
+              aria-hidden="true"
+            >
+              expand_more
+            </span>
+          </span>
+        </button>
+      </h2>
+
+      <div
+        [id]="'watch-content-' + list.state"
+        [hidden]="selectedState !== list.state"
+        role="region"
+        [attr.aria-labelledby]="'watch-heading-' + list.state"
+      >
+        @if (selectedState === list.state) {
+          <ul class="history-list">
+            @for (item of items; track item.type + ':' + item.id) {
+              <li class="history-list__item">
+                <app-item-card [item]="item" />
+              </li>
+            } @empty {
+              <li class="empty-state">
+                <span class="empty-state__icon">
+                  <span
+                    class="material-symbols-outlined"
+                    aria-hidden="true"
+                  >
+                    {{ list.icon }}
+                  </span>
+                </span>
+
+                <h3>No titles to display</h3>
+
+                <a routerLink="/movie" class="browse-button">
+                  Browse movies
+                  <span
+                    class="material-symbols-outlined"
+                    aria-hidden="true"
+                  >
+                    arrow_forward
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+
+          <mat-paginator
+            [length]="totalCount"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[5, 10, 20]"
+            [disabled]="totalCount === 0"
+            (page)="onPageChange($event)"
+            showFirstLastButtons
+            [attr.aria-label]="'Select ' + list.title + ' page'"
+          ></mat-paginator>
+        }
+      </div>
+    </section>
+  }
 </div>

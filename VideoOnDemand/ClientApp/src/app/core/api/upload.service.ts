@@ -1,31 +1,18 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import {
-  Observable,
-  defer,
-  throwError,
-  switchMap,
-  from,
-  concatMap,
-  map,
-  of,
-  retry,
-  timer,
-  concat,
-  scheduled,
-} from 'rxjs';
+import { Observable, defer, throwError, switchMap, concat, of, from, concatMap, map, retry, timer } from 'rxjs';
+import { UploadCompleteResponseDto } from '../../shared/dto/upload/UploadCompleteResponseDto';
+import { UploadProgressDto } from '../../shared/dto/upload/UploadProgressDto';
 import { UploadSessionAddDto } from '../../shared/dto/upload/UploadSessionAddDto';
 import { UploadSessionDto } from '../../shared/dto/upload/UploadSessionDto';
-import { UploadProgressDto } from '../../shared/dto/upload/UploadProgressDto';
-import { UploadCompleteResponseDto } from '../../shared/dto/upload/UploadCompleteResponseDto';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: 'root'
 })
 export class UploadService {
   private readonly http = inject(HttpClient);
-
-  private readonly apiUrl = 'https://localhost:7193/api/Upload';
+  private readonly apiUrl = `${environment.apiUrl}/Upload`;
 
   private readonly chunkSize = 10 * 1024 * 1024;
 

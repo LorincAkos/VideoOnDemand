@@ -1,4 +1,6 @@
-﻿using Application.DTOs.Movie;
+﻿using Application.DTOs.Catalog;
+using Application.DTOs.Movie;
+using Application.DTOs.Page;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -25,7 +27,7 @@ namespace VideoOnDemand.Controllers
         [HttpPost]
         public async Task<ActionResult> GetRange(MovieSearchDto movieSearchDto)
         {
-            List<MovieDto> result = await movieService.GetRangeAsync(movieSearchDto);
+            PagedResultDto<CatalogDto> result = await movieService.GetRangeAsync(movieSearchDto);
             return Ok(result);
         }
 

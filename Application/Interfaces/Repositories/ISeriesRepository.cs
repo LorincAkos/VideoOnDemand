@@ -7,8 +7,8 @@ namespace Application.Interfaces.Repositories
     public interface ISeriesRepository
     {
         public Task<SeriesEntity?> GetAsync(int id);
-        public Task<List<SeriesEntity>> GetRangeAsync(HighlightType highlight, string[]? genreNames);
-        public Task<List<SeriesListDto>> GetListAsync();
+        public Task<List<SeriesEntity>> GetRangeAsync(SeriesSearchDto search);
+        public Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto search);
         public Task AddAsync(SeriesEntity entity);
         public Task SaveUpdateAsync();
         public Task<bool> DeleteAsync(int id);

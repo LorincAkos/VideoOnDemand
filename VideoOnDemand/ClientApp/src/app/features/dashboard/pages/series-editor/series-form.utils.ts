@@ -39,7 +39,6 @@ export function episodeFormToEpisodeAddDto(
     title: form.title,
     episodeNumber: form.episodeNumber,
     description: form.description,
-    durationInSeconds: form.durationInSeconds,
   };
 }
 
@@ -73,6 +72,5 @@ export function episodeFormToEpisodeUpdateDto(
     title: form.title,
     episodeNumber: form.episodeNumber,
     description: form.description,
-    durationInSeconds: form.durationInSeconds,
   };
 }

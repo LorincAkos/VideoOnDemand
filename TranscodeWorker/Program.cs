@@ -21,7 +21,7 @@ namespace TranscodeWorker
             builder.Services.AddSingleton<MediaProbeService>();
             builder.Services.AddSingleton<FfmpegService>();
             builder.Services.AddSingleton<HlsPlaylistService>();
-            builder.Services.AddSingleton<HlsTranscodingService>();
+            builder.Services.AddScoped<HlsTranscodingService>();
 
             builder.Services.AddHostedService<ForcedTranscodeWorker>();
             builder.Services.AddHostedService<ScheduledTranscodeWorker>();

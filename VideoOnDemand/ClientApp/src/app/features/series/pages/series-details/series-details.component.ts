@@ -1,26 +1,35 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatTabsModule } from '@angular/material/tabs';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HttpService } from '../../../../core/services/http.service';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../../../core/services/auth.service';
+import { SeriesWatchStateDto } from '../../../../shared/dto/watchHistory/SeriesWatchStateDto';
+import { WatchState } from '../../../../shared/enums/WatchState';
+import { WatchHistoryService } from '../../../../core/api/watch-history.service';
+import { finalize } from 'rxjs';
+import { MediaAssetStatus } from '../../../../shared/enums/MediaAssetStatus';
+import { SeriesService } from '../../../../core/api/series.service';
 
 @Component({
   selector: 'app-series-details',
-  imports: [MatTabsModule, MatFormFieldModule, DatePipe,RouterLink],
+  imports: [MatTabsModule, MatFormFieldModule, DatePipe, RouterLink],
   templateUrl: './series-details.component.html',
   styleUrl: './series-details.component.scss',
 })
 export class SeriesDetailsComponent implements OnInit {
+  private readonly seriesService = inject(SeriesService)
   readonly series = signal<SeriesDto | null>(null);
   readonly loading = signal(true);
   readonly error = signal(false);
-
   readonly selectedSeasonIndex = signal(0);
-
   readonly fallbackImage = '/assets/images/media-placeholder.jpg';
+  WatchState = WatchState;
+  mediaAssetStatus = MediaAssetStatus;
+  savingWatchState = false;
+
+  seriesWatchState: SeriesWatchStateDto | null = null;
 
   readonly seasons = computed(() =>
     [...(this.series()?.seasons ?? [])].sort(
@@ -41,7 +50,7 @@ export class SeriesDetailsComponent implements OnInit {
   readonly totalEpisodes = computed(() => {
     let x = 0;
     this.series()?.seasons.map(s => s.episodes.length).forEach(s => x += s)
-    return x
+    return x;
   })
 
   readonly firstPlayableEpisode = computed(() => {
@@ -61,8 +70,8 @@ export class SeriesDetailsComponent implements OnInit {
   constructor(
     readonly router: Router,
     private readonly route: ActivatedRoute,
-    private httpService: HttpService,
     readonly authService: AuthService,
+    private readonly watchHistoryService: WatchHistoryService,
   ) { }
 
   ngOnInit(): void {
@@ -74,11 +83,12 @@ export class SeriesDetailsComponent implements OnInit {
       return;
     }
 
-    this.httpService.getSeriesById(id).subscribe({
+    this.seriesService.getSeriesById(id).subscribe({
       next: series => {
         this.series.set(series);
-        this.selectedSeasonIndex.set(0);
         this.loading.set(false);
+        this.loadSeriesWatchState(series.id);
+        this.selectedSeasonIndex.set(0);
       },
       error: () => {
         this.error.set(true);
@@ -103,13 +113,15 @@ export class SeriesDetailsComponent implements OnInit {
     }
   }
 
-  formatDuration(seconds: number): string {
+  formatDuration(seconds: number|undefined): string {
+    if(seconds === undefined) return 'Unknown'
+
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
 
     return hours > 0
       ? `${hours}h ${minutes}m`
-      : `${minutes}m`;
+      : minutes > 0 ? `${minutes}m` : 'Less than a minute';
   }
 
   onImageError(event: Event): void {
@@ -119,4 +131,85 @@ export class SeriesDetailsComponent implements OnInit {
       image.src = this.fallbackImage;
     }
   }
+
+  loadSeriesWatchState(seriesId: number): void {
+    if (!this.authService.isLoggedIn()) return;
+
+    this.watchHistoryService.getSeriesState(seriesId).subscribe({
+      next: result => {
+        this.seriesWatchState = result;
+      },
+      error: error => {
+        console.error('Could not load series watch state:', error);
+      },
+    });
+  }
+
+  getContinueEpisodeId(): number | null {
+    const selectedSeries = this.series();
+
+    if (!selectedSeries) return null;
+
+    const episodes = [...selectedSeries.seasons]
+      .sort((a, b) => a.seasonNumber - b.seasonNumber)
+      .flatMap(season =>
+        [...season.episodes].sort(
+          (a, b) => a.episodeNumber - b.episodeNumber,
+        ),
+      );
+
+    const history = this.seriesWatchState;
+
+    if (!history) return null;
+
+    if (history.lastWatchedEpisodeId === null) {
+      return episodes[0]?.id ?? null;
+    }
+
+    const lastIndex = episodes.findIndex(
+      episode => episode.id === history.lastWatchedEpisodeId,
+    );
+
+    if (lastIndex < 0) {
+      return episodes[0]?.id ?? null;
+    }
+
+    const states = new Map(
+      history.episodes.map(episode => [
+        episode.episodeId,
+        episode.state,
+      ]),
+    );
+
+    const lastEpisode = episodes[lastIndex];
+
+    if (states.get(lastEpisode.id) !== WatchState.Completed) {
+      return lastEpisode.id;
+    }
+
+    return episodes
+      .slice(lastIndex + 1)
+      .find(episode =>
+        states.get(episode.id) !== WatchState.Completed &&
+        episode.mediaAssetStatus === this.mediaAssetStatus.Ready
+      )?.id ?? null;
+  }
+
+  planToWatch(seriesId: number): void {
+      if (this.savingWatchState) return;
+  
+      this.savingWatchState = true;
+  
+      this.watchHistoryService
+        .setSeriesState(seriesId, WatchState.PlanToWatch)
+        .pipe(finalize(() => this.savingWatchState = false))
+        .subscribe({
+          next: () => {
+            this.seriesWatchState!.state = WatchState.PlanToWatch;
+          },
+          error: error => {
+            console.error('Could not update watch state:', error);
+          },
+        });
+    }
 }

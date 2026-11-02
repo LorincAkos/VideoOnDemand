@@ -27,7 +27,7 @@ namespace TranscodeWorker.Services
         public async Task ConvertVideoAsync(string inputPath, string outputPath,
             VideoSource source, IReadOnlyList<VideoRendition> renditions, CancellationToken ct)
         {
-            foreach (var rendition in renditions)
+            foreach (VideoRendition rendition in renditions)
             {
                 string directory = Path.Combine(outputPath, "video", rendition.Name);
                 Directory.CreateDirectory(directory);

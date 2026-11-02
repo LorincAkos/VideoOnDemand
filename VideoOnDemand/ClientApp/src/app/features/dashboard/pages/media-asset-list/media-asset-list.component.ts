@@ -1,6 +1,5 @@
-import { AfterViewInit, Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, inject, OnInit, ViewChild } from '@angular/core';
 import { MediaAssetListDto } from '../../../../shared/dto/mediaAsset/MediaAssetListDto';
-import { HttpService } from '../../../../core/services/http.service';
 import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -12,6 +11,8 @@ import { TranscodeStatus } from '../../../../shared/enums/TranscodeStatus';
 import { TranscodeJobDto } from '../../../../shared/dto/transcodeJob/TranscodeJobDto';
 import { DatePipe } from '@angular/common';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { MediaAssetService } from '../../../../core/api/media-asset.service';
+import { TranscodeJobService } from '../../../../core/api/transcode-job.service';
 
 @Component({
   selector: 'app-media-asset-list',
@@ -21,6 +22,8 @@ import { NotificationService } from '../../../../core/services/notification.serv
 })
 export class MediaAssetListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
+  private readonly mediaAssetService = inject(MediaAssetService)
+    private readonly transcodeJobService = inject(TranscodeJobService)
 
   dataSource = new MatTableDataSource<MediaAssetListDto>();
   displayedColumns: string[] = [
@@ -29,7 +32,8 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
     'type',
     'status',
     'log',
-    'action'
+    'action',
+    'delete',
   ];
 
 
@@ -44,7 +48,6 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   expandedMediaAssetId: number | null = null;
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly router: Router,
     private readonly route: ActivatedRoute,
     private readonly dialogService: DialogService,
@@ -52,18 +55,21 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   ) { }
 
   ngOnInit(): void {
-    this.httpService.getMediaAssetList().subscribe({
-      next: (mediaAssets) => {
-        this.dataSource.data = mediaAssets;
-        console.table(mediaAssets)
-      },
-    });
+    this.loadMediaAssets();
   }
 
   ngAfterViewInit(): void {
     this.dataSource.paginator = this.paginator;
   }
 
+  loadMediaAssets() {
+    this.mediaAssetService.getMediaAssetList().subscribe({
+      next: (mediaAssets) => {
+        this.dataSource.data = mediaAssets;
+        console.table(mediaAssets)
+      },
+    });
+  }
   toggleLogs(mediaAssetId: number): void {
     if (this.expandedMediaAssetId === mediaAssetId) {
       this.expandedMediaAssetId = null;
@@ -86,7 +92,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
     this.loadingLogs.add(mediaAssetId);
     this.logErrors.delete(mediaAssetId);
 
-    this.httpService.getTranscodeJobsByMediaAssetId(mediaAssetId).subscribe({
+    this.transcodeJobService.getTranscodeJobsByMediaAssetId(mediaAssetId).subscribe({
       next: logs => {
         this.logsByAsset.set(
           mediaAssetId,
@@ -111,7 +117,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   }
 
   onForceClick(mediaAssetId: number) {
-    this.httpService.forceTranscode(mediaAssetId).subscribe({
+    this.mediaAssetService.forceTranscode(mediaAssetId).subscribe({
       next: (result) => {
         console.log(result);
         this.notificationService.show('Transcode request sent succesfully.', 'success')
@@ -140,5 +146,25 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
 
   back() {
     this.router.navigate(["/dashboard"]);
+  }
+
+  onDeleteClick(id: number) {
+    this.dialogService.openDeleteConfirmation().subscribe({
+      next: result => {
+        if (result) {
+          this.mediaAssetService.deleteMediaAssetFiles(id).subscribe({
+            next: () => {
+              this.notificationService.show('Files deleted succesfully.','success')
+              this.loadMediaAssets()
+            },
+            error: (err) => 
+              this.notificationService.show('Failed to delete files.','error'),
+          });
+        }
+      },
+      error: (error) => {
+        console.error('Delete dialog error:', error);
+      },
+    })
   }
 }

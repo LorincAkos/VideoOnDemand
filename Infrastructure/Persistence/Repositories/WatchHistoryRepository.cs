@@ -144,12 +144,12 @@ namespace Infrastructure.Persistence.Repositories
 
             var position = 0;
 
-            if (progress is not null && !progress.IsCompleted)
+            if (progress is not null)
             {
                 position = Math.Clamp(
                     progress.PositionInSeconds,
                     0,
-                    Math.Max(0, asset.DurationInSeconds));
+                    Math.Max(0, asset.DurationInSeconds ?? 0));
             }
 
             return new WatchProgressDto
@@ -167,17 +167,18 @@ namespace Infrastructure.Persistence.Repositories
 
             var query = context.WatchStates
                 .AsNoTracking()
+                .Include(w => w.Title)
                 .Where(watchState =>
                     watchState.UserId == userId &&
                     watchState.State == state &&
                     (
                         (
-                            watchState.Title.Type == TitleType.Movie &&
-                            watchState.Title.Movie != null
-                        ) ||
-                        (
                             watchState.Title.Type == TitleType.Series &&
                             watchState.Title.Series != null
+                        ) ||
+                        (
+                            watchState.Title.Type == TitleType.Movie &&
+                            watchState.Title.Movie != null
                         )
                     ));
 
@@ -190,15 +191,17 @@ namespace Infrastructure.Persistence.Repositories
                 .Take(search.PageSize)
                 .Select(watchState => new WatchListItemDto
                 {
-                    Id = watchState.Title.Type == TitleType.Movie
-                        ? watchState.Title.Movie!.Id
-                        : watchState.Title.Series!.Id,
+                    Id = watchState.Title.Type == TitleType.Series
+                        ? watchState.Title.Series.Id
+                        : watchState.Title.Movie.Id,
 
                     Type = watchState.Title.Type,
 
                     Title = watchState.Title.Title,
 
-                    ImageUrl = watchState.Title.ImageUrl
+                    ImageUrl = watchState.Title.ImageUrl,
+                    ReleaseDate = watchState.Title.ReleaseDate,
+
                 })
                 .ToListAsync(cancellationToken);
 
@@ -281,7 +284,7 @@ namespace Infrastructure.Persistence.Repositories
             var position = Math.Clamp(
                 positionInSeconds,
                 0,
-                Math.Max(0, asset.DurationInSeconds));
+                Math.Max(0, asset.DurationInSeconds ?? 0));
 
             var now = DateTime.UtcNow;
 
@@ -311,17 +314,45 @@ namespace Infrastructure.Persistence.Repositories
                 "LastWatchedAt" = excluded."LastWatchedAt"
             """, cancellationToken);
 
-            var isCompleted = await context.WatchProgresses
-                .AsNoTracking()
-                .Where(progress =>
-                    progress.UserId == userId &&
-                    progress.MediaAssetId == mediaAssetId)
-                .Select(progress => progress.IsCompleted)
-                .SingleAsync(cancellationToken);
+            WatchState state;
 
-            var state = asset.IsMovie && isCompleted
-                ? WatchState.Completed
-                : WatchState.Watching;
+            if (asset.IsMovie)
+            {
+                bool isCompleted = await context.WatchProgresses
+                    .AsNoTracking()
+                    .Where(progress =>
+                        progress.UserId == userId &&
+                        progress.MediaAssetId == mediaAssetId)
+                    .Select(progress => progress.IsCompleted)
+                    .SingleAsync(cancellationToken);
+
+                state = asset.IsMovie && isCompleted
+                    ? WatchState.Completed
+                    : WatchState.Watching;
+            }
+            else
+            {
+                var episodes = await context.Episodes
+                   .AsNoTracking()
+                   .Where(e => e.Season.Series.TitleId == asset.TitleId &&
+                        e.MediaAsset.Status == MediaAssetStatus.Ready)
+                   .Select(e => new
+                   {
+                       HasProgress = context.WatchProgresses.Any(p =>
+                           p.UserId == userId &&
+                           p.MediaAssetId == e.MediaAsset.Id),
+
+                       IsCompleted = context.WatchProgresses.Any(p =>
+                           p.UserId == userId &&
+                           p.MediaAssetId == e.MediaAsset.Id &&
+                           p.IsCompleted)
+                   })
+                   .ToListAsync(cancellationToken);
+
+                state = episodes.Count > 0 && episodes.All(e => e.IsCompleted)
+                    ? WatchState.Completed
+                    : WatchState.Watching;
+            }
 
             await context.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "WatchStates"
@@ -341,10 +372,10 @@ namespace Infrastructure.Persistence.Repositories
             ON CONFLICT ("UserId", "TitleId")
             DO UPDATE SET
                 "State" = CASE
-                    WHEN "WatchStates"."State" = {(int)WatchState.Completed}
-                        THEN {(int)WatchState.Completed}
-                    ELSE excluded."State"
-                END,
+                WHEN {asset.IsMovie} AND "WatchStates"."State" = {(int)WatchState.Completed}
+                    THEN {(int)WatchState.Completed}
+                ELSE excluded."State"
+            END,
                 "UpdatedAt" = excluded."UpdatedAt"
             """, cancellationToken);
 

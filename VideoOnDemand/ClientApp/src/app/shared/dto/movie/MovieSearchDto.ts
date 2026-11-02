@@ -1,6 +1,6 @@
-import { HighlightType } from "../../enums/HighlightType";
+import { PaginationDto } from "../common/PaginationDto";
 
-export class MovieSearchDto{
-    highlight: HighlightType = HighlightType.All;
-    genres?: string[] = undefined;
+export interface MovieSearchDto extends PaginationDto{
+    title: string ;
+    genreIds: number[];
 }

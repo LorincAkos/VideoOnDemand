@@ -3,61 +3,73 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
-import { DatePipe } from '@angular/common';
-import { CatalogDto } from '../../../../shared/dto/catalogDto';
+import { WatchListItemDto } from '../../../../shared/dto/watchHistory/WatchListItemDto';
+import { WatchState } from '../../../../shared/enums/WatchState';
+import { WatchHistoryService } from '../../../../core/api/watch-history.service';
+import { ItemCardComponent } from '../../../../shared/components/item-card/item-card.component';
 
 @Component({
   selector: 'app-profile',
   imports: [
-    DatePipe,
     RouterLink,
-    MatPaginatorModule,],
+    MatPaginatorModule,
+    ItemCardComponent
+],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })
-export class ProfileComponent implements OnInit{
+export class ProfileComponent implements OnInit {
   readonly authService = inject(AuthService);
-  
+  readonly watchHistoryService = inject(WatchHistoryService);
   private readonly router = inject(Router);
-  
+
   pageIndex = 0;
   pageSize = 5;
-  
+
   isLoggingOut = false;
   errorMessage = '';
-  
-  pagedHistory: CatalogDto[] = []
-  watchHistory: CatalogDto[] = []
+  items: WatchListItemDto[] = [];
+  totalCount = 0;
+  WatchState = WatchState
+
+  selectedState: WatchState | null = null;
 
   ngOnInit(): void {
-  console.table(this.authService.user())
   }
-  // private sortedHistory: WatchHistoryItem[] = [];
 
-  // get pagedHistory(): WatchHistoryItem[] {
-  //   const start = this.pageIndex * this.pageSize;
+ toggleList(state: WatchState): void {
+    this.items = [];
+    this.totalCount = 0;
+    this.errorMessage = '';
+    this.pageIndex = 0;
 
-  //   return this.sortedHistory.slice(start, start + this.pageSize);
-  // }
-
-  // ngOnChanges(): void {
-  //   this.sortedHistory = [...this.watchHistory].sort(
-  //     (a, b) =>
-  //       new Date(b.watchedAt).getTime() -
-  //       new Date(a.watchedAt).getTime(),
-  //   );
-
-  //   const lastPage = Math.max(
-  //     0,
-  //     Math.ceil(this.sortedHistory.length / this.pageSize) - 1,
-  //   );
-
-  //   this.pageIndex = Math.min(this.pageIndex, lastPage);
-  // }
+    if (this.selectedState === state) {
+      this.selectedState = null;
+      return;
+    }
+    this.selectedState = state;
+    this.loadItems();
+  }
+  loadItems(){
+    if (this.selectedState !== null) { 
+      this.watchHistoryService.getRange({
+        state: this.selectedState,
+        pageIndex: this.pageIndex,
+        pageSize: this.pageSize,
+      }).subscribe({
+        next: result => {
+          this.items = result.items;
+          this.totalCount = result.totalCount;
+          
+        },
+      });
+    }
+  }
 
   onPageChange(event: PageEvent): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
+    this.loadItems()
   }
 
   logout(): void {

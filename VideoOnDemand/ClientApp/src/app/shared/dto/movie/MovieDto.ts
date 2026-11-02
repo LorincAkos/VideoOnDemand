@@ -8,6 +8,6 @@ export interface MovieDto {
   releaseDate: string;
   highlight: HighlightType;
   genres: string[];
-  durationInSeconds: number;
+  durationInSeconds?: number;
   mediaAssetId : number;
 }

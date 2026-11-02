@@ -1,6 +1,8 @@
 import { AfterViewInit, Component, ElementRef, HostListener, inject, Input, OnChanges, OnDestroy, ViewChild } from '@angular/core';
-import { VideoPlayerService } from '../../../core/services/video-player.service';
+import { VideoPlayerService } from '../../../core/api/video-player.service';
 import { AsyncPipe } from '@angular/common';
+import { WatchHistoryService } from '../../../core/api/watch-history.service';
+import { Subscription, Subject, concatMap, timeout, catchError, EMPTY } from 'rxjs';
 
 @Component({
   selector: 'app-custom-video-player',
@@ -8,7 +10,7 @@ import { AsyncPipe } from '@angular/common';
   templateUrl: './custom-video-player.component.html',
   styleUrl: './custom-video-player.component.scss'
 })
-export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnDestroy{
+export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Input({ required: true }) id!: number;
 
   @ViewChild('videoPlayer')
@@ -22,6 +24,8 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
 
   readonly videoPlayerService = inject(VideoPlayerService);
 
+  private readonly watchHistoryService = inject(WatchHistoryService);
+
   isPaused = true;
   isMuted = false;
   volume = 1;
@@ -34,6 +38,42 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
   qualityMenuOpen = false;
 
   private controlsTimer?: ReturnType<typeof setTimeout>;
+  private progressTimer?: ReturnType<typeof setInterval>;
+  private seekTimer?: ReturnType<typeof setTimeout>;
+
+  private progressRequest?: Subscription;
+
+  private activeId: number | null = null;
+  private hasPlayed = false;
+  private lastQueuedPosition = -1;
+
+  private readonly saves = new Subject<{
+    id: number;
+    positionInSeconds: number;
+    ended: boolean;
+  }>();
+
+  constructor() {
+    this.saves.pipe(
+      concatMap(save =>
+        this.watchHistoryService.saveProgress(save.id, {
+          positionInSeconds: save.positionInSeconds,
+          ended: save.ended,
+        }).pipe(
+          timeout(15000),
+          catchError(error => {
+            console.warn('Could not save progress:', error);
+
+            if (this.activeId === save.id) {
+              this.lastQueuedPosition = -1;
+            }
+
+            return EMPTY;
+          }),
+        ),
+      ),
+    ).subscribe();
+  }
 
   get progress(): number {
     return this.duration > 0
@@ -46,19 +86,39 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
   }
 
   ngOnChanges(): void {
-    // The view exists when the input changes after initialization.
     if (this.videoPlayer) {
       this.loadVideo();
     }
   }
 
   ngOnDestroy(): void {
+    this.saveProgress();
+
     clearTimeout(this.controlsTimer);
+    clearTimeout(this.seekTimer);
+    clearInterval(this.progressTimer);
+
+    this.progressRequest?.unsubscribe();
+
+    this.activeId = null;
     this.videoPlayerService.destroy();
+
+    // Finish queued saves without accepting new ones.
+    this.saves.complete();
   }
 
   private loadVideo(): void {
+    // Save the previous episode before changing the active ID.
+    this.saveProgress();
+
     clearTimeout(this.controlsTimer);
+    clearTimeout(this.seekTimer);
+    clearInterval(this.progressTimer);
+
+    this.progressRequest?.unsubscribe();
+
+    this.activeId = null;
+    this.videoPlayerService.destroy();
 
     this.currentTime = 0;
     this.duration = 0;
@@ -66,13 +126,77 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
     this.controlsVisible = true;
     this.qualityMenuOpen = false;
 
-    this.videoPlayerService.load(
-      this.videoPlayer.nativeElement,
-      this.id
-    );
+    this.hasPlayed = false;
+    this.lastQueuedPosition = -1;
+
+    const id = this.id;
+
+    this.progressRequest = this.watchHistoryService
+      .getProgress(id)
+      .subscribe({
+        next: progress => {
+          this.activeId = id;
+          console.log(progress)
+
+          this.videoPlayerService.load(
+            this.videoPlayer.nativeElement,
+            id,
+            progress.positionInSeconds,
+          );
+        },
+        error: error => {
+          console.warn('Could not load saved progress:', error);
+        },
+      });
+  }
+
+  private saveProgress(ended = false): void {
+    const video = this.videoPlayer.nativeElement;
+
+    if (
+      this.activeId === null ||
+      !this.hasPlayed ||
+      video.seeking ||
+      !Number.isFinite(video.currentTime)
+    ) {
+      return;
+    }
+
+    const position = Math.max(0, Math.floor(video.currentTime));
+
+    if (!ended && position === this.lastQueuedPosition) {
+      return;
+    }
+
+    this.lastQueuedPosition = position;
+
+    this.saves.next({
+      id: this.activeId,
+      positionInSeconds: position,
+      ended,
+    });
+  }
+
+  onSeeked(): void {
+    clearTimeout(this.seekTimer);
+
+    this.seekTimer = setTimeout(() => {
+      this.saveProgress();
+    }, 2000);
+  }
+
+  onEnded(): void {
+    clearTimeout(this.seekTimer);
+    clearInterval(this.progressTimer);
+
+    this.isPaused = true;
+    this.saveProgress(true);
+    this.showControls();
   }
 
   async togglePlayback(): Promise<void> {
+    if (this.activeId === null) return;
+
     const video = this.videoPlayer.nativeElement;
 
     this.qualityMenuOpen = false;
@@ -92,11 +216,38 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
 
   onPlay(): void {
     this.isPaused = false;
+    this.hasPlayed = true;
+
+    this.saveProgress();
+
+    clearInterval(this.progressTimer);
+
+    this.progressTimer = setInterval(() => {
+      const video = this.videoPlayer.nativeElement;
+
+      if (
+        !video.paused &&
+        !video.ended &&
+        video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA
+      ) {
+        this.saveProgress();
+      }
+    }, 30000);
+
     this.showControls();
   }
 
   onPause(): void {
     this.isPaused = true;
+
+    clearInterval(this.progressTimer);
+
+    const video = this.videoPlayer.nativeElement;
+
+    if (!video.ended && !video.seeking) {
+      this.saveProgress();
+    }
+
     this.showControls();
   }
 
@@ -104,6 +255,7 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
     const video = this.videoPlayer.nativeElement;
 
     this.currentTime = video.currentTime;
+
     this.duration = Number.isFinite(video.duration)
       ? video.duration
       : 0;
@@ -117,7 +269,7 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
 
   skip(seconds: number): void {
     this.seekTo(
-      this.videoPlayer.nativeElement.currentTime + seconds
+      this.videoPlayer.nativeElement.currentTime + seconds,
     );
   }
 
@@ -128,9 +280,12 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
       return;
     }
 
+    // Cancel a pending seek save while the user seeks again.
+    clearTimeout(this.seekTimer);
+
     video.currentTime = Math.max(
       0,
-      Math.min(video.duration, time)
+      Math.min(video.duration, time),
     );
 
     this.currentTime = video.currentTime;
@@ -244,7 +399,7 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
 
   formatTime(seconds: number): string {
     const total = Number.isFinite(seconds)
-      ? Math.max(0, Math.floor(seconds))
+     ? Math.max(0, Math.floor(seconds))
       : 0;
 
     const hours = Math.floor(total / 3600);

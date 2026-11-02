@@ -1,0 +1,23 @@
+
+<a class="item-card" (click)="showDetails(item().id)">
+  <div class="item-card__poster">
+    <img
+      [src]="item().imageUrl || fallbackImage"
+      [alt]="item().title"
+      loading="lazy"
+      (error)="$any($event.target).src = fallbackImage"
+    />
+  </div>
+
+  <div class="item-card__content">
+    <h3 class="item-card__title">
+      {{ item().title }}
+    </h3>
+
+    <div class="item-card__info">
+      <span class="item-card__year">
+        {{ releaseDate() | date: 'yyyy' }}
+      </span>
+    </div>
+  </div>
+</a>

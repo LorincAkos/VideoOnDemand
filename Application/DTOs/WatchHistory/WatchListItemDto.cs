@@ -14,5 +14,6 @@ namespace Application.DTOs.WatchHistory
         public string Title { get; set; } = string.Empty;
 
         public string ImageUrl { get; set; } = string.Empty;
+        public DateOnly ReleaseDate { get; set; }
     }
 }

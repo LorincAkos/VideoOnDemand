@@ -391,10 +391,9 @@ namespace VideoOnDemand.Services
                 ChunkSize = session.ChunkSize,
                 TotalChunks = session.TotalChunks,
                 Status = session.Status.ToString(),
-                UploadedChunks = session.Chunks
+                UploadedChunks = [.. session.Chunks
                     .Select(x => x.ChunkIndex)
-                    .OrderBy(x => x)
-                    .ToList()
+                    .OrderBy(x => x)]
             };
         }
 

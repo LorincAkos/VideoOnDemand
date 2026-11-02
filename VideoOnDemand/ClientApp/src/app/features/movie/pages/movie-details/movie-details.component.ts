@@ -1,12 +1,13 @@
-import id from '@angular/common/locales/id';
-import { Component, computed, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
-import { EnumConverterService } from '../../../../core/services/enum-converter.service';
-import { HttpService } from '../../../../core/services/http.service';
-import { HighlightType, HighlightTypeText } from '../../../../shared/enums/HighlightType';
+import { HighlightType } from '../../../../shared/enums/HighlightType';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../../../core/services/auth.service';
+import { WatchHistoryService } from '../../../../core/api/watch-history.service';
+import { WatchState } from '../../../../shared/enums/WatchState';
+import { finalize } from 'rxjs';
+import { MovieService } from '../../../../core/api/movie.service';
 
 @Component({
   selector: 'app-movie-details',
@@ -15,13 +16,15 @@ import { AuthService } from '../../../../core/services/auth.service';
   styleUrl: './movie-details.component.scss'
 })
 export class MovieDetailsComponent {
-
-
+  private readonly movieService = inject(MovieService)
   readonly movie = signal<MovieDto | null>(null);
   readonly loading = signal(true);
   readonly error = signal(false);
   readonly fallbackImage = 'assets/images/media-placeholder.jpg';
-  highlightType = HighlightType
+  watchState: WatchState | null = null;
+  savingWatchState = false;
+  readonly highlightType = HighlightType
+  readonly WatchState = WatchState;
 
   ribbonText = computed(() =>
     this.movie() !== null ? this.highlightType[this.movie()!.highlight] : this.highlightType.None
@@ -30,8 +33,8 @@ export class MovieDetailsComponent {
   constructor(
     private readonly router: Router,
     private readonly route: ActivatedRoute,
-    private readonly httpService: HttpService,
     readonly authService: AuthService,
+    private readonly watchHistoryService: WatchHistoryService,
 
   ) { }
 
@@ -44,10 +47,11 @@ export class MovieDetailsComponent {
       return;
     }
 
-    this.httpService.getMovieById(id).subscribe({
+    this.movieService.getMovieById(id).subscribe({
       next: (movie) => {
         this.movie.set(movie);
         this.loading.set(false);
+        this.loadWatchState(movie.id);
       },
       error: () => {
         this.error.set(true);
@@ -72,22 +76,55 @@ export class MovieDetailsComponent {
     this.router.navigate(['search'], { queryParams: { genre: genre } });
   }
 
-  formatDuration(seconds: number): string {
+  formatDuration(seconds: number | undefined): string {
+    if(seconds == undefined) return 'Unknown'    
+    console.log(seconds)
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
 
     return hours > 0
       ? `${hours}h ${minutes}m`
-      : `${minutes}m`;
+      : minutes > 0 ? `${minutes}m` : 'Less than a minute';
   }
   onImageError(event: Event): void {
-  const image = event.target as HTMLImageElement;
+    const image = event.target as HTMLImageElement;
 
-  if (!image.src.endsWith(this.fallbackImage)) {
-    image.src = this.fallbackImage;
+    if (!image.src.endsWith(this.fallbackImage)) {
+      image.src = this.fallbackImage;
+    }
   }
-}
-login(){
-  this.router.navigate(["/movie"], {queryParams:{returnUrl:this.router.url} });
-}
+  login() {
+    this.router.navigate(["/login"], { queryParams: { returnUrl: this.router.url } });
+  }
+
+  loadWatchState(movieId: number): void {
+    if (!this.authService.isLoggedIn()) return;
+
+    this.watchHistoryService.getMovieState(movieId).subscribe({
+      next: result => {
+        this.watchState = result.state;
+      },
+      error: error => {
+        console.error('Could not load watch state:', error);
+      },
+    });
+  }
+
+  planToWatch(movieId: number): void {
+    if (this.savingWatchState) return;
+
+    this.savingWatchState = true;
+
+    this.watchHistoryService
+      .setMovieState(movieId, WatchState.PlanToWatch)
+      .pipe(finalize(() => this.savingWatchState = false))
+      .subscribe({
+        next: () => {
+          this.watchState = WatchState.PlanToWatch;
+        },
+        error: error => {
+          console.error('Could not update watch state:', error);
+        },
+      });
+  }
 }

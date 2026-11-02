@@ -4,9 +4,9 @@ import {
   MAT_DIALOG_DATA,
   MatDialogModule,
 } from '@angular/material/dialog';
-import { UploadService } from '../../../../core/services/upload.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { NotificationService } from '../../../../core/services/notification.service';
+import { UploadService } from '../../../../core/api/upload.service';
 
 @Component({
   selector: 'app-media-upload-dialog',

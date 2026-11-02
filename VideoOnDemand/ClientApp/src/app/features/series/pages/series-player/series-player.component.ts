@@ -1,13 +1,12 @@
-import { Component, DestroyRef, ElementRef, inject, ViewChild } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map, distinctUntilChanged, tap, switchMap } from 'rxjs';
-import { HttpService } from '../../../../core/services/http.service';
-import { VideoPlayerService } from '../../../../core/services/video-player.service';
 import { EpisodeDto } from '../../../../shared/dto/episode/EpisodeDto';
 import { SeasonDto } from '../../../../shared/dto/season/SeasonDto';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { CustomVideoPlayerComponent } from '../../../../shared/components/custom-video-player/custom-video-player.component';
+import { SeriesService } from '../../../../core/api/series.service';
 interface EpisodeEntry {
   season: SeasonDto;
   episode: EpisodeDto;
@@ -20,6 +19,7 @@ interface EpisodeEntry {
 })
 export class SeriesPlayerComponent {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly seriesService = inject(SeriesService)
 
   seriesId: number | null = null;
   episodeId: number | null = null;
@@ -69,7 +69,6 @@ export class SeriesPlayerComponent {
   }
 
   constructor(
-    private readonly httpService: HttpService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
   ) { }
@@ -93,7 +92,7 @@ export class SeriesPlayerComponent {
 
           this.seriesId = seriesId;
 
-          return this.httpService.getSeriesById(seriesId);
+          return this.seriesService.getSeriesById(seriesId);
         }),
         takeUntilDestroyed(this.destroyRef),
       )

@@ -1,4 +1,6 @@
-﻿using Application.DTOs.Episode;
+﻿using Application.DTOs.Catalog;
+using Application.DTOs.Episode;
+using Application.DTOs.Page;
 using Application.DTOs.Season;
 using Application.DTOs.Series;
 using Application.Interfaces.Repositories;
@@ -37,7 +39,7 @@ namespace Application.Services
                             Description =e.Description,
                             DurationInSeconds = e.DurationInSeconds,
                             MediaAssetId = e.MediaAsset.Id,
-                            HasRawVideo = !(e.MediaAsset.Status == MediaAssetStatus.NoFile)
+                            MediaAssetStatus = e.MediaAsset.Status,
                         })],
                     })],
                 };
@@ -45,38 +47,27 @@ namespace Application.Services
             return null;
         }
 
-        public async Task<List<SeriesDto>> GetRangeAsync(SeriesSearchDto seriesSearchDto)
+        public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(SeriesSearchDto seriesSearchDto)
         {
-            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearchDto.Highlight, seriesSearchDto.Genres);
+            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearchDto);
 
-            return [.. entities.Select(s => new SeriesDto
+            return new()
             {
-                Id = s.Id,
-                Title = s.TitleEntity.Title,
-                Description = s.TitleEntity.Description,
-                ImageUrl = s.TitleEntity.ImageUrl,
-                ReleaseDate = s.TitleEntity.ReleaseDate,
-                Highlight = s.TitleEntity.Highlight,
-                Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
-                Seasons = [.. s.Seasons.Select(se => new SeasonDto {
-                        Id = se.Id,
-                        Title = se.Title,
-                        Description = se.Description,
-                        SeasonNumber = se.SeasonNumber,
-                        Episodes = [.. se.Episodes.Select(e => new EpisodeDto {
-                            Id =e.Id,
-                            Title = e.Title,
-                            EpisodeNumber = e.EpisodeNumber,
-                            Description =e.Description,
-                            DurationInSeconds = e.DurationInSeconds,
-                        })],
-                    })],
-            })];
+                Items = [.. entities.Select(s => new CatalogDto
+                {
+                    Id = s.Id,
+                    Type = s.TitleEntity.Type,
+                    Title = s.TitleEntity.Title,
+                    ImageUrl = s.TitleEntity.ImageUrl,
+                    ReleaseDate = s.TitleEntity.ReleaseDate,
+                })],
+                TotalCount = entities.Count,
+            };
         }
 
         public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearchDto)
         {
-            return await seriesRepository.GetListAsync();
+            return await seriesRepository.GetListAsync(seriesSearchDto);
         }
 
         public async Task AddAsync(SeriesAddDto dto)
@@ -89,7 +80,7 @@ namespace Application.Services
                     Description = dto.Description,
                     ImageUrl = dto.ImageUrl,
                     ReleaseDate = dto.ReleaseDate,
-                    Type = TitleType.Movie,
+                    Type = TitleType.Series,
                     Highlight = dto.Highlight,
                     Genres = await genreRepository.GetByNameAsync(dto.GenreNames),
                 },
@@ -104,7 +95,6 @@ namespace Application.Services
                         Title=e.Title,
                         Description = e.Description,
                         EpisodeNumber=e.EpisodeNumber,
-                        DurationInSeconds = e.DurationInSeconds,
                         MediaAsset = new(),
                     })],
                 })],

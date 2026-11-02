@@ -140,6 +140,22 @@ body {
   }
 }
 
+.form-outline{
+  --mdc-outlined-text-field-container-shape: 10px;
+  --mdc-outlined-text-field-input-text-color: #e3ebf7;
+  --mdc-outlined-text-field-label-text-color: #9baabd;
+  --mdc-outlined-text-field-outline-color: #ffffff24;
+  --mdc-outlined-text-field-hover-outline-color: #ffffff45;
+  --mdc-outlined-text-field-hover-label-text-color: #c8d5e6;
+  --mdc-outlined-text-field-focus-outline-color: #71a7ff;
+  --mdc-outlined-text-field-focus-label-text-color: #71a7ff;
+  --mdc-outlined-text-field-caret-color: #71a7ff;
+
+  --mat-select-enabled-trigger-text-color: #e3ebf7;
+  --mat-select-enabled-arrow-color: #9baabd;
+  --mat-select-focused-arrow-color: #71a7ff;
+}
+
 /* CALENDAR */
 
 .editor-calendar {
