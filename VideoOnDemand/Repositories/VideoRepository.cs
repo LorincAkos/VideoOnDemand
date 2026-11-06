@@ -1,9 +1,8 @@
-﻿using Infrastructure.Persistence;
-using VideoOnDemand.Repositories.Interfaces;
+﻿using VideoOnDemand.Repositories.Interfaces;
 
 namespace VideoOnDemand.Repositories
 {
-    public class VideoRepository(AppDbContext context) : IVideoRepository
+    public class VideoRepository() : IVideoRepository
     {
         private readonly string hlsRoot = @"E:\Clips\Final\HLS";
         public string GetFullPath(string videoId, string path)

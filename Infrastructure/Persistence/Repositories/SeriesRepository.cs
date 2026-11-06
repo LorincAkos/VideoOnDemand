@@ -9,23 +9,20 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class SeriesRepository(AppDbContext context) : ISeriesRepository
     {
-        public async Task<List<SeriesEntity>> GetRangeAsync(SeriesSearchDto search)
+        public async Task<List<SeriesEntity>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
             return await context.Series
                 .Include(s => s.TitleEntity)
                     .ThenInclude(t => t.Genres)
-                .Include(s => s.Seasons)
-                  .ThenInclude(se => se.Episodes)
-                    .ThenInclude(e => e.MediaAsset)
                 .OrderBy(s => s.Id)
-                .Where(s => (string.IsNullOrWhiteSpace(search.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{search.Title}%")) &&
-                            (search.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => search.GenreIds.Contains(g.Id))))
-                .Skip(search.PageIndex * search.PageSize)
-                .Take(search.PageSize)
-                .ToListAsync();
+                .Where(s => (string.IsNullOrWhiteSpace(seriesSearch.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{seriesSearch.Title}%"))
+                            && (seriesSearch.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => seriesSearch.GenreIds.Contains(g.Id))))
+                .Skip(seriesSearch.PageIndex * seriesSearch.PageSize)
+                .Take(seriesSearch.PageSize)
+                .ToListAsync(ct);
         }
 
-        public async Task<SeriesEntity?> GetAsync(int id)
+        public async Task<SeriesEntity?> GetAsync(int id, CancellationToken ct)
         {
             return await context.Series
                 .Include(s => s.TitleEntity)
@@ -33,17 +30,17 @@ namespace Infrastructure.Persistence.Repositories
                 .Include(s => s.Seasons)
                   .ThenInclude(se => se.Episodes)
                       .ThenInclude(ep => ep.MediaAsset)
-                .FirstOrDefaultAsync(s => s.Id.Equals(id));
+                .FirstOrDefaultAsync(s => s.Id.Equals(id), ct);
         }
 
-        public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto search)
+        public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-
-            return [.. (await context.Series.OrderBy(s => s.Id)
-                .Where(s => (string.IsNullOrWhiteSpace(search.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{search.Title}%")) &&
-                            (search.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => search.GenreIds.Contains(g.Id))))
-                .Skip(search.PageIndex * search.PageSize)
-                .Take(search.PageSize)
+            return [.. (await context.Series
+                .OrderBy(s => s.Id)
+                .Where(s => (string.IsNullOrWhiteSpace(seriesSearch.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{seriesSearch.Title}%"))
+                            && (seriesSearch.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => seriesSearch.GenreIds.Contains(g.Id))))
+                .Skip(seriesSearch.PageIndex * seriesSearch.PageSize)
+                .Take(seriesSearch.PageSize)
                 .Select(s => new
                 {
                     s.Id,
@@ -56,44 +53,45 @@ namespace Infrastructure.Persistence.Repositories
 
                     UploadedEpisodes = s.Seasons
                         .SelectMany(se => se.Episodes)
-                        .Count(e => e.MediaAsset.Status != MediaAssetStatus.NoFile )
+                        .Count(e => e.MediaAsset.Status != MediaAssetStatus.NoFile)
                 })
-                .ToListAsync()).Select(s => new SeriesListDto
-            {
-                Id = s.Id,
-                Title = s.Title,
-                ReleaseDate = s.ReleaseDate,
-                Genres = [.. s.Genres],
-                MediaFile =
-                    s.UploadedEpisodes == 0
-                        ? MediaFileStatus.None
-                        : s.UploadedEpisodes == s.TotalEpisodes
-                            ? MediaFileStatus.Uploaded
-                            : MediaFileStatus.Missing
-            })];
+                .ToListAsync(ct))
+                .Select(s => new SeriesListDto
+                {
+                    Id = s.Id,
+                    Title = s.Title,
+                    ReleaseDate = s.ReleaseDate,
+                    Genres = [.. s.Genres],
+                    MediaFile =
+                        s.UploadedEpisodes == 0
+                            ? MediaFileStatus.None
+                            : s.UploadedEpisodes == s.TotalEpisodes
+                                ? MediaFileStatus.Uploaded
+                                : MediaFileStatus.Missing
+                })];
         }
-        public async Task AddAsync(SeriesEntity entity)
+        public async Task AddAsync(SeriesEntity entity, CancellationToken ct)
         {
             context.Series.Add(entity);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
-        public async Task SaveUpdateAsync()
+        public async Task SaveUpdateAsync(CancellationToken ct)
         {
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
             int affectedRows = await context.Titles
                .Where(t => t.Movie != null && t.Movie.Id == id)
-               .ExecuteDeleteAsync();
+               .ExecuteDeleteAsync(ct);
 
             return affectedRows > 0;
         }
 
-        public async Task<bool> ExistAsync(int id)
+        public async Task<bool> ExistAsync(int id, CancellationToken ct)
         {
-            return await context.Series.AnyAsync(s => s.Id == id);
+            return await context.Series.AnyAsync(s => s.Id == id, ct);
         }
     }
 }

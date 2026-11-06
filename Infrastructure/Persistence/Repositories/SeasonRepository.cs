@@ -7,40 +7,41 @@ namespace Infrastructure.Persistence.Repositories
     public class SeasonRepository(AppDbContext context) : ISeasonRepository
     {
 
-        public Task<SeasonEntity?> GetByIdAsync(int id)
+        public Task<SeasonEntity?> GetByIdAsync(int id, CancellationToken ct)
         {
             return context.Seasons
-                .Include(s => s.Episodes)   
+                .Include(s => s.Episodes)
+                    .ThenInclude(e => e.MediaAsset)
                 .Where(s => s.Id == id)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(ct);
         }
-        public Task<List<SeasonEntity>> GetRangeBySeriesIdAsync(int seriesId)
+        public Task<List<SeasonEntity>> GetRangeBySeriesIdAsync(int seriesId, CancellationToken ct)
         {
             return context.Seasons
                 .Include(s => s.Episodes)
                 .Where(s => s.SeriesId == seriesId)
-                .ToListAsync();
+                .ToListAsync(ct);
         }
-        public async Task AddAsync(SeasonEntity entity)
+        public async Task AddAsync(SeasonEntity entity, CancellationToken ct)
         {
             context.Seasons.Add(entity);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
-        public async Task SaveUpdateAsync()
+        public async Task SaveUpdateAsync(CancellationToken ct)
         {
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
             int affectedRows = await context.Seasons
                .Where(s => s.Id == id)
-               .ExecuteDeleteAsync();
+               .ExecuteDeleteAsync(ct);
 
             return affectedRows > 0;
         }
-        public async Task<bool> ExistAsync(int id)
+        public async Task<bool> ExistAsync(int id, CancellationToken ct)
         {
-            return await context.Seasons.AnyAsync(s => s.Id == id);
+            return await context.Seasons.AnyAsync(s => s.Id == id, ct);
         }
 
     }

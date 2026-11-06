@@ -4,11 +4,11 @@ namespace Application.Interfaces.Repositories
 {
     public interface IEpisodeRepository
     {
-        public Task<EpisodeEntity?> GetByIdAsync(int id);
-        public Task<List<EpisodeEntity>> GetRangeBySeasonIdAsync(int seasonId);
-        public Task AddAsync(EpisodeEntity entity);
-        public Task SaveUpdateAsync();
-        public Task UpdateDurationAsync(int id, int duration);
-        public Task<bool> DeleteAsync(int id);
+        Task<EpisodeEntity?> GetByIdAsync(int id, CancellationToken ct);
+        Task<List<EpisodeEntity>> GetRangeBySeasonIdAsync(int seasonId, CancellationToken ct);
+        Task AddAsync(EpisodeEntity entity, CancellationToken ct);
+        Task SaveUpdateAsync(CancellationToken ct);
+        Task UpdateDurationAsync(int id, int duration, CancellationToken ct);
+        Task<bool> DeleteAsync(int id, CancellationToken ct);
     }
 }

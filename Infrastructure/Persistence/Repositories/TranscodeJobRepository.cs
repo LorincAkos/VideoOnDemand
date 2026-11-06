@@ -10,26 +10,23 @@ namespace Infrastructure.Persistence.Repositories
     public class TranscodeJobRepository(AppDbContext context) : ITranscodeJobRepository
 
     {
-        public async Task<int?> QueueForcedAsync(
-        int mediaAssetId,
-        CancellationToken ct)
+        public async Task<int?> QueueForcedAsync(int mediaAssetId, CancellationToken ct)
         {
-            await using var transaction =
-                await context.Database.BeginTransactionAsync(ct);
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
             bool eligible = await context.MediaAssets
                 .AnyAsync(m =>
-                   m.Id == mediaAssetId &&
-                   !m.IsDeleting &&
-                   (m.Status == MediaAssetStatus.Uploaded ||
-                    m.Status == MediaAssetStatus.Error) &&
-                   !context.TranscodeJobs.Any(j =>
-                       j.MediaAssetId == m.Id &&
-                       (j.Status == TranscodeStatus.Pending ||
-                        j.Status == TranscodeStatus.Processing)), ct);
+                    m.Id == mediaAssetId
+                    && !m.IsDeleting
+                    && (m.Status == MediaAssetStatus.Uploaded || m.Status == MediaAssetStatus.Error)
+                    && !context.TranscodeJobs.Any(j =>
+                        j.MediaAssetId == m.Id
+                        && (j.Status == TranscodeStatus.Pending || j.Status == TranscodeStatus.Processing)), ct);
 
             if (!eligible)
+            {
                 return null;
+            }
 
             TranscodeJobEntity job = new()
             {
@@ -46,39 +43,37 @@ namespace Infrastructure.Persistence.Repositories
             return job.Id;
         }
 
-        public async Task<int?> ClaimNextForcedAsync(
-            CancellationToken ct)
+        public async Task<int?> ClaimNextForcedAsync(CancellationToken ct)
         {
-            await using var transaction =
-                await context.Database.BeginTransactionAsync(ct);
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
             TranscodeJobEntity? job = await context.TranscodeJobs
                 .Where(j =>
-                    j.IsForced &&
-                    j.Status == TranscodeStatus.Pending &&
-                    !j.MediaAsset.IsDeleting &&
-                    (j.MediaAsset.Status == MediaAssetStatus.Uploaded ||
-                     j.MediaAsset.Status == MediaAssetStatus.Error))
+                    j.IsForced
+                    && j.Status == TranscodeStatus.Pending
+                    && !j.MediaAsset.IsDeleting
+                    && (j.MediaAsset.Status == MediaAssetStatus.Uploaded || j.MediaAsset.Status == MediaAssetStatus.Error))
                 .OrderBy(j => j.CreatedAt)
                 .ThenBy(j => j.Id)
                 .FirstOrDefaultAsync(ct);
 
             if (job is null)
+            {
                 return null;
+            }
 
             int updated = await context.MediaAssets
                 .Where(m =>
-                    m.Id == job.MediaAssetId &&
-                    !m.IsDeleting &&
-                    (m.Status == MediaAssetStatus.Uploaded ||
-                     m.Status == MediaAssetStatus.Error))
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(
-                        m => m.Status,
-                        MediaAssetStatus.Processing), ct);
+                    m.Id == job.MediaAssetId
+                    && !m.IsDeleting
+                    && (m.Status == MediaAssetStatus.Uploaded || m.Status == MediaAssetStatus.Error))
+                .ExecuteUpdateAsync(s =>
+                    s.SetProperty(m => m.Status, MediaAssetStatus.Processing), ct);
 
             if (updated != 1)
+            {
                 return null;
+            }
 
             job.Status = TranscodeStatus.Processing;
             job.StartedAt = DateTime.UtcNow;
@@ -89,42 +84,40 @@ namespace Infrastructure.Persistence.Repositories
             return job.Id;
         }
 
-        public async Task<int?> ClaimNextScheduledAsync(
-            CancellationToken ct)
+        public async Task<int?> ClaimNextScheduledAsync(CancellationToken ct)
         {
-            await using IDbContextTransaction transaction =
-                await context.Database.BeginTransactionAsync(ct);
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
             MediaAssetEntity? asset = await context.MediaAssets
                 .Where(m =>
-                    m.Status == MediaAssetStatus.Uploaded &&
-                    !m.IsDeleting &&
-                    !context.TranscodeJobs.Any(j =>
-                        j.MediaAssetId == m.Id &&
-                        (j.Status == TranscodeStatus.Pending ||
-                         j.Status == TranscodeStatus.Processing)))
+                    m.Status == MediaAssetStatus.Uploaded
+                    && !m.IsDeleting
+                    && !context.TranscodeJobs.Any(j =>
+                        j.MediaAssetId == m.Id
+                        && (j.Status == TranscodeStatus.Pending || j.Status == TranscodeStatus.Processing)))
                 .OrderBy(m => m.Id)
                 .FirstOrDefaultAsync(ct);
 
             if (asset is null)
+            {
                 return null;
+            }
 
             int updated = await context.MediaAssets
                 .Where(m =>
-                    m.Id == asset.Id &&
-                    m.Status == MediaAssetStatus.Uploaded &&
-                    !m.IsDeleting &&
-                    !context.TranscodeJobs.Any(j =>
-                        j.MediaAssetId == m.Id &&
-                        (j.Status == TranscodeStatus.Pending ||
-                         j.Status == TranscodeStatus.Processing)))
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(
-                        m => m.Status,
-                        MediaAssetStatus.Processing), ct);
+                    m.Id == asset.Id
+                    && m.Status == MediaAssetStatus.Uploaded
+                    && !m.IsDeleting
+                    && !context.TranscodeJobs.Any(j =>
+                        j.MediaAssetId == m.Id
+                        && (j.Status == TranscodeStatus.Pending || j.Status == TranscodeStatus.Processing)))
+                .ExecuteUpdateAsync(s =>
+                    s.SetProperty(m => m.Status, MediaAssetStatus.Processing), ct);
 
             if (updated != 1)
+            {
                 return null;
+            }
 
             TranscodeJobEntity job = new()
             {
@@ -143,15 +136,13 @@ namespace Infrastructure.Persistence.Repositories
             return job.Id;
         }
 
-        public Task<ProcessingJobDto?> GetProcessingJobAsync(
-            int jobId,
-            CancellationToken ct)
+        public Task<ProcessingJobDto?> GetProcessingJobAsync(int jobId, CancellationToken ct)
         {
             return context.TranscodeJobs
                 .AsNoTracking()
                 .Where(j =>
-                    j.Id == jobId &&
-                    j.Status == TranscodeStatus.Processing)
+                    j.Id == jobId
+                    && j.Status == TranscodeStatus.Processing)
                 .Select(j => new ProcessingJobDto
                 {
                     Id = j.Id,
@@ -160,19 +151,16 @@ namespace Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(ct);
         }
 
-        public async Task CompleteAsync(
-            int jobId,
-            CancellationToken ct)
+        public async Task CompleteAsync(int jobId, CancellationToken ct)
         {
-            await using var transaction =
-                await context.Database.BeginTransactionAsync(ct);
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
-            var job = await context.TranscodeJobs
+            TranscodeJobEntity job = await context.TranscodeJobs
                 .SingleAsync(j =>
-                    j.Id == jobId &&
-                    j.Status == TranscodeStatus.Processing, ct);
+                    j.Id == jobId
+                    && j.Status == TranscodeStatus.Processing, ct);
 
-            var asset = await context.MediaAssets
+            MediaAssetEntity asset = await context.MediaAssets
                 .SingleAsync(a => a.Id == job.MediaAssetId, ct);
 
             job.Status = TranscodeStatus.Completed;
@@ -184,20 +172,16 @@ namespace Infrastructure.Persistence.Repositories
             await transaction.CommitAsync(ct);
         }
 
-        public async Task FailAsync(
-            int jobId,
-            string errorMessage,
-            CancellationToken ct)
+        public async Task FailAsync(int jobId, string errorMessage, CancellationToken ct)
         {
-            await using var transaction =
-                await context.Database.BeginTransactionAsync(ct);
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
-            var job = await context.TranscodeJobs
+            TranscodeJobEntity job = await context.TranscodeJobs
                 .SingleAsync(j =>
-                    j.Id == jobId &&
-                    j.Status == TranscodeStatus.Processing, ct);
+                    j.Id == jobId
+                    && j.Status == TranscodeStatus.Processing, ct);
 
-            var asset = await context.MediaAssets
+            MediaAssetEntity asset = await context.MediaAssets
                 .SingleAsync(a => a.Id == job.MediaAssetId, ct);
 
             job.Status = TranscodeStatus.Error;
@@ -210,14 +194,14 @@ namespace Infrastructure.Persistence.Repositories
             await transaction.CommitAsync(ct);
         }
 
-        public async Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id)
+        public async Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id, CancellationToken ct)
         {
             return await context.TranscodeJobs
                 .Where(j => j.MediaAssetId == id)
-                .ToListAsync();
+                .ToListAsync(ct);
         }
 
-        public async Task<List<TranscodeJobEntity>> GetActivejobsAsync()
+        public async Task<List<TranscodeJobEntity>> GetActivejobsAsync(CancellationToken ct)
         {
             return await context.TranscodeJobs
                 .AsNoTracking()
@@ -230,19 +214,21 @@ namespace Infrastructure.Persistence.Repositories
                     .ThenInclude(e => e.Season)
                     .ThenInclude(sea => sea.Series)
                     .ThenInclude(s => s.TitleEntity)
-                .ToListAsync();
+                .ToListAsync(ct);
         }
 
-        public async Task<int> RecoverInterruptedJobsAsync()
+        public async Task<int> RecoverInterruptedJobsAsync(CancellationToken ct)
         {
-            await using var transaction = await context.Database.BeginTransactionAsync();
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
             List<TranscodeJobEntity> interruptedJobs = await context.TranscodeJobs
                 .Where(j => j.Status == TranscodeStatus.Processing)
-                .ToListAsync();
+                .ToListAsync(ct);
 
             if (interruptedJobs.Count == 0)
+            {
                 return 0;
+            }
 
             List<int> assetIds = [.. interruptedJobs
                 .Select(j => j.MediaAssetId)
@@ -250,10 +236,10 @@ namespace Infrastructure.Persistence.Repositories
 
             await context.MediaAssets
                 .Where(m =>
-                    assetIds.Contains(m.Id) &&
-                    m.Status == MediaAssetStatus.Processing)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(m => m.Status, MediaAssetStatus.Uploaded));
+                    assetIds.Contains(m.Id)
+                    && m.Status == MediaAssetStatus.Processing)
+                .ExecuteUpdateAsync(s =>
+                    s.SetProperty(m => m.Status, MediaAssetStatus.Uploaded), ct);
 
             foreach (TranscodeJobEntity job in interruptedJobs)
             {
@@ -279,8 +265,8 @@ namespace Infrastructure.Persistence.Repositories
                 }
             }
 
-            await context.SaveChangesAsync();
-            await transaction.CommitAsync();
+            await context.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
 
             return interruptedJobs.Count;
         }

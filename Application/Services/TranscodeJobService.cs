@@ -13,9 +13,9 @@ namespace Application.Services
 {
     public class TranscodeJobService(ITranscodeJobRepository transcodeJobRepository, IMediaAssetRepository mediaAssetRepository) : ITranscodeJobService
     {
-        public async Task<List<TranscodeJobDto>> GetRangeByMediaAssetId(int id)
+        public async Task<List<TranscodeJobDto>> GetRangeByMediaAssetId(int id, CancellationToken ct)
         {
-            List<TranscodeJobEntity> entities = await transcodeJobRepository.GetJobsByMediaAssetIdAsync(id);
+            List<TranscodeJobEntity> entities = await transcodeJobRepository.GetJobsByMediaAssetIdAsync(id, ct);
 
             return [.. entities.Select(j =>
                 new TranscodeJobDto
@@ -30,12 +30,12 @@ namespace Application.Services
                 })];
         }
 
-        public async Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync()
+        public async Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync(CancellationToken ct)
         {
-            List<TranscodeJobEntity> transcodeJobEntities = await transcodeJobRepository.GetActivejobsAsync();
-            List<MediaAssetEntity> mediaAssetEntities = await mediaAssetRepository.GetWaitingTranscodesAsync();
+            List<TranscodeJobEntity> transcodeJobEntities = await transcodeJobRepository.GetActivejobsAsync(ct);
+            List<MediaAssetEntity> mediaAssetEntities = await mediaAssetRepository.GetWaitingTranscodesAsync(ct);
 
-            IEnumerable<TranscodeQueueDto> activeJobs = transcodeJobEntities.Select(t => new TranscodeQueueDto
+            List<TranscodeQueueDto> activeJobs = [.. transcodeJobEntities.Select(t => new TranscodeQueueDto
             {
                 MediaAssetId = t.MediaAssetId,
                 JobId = t.Id,
@@ -43,9 +43,9 @@ namespace Application.Services
                 Type = t.MediaAsset.MovieId is null ? TitleType.Series : TitleType.Movie,
                 IsForced = t.IsForced,
                 Status = t.Status == TranscodeStatus.Pending ? TranscodeQueueStatus.Pending : TranscodeQueueStatus.Processing,
-            });
+            })];
 
-            IEnumerable<TranscodeQueueDto> waitingJobs = mediaAssetEntities.Select(m => new TranscodeQueueDto
+            List<TranscodeQueueDto> waitingJobs = [.. mediaAssetEntities.Select(m => new TranscodeQueueDto
             {
 
                 MediaAssetId = m.Id,
@@ -54,7 +54,7 @@ namespace Application.Services
                 Type = m.MovieId is null ? TitleType.Series : TitleType.Movie,
                 IsForced = false,
                 Status = TranscodeQueueStatus.Waiting,
-            });
+            })];
 
             return [.. activeJobs.Concat(waitingJobs)
                 .OrderBy(x => x.Status == TranscodeQueueStatus.Processing ? 0 :

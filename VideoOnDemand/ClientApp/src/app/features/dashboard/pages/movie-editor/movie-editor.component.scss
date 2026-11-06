@@ -1,17 +1,7 @@
 :host {
-  --editor-surface: #121b29;
-  --editor-border: #ffffff12;
-  --editor-text: #f3f6fc;
-  --editor-muted: #9baabd;
-  --editor-accent: #71a7ff;
-
-  --mat-datepicker-toggle-icon-color: #9baabd;
-  --mat-datepicker-toggle-active-state-icon-color: #71a7ff;
-  --mat-form-field-subscript-text-color: #9baabd;
-
   display: block;
   min-height: 100%;
-  color: var(--editor-text);
+  color: var(--app-text);
 }
 
 .movie-editor {
@@ -29,7 +19,7 @@
     font-family: inherit;
 
     &:focus-visible {
-      outline: 2px solid var(--editor-accent);
+      outline: 2px solid var(--app-accent);
       outline-offset: 4px;
     }
 
@@ -71,7 +61,7 @@
     transition: color 0.2s ease;
 
     &:hover {
-      color: #3185fc;
+      color: var(--app-focus);
       cursor: pointer;
     }
 
@@ -93,14 +83,14 @@
 
     p {
       margin: 0;
-      color: var(--editor-muted);
+      color: var(--app-muted);
       font-size: 14px;
       line-height: 1.7;
     }
   }
 
   &__eyebrow {
-    color: var(--editor-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -115,10 +105,10 @@
 
     margin-top: 30px;
     padding-top: 24px;
-    border-top: 1px solid var(--editor-border);
+    border-top: 1px solid var(--app-border);
 
     > span {
-      color: var(--editor-muted);
+      color: var(--app-muted);
       font-size: 12px;
       line-height: 1.6;
     }
@@ -128,12 +118,12 @@
 .editor-panel {
   min-width: 0;
   background: #ffffff02;
-  border: 1px solid var(--editor-border);
+  border: 1px solid var(--app-border);
   border-radius: 14px;
 
   &__header {
     padding: 22px 24px;
-    border-bottom: 1px solid var(--editor-border);
+    border-bottom: 1px solid var(--app-border);
   }
 
   &__heading {
@@ -144,7 +134,7 @@
 
     h2 {
       margin: 0;
-      color: var(--editor-text);
+      color: var(--app-text);
       font-size: 16px;
       font-weight: 600;
       letter-spacing: -0.02em;
@@ -153,7 +143,7 @@
 
     p {
       margin: 5px 0 0;
-      color: var(--editor-muted);
+      color: var(--app-muted);
       font-size: 12px;
       line-height: 1.6;
     }
@@ -166,7 +156,7 @@
     height: 42px;
     flex-shrink: 0;
 
-    color: var(--editor-accent);
+    color: var(--app-accent);
     background: #71a7ff12;
     border: 1px solid #71a7ff20;
     border-radius: 10px;
@@ -198,7 +188,7 @@
   padding: 10px 18px;
 
   color: #091426;
-  background: var(--editor-accent);
+  background: var(--app-accent);
   border: 1px solid transparent;
   border-radius: 8px;
 
@@ -209,7 +199,7 @@
   transition: background-color 160ms ease;
 
   &:hover:not(:disabled) {
-    background: #95beff;
+    background: var(--app-accent-hover);
   }
 }
 

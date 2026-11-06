@@ -8,7 +8,7 @@ namespace Application.Interfaces.Services
 {
     public interface ITranscodeJobService
     {
-        public Task<List<TranscodeJobDto>> GetRangeByMediaAssetId(int id);
-        public Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync();
+        public Task<List<TranscodeJobDto>> GetRangeByMediaAssetId(int id, CancellationToken ct);
+        public Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync(CancellationToken ct);
     }
 }

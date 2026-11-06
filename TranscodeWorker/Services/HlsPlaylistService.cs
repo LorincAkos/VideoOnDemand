@@ -8,8 +8,8 @@ namespace TranscodeWorker.Services
     public class HlsPlaylistService
     {
         public async Task CreateAsync(string outputPath,
-        IReadOnlyList<VideoRendition> renditions,
-        IReadOnlyList<HlsAudioTrack> audioTracks, CancellationToken ct)
+        List<VideoRendition> renditions,
+        List<HlsAudioTrack> audioTracks, CancellationToken ct)
         {
             var text = new StringBuilder();
             text.AppendLine("#EXTM3U");

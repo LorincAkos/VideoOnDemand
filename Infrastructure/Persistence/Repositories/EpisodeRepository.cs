@@ -6,43 +6,43 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class EpisodeRepository(AppDbContext context) : IEpisodeRepository
     {
-        public async Task<EpisodeEntity?> GetByIdAsync(int id)
+        public async Task<EpisodeEntity?> GetByIdAsync(int id, CancellationToken ct)
         {
             return await context.Episodes
                 .Where(e => e.Id == id)
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(ct);
         }
 
-        public async Task<List<EpisodeEntity>> GetRangeBySeasonIdAsync(int seasonId)
+        public async Task<List<EpisodeEntity>> GetRangeBySeasonIdAsync(int seasonId, CancellationToken ct)
         {
             return await context.Episodes
                 .Where(e => e.SeasonId == seasonId)
-                .ToListAsync();
+                .ToListAsync(ct);
         }
 
-        public async Task AddAsync(EpisodeEntity entity)
+        public async Task AddAsync(EpisodeEntity entity, CancellationToken ct)
         {
             context.Episodes.Add(entity);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
-        public async Task SaveUpdateAsync()
+        public async Task SaveUpdateAsync(CancellationToken ct)
         {
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
-        public async Task UpdateDurationAsync(int id, int duration)
+        public async Task UpdateDurationAsync(int id, int duration, CancellationToken ct)
         {
             await context.Episodes
                 .Where(e => e.Id == id)
                 .ExecuteUpdateAsync(
-                    s => s.SetProperty(m => m.DurationInSeconds, duration));
+                    s => s.SetProperty(m => m.DurationInSeconds, duration), ct);
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
             int affectedRows = await context.Episodes
                .Where(e => e.Id == id)
-               .ExecuteDeleteAsync();
+               .ExecuteDeleteAsync(ct);
 
             return affectedRows > 0;
         }

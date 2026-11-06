@@ -4,11 +4,11 @@ namespace Application.Interfaces.Repositories
 {
     public interface IGenreRepository
     {
-        public Task<GenreEntity?> GetAsync(int id);
-        public Task<List<GenreEntity>> GetRangeAsync();
-        public Task<List<GenreEntity>> GetByNameAsync(List<string> names);
-        public Task AddAsync(GenreEntity entity);
-        public Task SaveUpdateAsync();
-        public Task<bool> DeleteAsync(int id);
+        Task<GenreEntity?> GetAsync(int id, CancellationToken ct);
+        Task<List<GenreEntity>> GetRangeAsync(CancellationToken ct);
+        Task<List<GenreEntity>> GetByNameAsync(List<string> names, CancellationToken ct);
+        Task AddAsync(GenreEntity entity, CancellationToken ct);
+        Task SaveUpdateAsync(CancellationToken ct);
+        Task<bool> DeleteAsync(int id, CancellationToken ct);
     }
 }

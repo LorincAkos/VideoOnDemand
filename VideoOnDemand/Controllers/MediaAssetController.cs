@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.MediaAsset;
 using Application.Interfaces.Services;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -12,16 +13,17 @@ namespace VideoOnDemand.Controllers
     [ApiController]
     public class MediaAssetController(IMediaAssetService mediaAssetService, TranscodeWorkerClient workerClient) : ControllerBase
     {
+        [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpGet]
-        public async Task<ActionResult> GetList()
+        public async Task<ActionResult> GetList(CancellationToken ct)
         {
-            List<MediaAssetListDto> result = await mediaAssetService.GetListAsync();
+            List<MediaAssetListDto> result = await mediaAssetService.GetListAsync(ct);
             return Ok(result);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpPost("{mediaAssetId}")]
-        public async Task<ActionResult> ForcedTranscode(int mediaAssetId)
+        public async Task<ActionResult> ForcedTranscode(int mediaAssetId, CancellationToken ct)
         {
             try
             {
@@ -34,7 +36,7 @@ namespace VideoOnDemand.Controllers
 
                 if (response.StatusCode == System.Net.HttpStatusCode.Accepted)
                 {
-                    int result = await response.Content.ReadFromJsonAsync<int>();
+                    int result = await response.Content.ReadFromJsonAsync<int>(ct);
 
                     return Accepted(result);
                 }
@@ -46,11 +48,11 @@ namespace VideoOnDemand.Controllers
             }
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpDelete("{id}")]
-        public async Task<ActionResult> DeleteFiles(int id)
+        public async Task<ActionResult> DeleteFiles(int id, CancellationToken ct)
         {
-            bool result = await mediaAssetService.DeleteFilesAsync(id);
+            bool result = await mediaAssetService.DeleteFilesAsync(id, ct);
 
             return result ? NoContent() : Conflict("Media asset is queued or being processed.");
         }

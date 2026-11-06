@@ -10,9 +10,9 @@ namespace Application.Services
 {
     internal class MediaAssetService(IMediaAssetRepository mediaAssetRepository, IMediaFileService mediaFileService) : IMediaAssetService
     {
-        public async Task<List<MediaAssetListDto>> GetListAsync()
+        public async Task<List<MediaAssetListDto>> GetListAsync(CancellationToken ct)
         {
-            List<MediaAssetEntity> entities = await mediaAssetRepository.GetRangeAsync();
+            List<MediaAssetEntity> entities = await mediaAssetRepository.GetRangeAsync(ct);
 
             return [.. entities.Select(m => new MediaAssetListDto
             {
@@ -25,14 +25,14 @@ namespace Application.Services
             )];
         }
 
-        public async Task<bool> DeleteFilesAsync(int mediaAssetId)
+        public async Task<bool> DeleteFilesAsync(int mediaAssetId, CancellationToken ct)
         {
-            if (!await mediaAssetRepository.TryMarkAsDeletingAsync(mediaAssetId))
+            if (!await mediaAssetRepository.TryMarkAsDeletingAsync(mediaAssetId, ct))
                 return false;
 
             try
             {
-                var mediaAsset = await mediaAssetRepository.GetAsync(mediaAssetId)
+                MediaAssetEntity mediaAsset = await mediaAssetRepository.GetAsync(mediaAssetId, ct)
                     ?? throw new KeyNotFoundException();
 
                 mediaFileService.DeleteAll(mediaAsset);
@@ -40,21 +40,22 @@ namespace Application.Services
                 mediaAsset.Status = MediaAssetStatus.NoFile;
                 mediaAsset.IsDeleting = false;
 
-                await mediaAssetRepository.UpdateAsync();
+                await mediaAssetRepository.UpdateAsync(ct);
 
                 return true;
             }
             catch
             {
-                await mediaAssetRepository.SetDeletingFalseAsync(mediaAssetId);
+                await mediaAssetRepository.SetDeletingFalseAsync(mediaAssetId, ct);
                 throw;
             }
         }
 
         private static string GetTitle(MediaAssetEntity entity)
-        {
-            return entity.Movie == null ?
-                entity.Episode == null ? "Title fetch error"
+        { 
+            return entity.Movie == null
+                ? entity.Episode == null
+                ? "Title fetch error"
                 : entity.Episode.Season.Series.TitleEntity.Title + "/S" + entity.Episode.Season.SeasonNumber + "/E" + entity.Episode.EpisodeNumber
                 : entity.Movie.TitleEntity.Title;
         }

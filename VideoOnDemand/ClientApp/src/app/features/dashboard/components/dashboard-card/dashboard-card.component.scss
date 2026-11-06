@@ -8,27 +8,23 @@
   height: 100%;
   padding: 26px;
 
-  color: #f3f6fc;
+  color: var(--app-text);
   background:
-    radial-gradient(
-      ellipse at 100% 0%,
-      #71a7ff0c,
-      transparent 65%
-    ),
-    #121b29;
+    radial-gradient(ellipse at 100% 0%, #71a7ff0c, transparent 65%),
+    var(--app-surface);
 
-  border: 1px solid #ffffff12;
+  border: 1px solid var(--app-surface-hover);
   border-radius: 14px;
 
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 180ms ease,
-    box-shadow 180ms ease;
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 
   &:hover,
   &:focus-within {
-    border-color: #71a7ff40;
+    border-color: var(--navbar-brand-icon-border);
     transform: translateY(-3px);
     box-shadow: 0 12px 30px #00000020;
   }
@@ -46,9 +42,9 @@
     height: 46px;
     margin-bottom: 24px;
 
-    color: #a8c8ff;
-    background: #71a7ff0d;
-    border: 1px solid #71a7ff20;
+    color: var(--common-icon-color);
+    background: var(--common-icon-bg);
+    border: 1px solid var(--common-icon-border);
     border-radius: 11px;
 
     font-size: 25px;
@@ -57,7 +53,7 @@
   &--label {
     margin-bottom: 9px;
 
-    color: #e9eff8;
+    color: var(--app-text);
     font-size: 18px;
     font-weight: 600;
     letter-spacing: -0.025em;
@@ -66,7 +62,7 @@
   }
 
   &--sub-text {
-    color: #9baabd;
+    color: var(--app-muted);
     font-size: 13px;
     line-height: 1.8;
     overflow-wrap: anywhere;

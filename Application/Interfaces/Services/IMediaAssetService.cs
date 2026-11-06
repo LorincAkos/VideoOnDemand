@@ -5,7 +5,7 @@ namespace Application.Interfaces.Services
 {
     public interface IMediaAssetService
     {
-        public Task<List<MediaAssetListDto>> GetListAsync();
-        public Task<bool> DeleteFilesAsync(int mediaAssetId);
+        public Task<List<MediaAssetListDto>> GetListAsync(CancellationToken ct);
+        public Task<bool> DeleteFilesAsync(int mediaAssetId, CancellationToken ct);
     }
 }

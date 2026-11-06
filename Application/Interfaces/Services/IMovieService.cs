@@ -6,11 +6,11 @@ namespace Application.Interfaces.Services
 {
     public interface IMovieService
     {
-        public Task<MovieDto?> GetAsync(int id);
-        public Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearchDto);
-        public Task<List<MovieListDto>> GetListAsync(MovieSearchDto movieSearch);
-        public Task AddAsync(MovieAddDto dto);
-        public Task<bool> UpdateAsync(int id, MovieUpdateDto dto);
-        public Task<bool> DeleteAsync(int id);
+        Task<MovieDto?> GetAsync(int id, CancellationToken ct);
+        Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct);
+        Task<List<MovieListDto>> GetListAsync(MovieSearchDto movieSearch, CancellationToken ct);
+        Task AddAsync(MovieAddDto dto, CancellationToken ct);
+        Task<bool> UpdateAsync(int id, MovieUpdateDto dto, CancellationToken ct);
+        Task<bool> DeleteAsync(int id, CancellationToken ct);
     }
 }

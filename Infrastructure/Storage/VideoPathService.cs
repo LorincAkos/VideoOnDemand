@@ -36,7 +36,7 @@ namespace Infrastructure.Storage
                 rootPath, "Raw", type, id.ToString());
         }
 
-        public string GetRawPath(MediaAssetEntity mediaAsset,string extension)
+        public string GetRawPath(MediaAssetEntity mediaAsset, string extension)
         {
             return Path.Combine(
                 GetRawDirectory(mediaAsset),
@@ -45,10 +45,9 @@ namespace Infrastructure.Storage
 
         public string GetHlsDirectory(MediaAssetEntity mediaAsset)
         {
-            var (type, id) = GetMediaLocation(mediaAsset);
+            (string? type, int id) = GetMediaLocation(mediaAsset);
 
-            return Path.Combine(
-                rootPath, "Hls", type, id.ToString());
+            return Path.Combine(rootPath, "Hls", type, id.ToString());
         }
 
         public string GetMasterPlaylistPath(MediaAssetEntity mediaAsset)
@@ -57,6 +56,8 @@ namespace Infrastructure.Storage
                 GetHlsDirectory(mediaAsset),
                 "master.m3u8");
         }
+
+        //private sealed record Abc()
 
         private static (string Type, int Id) GetMediaLocation(MediaAssetEntity mediaAsset)
         {

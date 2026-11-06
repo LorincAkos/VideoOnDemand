@@ -6,11 +6,11 @@ namespace Application.Interfaces.Services
 {
     public interface ISeriesService
     {
-        public Task<SeriesDto?> GetAsync(int id);
-        public Task<PagedResultDto<CatalogDto>> GetRangeAsync(SeriesSearchDto seriesSearchDto);
-        public Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearchDto);
-        public Task AddAsync(SeriesAddDto dto);
-        public Task<bool> UpdateAsync(int id, SeriesUpdateDto dto);
-        public Task<bool> DeleteAsync(int id);
+        Task<SeriesDto?> GetAsync(int id, CancellationToken ct);
+        Task<PagedResultDto<CatalogDto>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct);
+        Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct);
+        Task AddAsync(SeriesAddDto dto, CancellationToken ct);
+        Task<bool> UpdateAsync(int id, SeriesUpdateDto dto, CancellationToken ct);
+        Task<bool> DeleteAsync(int id, CancellationToken ct);
     }
 }

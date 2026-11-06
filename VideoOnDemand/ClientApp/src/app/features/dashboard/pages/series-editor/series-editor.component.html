@@ -27,17 +27,17 @@
 
     <div class="editor-panel__body">
       <div class="form-grid">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Title</mat-label>
           <input matInput formControlName="title">
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Image URL</mat-label>
           <input matInput formControlName="imageUrl">
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline datepicker-icon">
           <mat-label>Release date</mat-label>
 
           <input matInput [matDatepicker]="picker" formControlName="releaseDate">
@@ -47,7 +47,7 @@
           <mat-datepicker #picker panelClass="editor-calendar"></mat-datepicker>
         </mat-form-field>
 
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Highlight type</mat-label>
 
           <mat-select formControlName="highlight" panelClass="editor-select-panel">
@@ -59,7 +59,7 @@
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field appearance="outline" class="form-grid__full">
+        <mat-form-field appearance="outline" class="form-grid__full form-outline">
           <mat-label>Genres</mat-label>
 
           <mat-select formControlName="genreNames" panelClass="editor-select-panel" multiple>
@@ -72,7 +72,7 @@
         </mat-form-field>
       </div>
 
-      <mat-form-field appearance="outline" class="full-width">
+      <mat-form-field appearance="outline" class="full-width form-outline">
         <mat-label>Description</mat-label>
         <textarea matInput rows="4" formControlName="description"></textarea>
       </mat-form-field>
@@ -143,18 +143,18 @@
 
           <div class="editor-panel__body">
             <div class="form-grid form-grid--season">
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="form-outline">
                 <mat-label>Season title</mat-label>
                 <input matInput formControlName="title">
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
+              <mat-form-field appearance="outline" class="form-outline">
                 <mat-label>Season number</mat-label>
                 <input matInput type="number" formControlName="seasonNumber">
               </mat-form-field>
             </div>
 
-            <mat-form-field appearance="outline" class="full-width">
+            <mat-form-field appearance="outline" class="full-width form-outline">
               <mat-label>Season description</mat-label>
               <textarea matInput rows="3" formControlName="description"></textarea>
             </mat-form-field>
@@ -198,19 +198,19 @@
                   </header>
 
                   <div class="form-grid form-grid--episode">
-                    <mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline" class="form-outline">
                       <mat-label>Episode title</mat-label>
                       <input matInput formControlName="title">
                     </mat-form-field>
 
-                    <mat-form-field appearance="outline">
+                    <mat-form-field appearance="outline" class="form-outline">
                       <mat-label>Episode number</mat-label>
                       <input matInput type="number" formControlName="episodeNumber">
                     </mat-form-field>
 
                   </div>
 
-                  <mat-form-field appearance="outline" class="full-width">
+                  <mat-form-field appearance="outline" class="full-width form-outline">
                     <mat-label>Episode description</mat-label>
                     <textarea matInput rows="3" formControlName="description"></textarea>
                   </mat-form-field>

@@ -4,12 +4,12 @@ namespace Application.Interfaces.Repositories
 {
     public interface ISeasonRepository
     {
-        public Task<SeasonEntity?> GetByIdAsync(int id);
-        public Task<List<SeasonEntity>> GetRangeBySeriesIdAsync(int seriesId);
-        public Task AddAsync(SeasonEntity enitty);
-        public Task SaveUpdateAsync();
-        public Task<bool> DeleteAsync(int id);
-        public Task<bool> ExistAsync(int id);
+        Task<SeasonEntity?> GetByIdAsync(int id, CancellationToken ct);
+        Task<List<SeasonEntity>> GetRangeBySeriesIdAsync(int seriesId, CancellationToken ct);
+        Task AddAsync(SeasonEntity enitty, CancellationToken ct);
+        Task SaveUpdateAsync(CancellationToken ct);
+        Task<bool> DeleteAsync(int id, CancellationToken ct);
+        Task<bool> ExistAsync(int id, CancellationToken ct);
 
     }
 }

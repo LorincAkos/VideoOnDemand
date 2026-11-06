@@ -1,19 +1,13 @@
 :host {
-  --upload-surface: #121b29;
-  --upload-border: #ffffff12;
-  --upload-text: #f3f6fc;
-  --upload-muted: #9baabd;
-  --upload-accent: #71a7ff;
-
-  --mdc-linear-progress-active-indicator-color: #71a7ff;
-  --mdc-linear-progress-track-color: #71a7ff18;
+  --mdc-linear-progress-active-indicator-color: var(--app-accent);
+  --mdc-linear-progress-track-color: greenyellow;
 
   display: block;
-  color: var(--upload-text);
+  color: var(--app-text);
 }
 
 .upload-dialog {
-  background: var(--upload-surface);
+  background: var(--app-surface);
 
   *,
   *::before,
@@ -29,13 +23,13 @@
 
   &__header {
     padding: 28px 24px 22px;
-    border-bottom: 1px solid var(--upload-border);
+    border-bottom: 1px solid var(--app-border);
 
     h2 {
       margin: 8px 0;
       padding: 0;
 
-      color: var(--upload-text);
+      color: var(--app-text);
       font-family: inherit;
       font-size: 24px;
       font-weight: 600;
@@ -49,14 +43,14 @@
 
     p {
       margin: 0;
-      color: var(--upload-muted);
+      color: var(--app-muted);
       font-size: 13px;
       line-height: 1.7;
     }
   }
 
   &__eyebrow {
-    color: var(--upload-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -65,7 +59,7 @@
 
   &__content {
     padding: 24px;
-    color: var(--upload-muted);
+    color: var(--app-muted);
   }
 
   &__error {
@@ -95,7 +89,7 @@
     min-height: auto;
     padding: 18px 24px;
 
-    border-top: 1px solid var(--upload-border);
+    border-top: 1px solid var(--app-border);
   }
 }
 
@@ -124,7 +118,7 @@
   }
 
   &:focus-within {
-    outline: 2px solid var(--upload-accent);
+    outline: 2px solid var(--app-accent);
     outline-offset: 4px;
   }
 
@@ -152,7 +146,7 @@
     width: 52px;
     height: 52px;
 
-    color: var(--upload-accent);
+    color: var(--app-accent);
     background: #71a7ff12;
     border: 1px solid #71a7ff20;
     border-radius: 12px;
@@ -170,7 +164,7 @@
   }
 
   &__hint {
-    color: var(--upload-muted);
+    color: var(--app-muted);
     font-size: 12px;
     line-height: 1.6;
   }
@@ -211,7 +205,7 @@
 
   p {
     margin: 10px 0 0;
-    color: var(--upload-muted);
+    color: var(--app-muted);
     font-size: 11px;
     line-height: 1.7;
   }
@@ -239,7 +233,7 @@
     border-color 160ms ease;
 
   &:focus-visible {
-    outline: 2px solid var(--upload-accent);
+    outline: 2px solid var(--app-accent);
     outline-offset: 3px;
   }
 
@@ -251,10 +245,10 @@
 
 .primary-button {
   color: #091426;
-  background: var(--upload-accent);
+  background: var(--app-accent);
 
   &:hover:not(:disabled) {
-    background: #95beff;
+    background: var(--app-accent-hover);
   }
 }
 

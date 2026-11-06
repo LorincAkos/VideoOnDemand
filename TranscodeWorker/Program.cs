@@ -36,7 +36,7 @@ namespace TranscodeWorker
             {
                 ITranscodeJobRepository repository = scope.ServiceProvider.GetRequiredService<ITranscodeJobRepository>();
 
-                int recovered = await repository.RecoverInterruptedJobsAsync();
+                int recovered = await repository.RecoverInterruptedJobsAsync(app.Lifetime.ApplicationStopping);
 
                 app.Logger.LogInformation("Recovered {Count} interrupted transcode jobs.", recovered);
             }
@@ -48,8 +48,7 @@ namespace TranscodeWorker
                     TranscodeJobNotifier notifier,
                     CancellationToken ct) =>
                 {
-                    int? jobId = await repository.QueueForcedAsync(
-                        mediaAssetId, ct);
+                    int? jobId = await repository.QueueForcedAsync(mediaAssetId, ct);
 
                     if (jobId is null)
                         return Results.Conflict();

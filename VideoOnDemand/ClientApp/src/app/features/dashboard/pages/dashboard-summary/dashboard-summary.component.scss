@@ -1,19 +1,19 @@
-.container{
-    padding: 2% 5%;
+.container {
+  padding: 2% 5%;
 }
-.header{
-    color: #f3f6fc;
-      font-size: clamp(28px, 4vw, 38px);
-      font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.2;
-      margin-bottom: 30px;
+.header {
+  color: var(--app-text);
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  margin-bottom: 30px;
 }
-.button-grid{
-    display: grid;
-    grid-template-columns: repeat(3,minmax(0, 1fr));
-    column-gap: 30px;
-    row-gap: 30px;
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 30px;
+  row-gap: 30px;
 }
 
 @media (max-width: 1250px) {

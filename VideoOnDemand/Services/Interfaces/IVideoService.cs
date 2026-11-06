@@ -4,6 +4,6 @@ namespace VideoOnDemand.Services.Interfaces
 {
     public interface IVideoService
     {
-        HlsFileResult GetHlsFile(int mediaAssetId, string? path);
+        HlsFileResult GetHlsFile(int mediaAssetId, string? path, CancellationToken ct);
     }
 }

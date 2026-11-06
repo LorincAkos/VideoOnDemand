@@ -9,7 +9,7 @@ namespace VideoOnDemand.Services
 {
     public class VideoService(IVideoRepository videoRepository,IMediaAssetRepository mediaAssetRepository,IVideoPathService videoPathService) : IVideoService
     {
-        public HlsFileResult GetHlsFile(int mediaAssetId, string? path)
+        public HlsFileResult GetHlsFile(int mediaAssetId, string? path, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(path))
                 path = "master.m3u8";
@@ -23,7 +23,7 @@ namespace VideoOnDemand.Services
             //    };
             //}
 
-            MediaAssetEntity? mediaAsset = mediaAssetRepository.GetAsync(mediaAssetId).Result;
+            MediaAssetEntity? mediaAsset = mediaAssetRepository.GetAsync(mediaAssetId, ct).Result;
             if (mediaAsset is null)
             {
                 return new()

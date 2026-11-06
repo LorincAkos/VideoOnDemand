@@ -1,24 +1,13 @@
 :host {
-  --series-surface: #121b29;
-  --series-border: #ffffff12;
-  --series-text: #f3f6fc;
-  --series-muted: #9baabd;
-  --series-accent: #71a7ff;
-
-  --mat-table-background-color: transparent;
-  --mat-table-header-headline-color: #9baabd;
-  --mat-table-row-item-label-text-color: #dce5f2;
-  --mat-table-row-item-outline-color: #ffffff12;
-
-  --mat-paginator-container-background-color: transparent;
-  --mat-paginator-container-text-color: #9baabd;
-  --mat-paginator-enabled-icon-color: #c8d5e6;
-  --mat-paginator-disabled-icon-color: #ffffff26;
+  // --mat-paginator-container-background-color: transparent;
+  // --mat-paginator-container-text-color: #9baabd;
+  // --mat-paginator-enabled-icon-color: #c8d5e6;
+  // --mat-paginator-disabled-icon-color: #ffffff26;
 
 
   display: block;
   min-height: 100%;
-  color: var(--series-text);
+  color: var(--app-text);
 }
 
 .movie-admin {
@@ -36,7 +25,7 @@
     font-family: inherit;
 
     &:focus-visible {
-      outline: 2px solid var(--series-accent);
+      outline: 2px solid var(--app-accent);
       outline-offset: 3px;
     }
 
@@ -66,7 +55,7 @@
     transition: color 0.2s ease;
 
     &:hover {
-      color: #3185fc;
+      color: var(--app-focus);
       cursor: pointer;
     }
 
@@ -91,14 +80,14 @@
 
     p {
       margin: 0;
-      color: var(--series-muted);
+      color: var(--app-muted);
       font-size: 14px;
       line-height: 1.7;
     }
   }
 
   &__eyebrow {
-    color: var(--series-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -122,14 +111,12 @@
     padding: 0 16px;
     height: 54px;
 
-    background-color: #121c26;
-    border: 1px solid #263440;
+    background-color: var(--field-bg);
+    border: 1px solid var(--field-border);
     border-radius: 8px;
 
-    transition: border-color 0.2s ease;
-
     &:focus-within {
-      border-color: #3185fc;
+      border-color: var(--app-focus);
     }
 
     .material-symbols-outlined {
@@ -172,7 +159,7 @@
     padding: 12px 22px;
 
     color: #091426;
-    background: var(--series-accent);
+    background: var(--app-accent);
     border: 1px solid transparent;
     border-radius: 9px;
 
@@ -191,7 +178,7 @@
     }
 
     &:hover {
-      background: #95beff;
+      background: var(--app-accent-hover);
       transform: translateY(-1px);
       box-shadow: 0 6px 24px #71a7ff20;
     }
@@ -204,7 +191,7 @@
   &__table-card {
     overflow: hidden;
     background: #ffffff02;
-    border: 1px solid var(--series-border);
+    border: 1px solid var(--app-border);
     border-radius: 16px;
   }
 
@@ -242,7 +229,7 @@
 
   &__title {
     max-width: 300px;
-    color: var(--series-text);
+    color: var(--app-text);
     font-size: 14px;
     font-weight: 600;
     line-height: 1.6;
@@ -250,7 +237,7 @@
   }
 
   &__id {
-    color: var(--series-muted);
+    color: var(--app-muted);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
@@ -263,7 +250,7 @@
   }
 
   mat-paginator {
-    border-top: 1px solid var(--series-border);
+    border-top: 1px solid var(--app-border);
   }
 }
 
@@ -295,10 +282,10 @@
   flex-shrink: 0;
   padding-inline: 18px;
   color: #091426;
-  background: var(--series-accent);
+  background: var(--app-accent);
 
   &:hover:not(:disabled) {
-    background: #95beff;
+    background: var(--app-accent-hover);
   }
 }
 
@@ -310,8 +297,8 @@
 
   &:hover:not(:disabled) {
     color: #091426;
-    background: var(--series-accent);
-    border-color: var(--series-accent);
+    background: var(--app-accent);
+    border-color: var(--app-accent);
   }
 }
 
@@ -324,7 +311,7 @@
   border-color: #ffffff14;
 
   &:hover:not(:disabled) {
-    color: var(--series-text);
+    color: var(--app-text);
     background: #ffffff08;
     border-color: #ffffff25;
   }
@@ -353,7 +340,7 @@
 }
 
 .muted {
-  color: var(--series-muted);
+  color: var(--app-muted);
   font-size: 12px;
 }
 
@@ -392,7 +379,7 @@
   gap: 12px;
   padding: 48px 20px;
 
-  color: var(--series-muted);
+  color: var(--app-muted);
   font-size: 13px;
   text-align: center;
 

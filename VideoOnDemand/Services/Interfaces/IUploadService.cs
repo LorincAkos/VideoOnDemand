@@ -4,22 +4,9 @@ namespace VideoOnDemand.Services.Interfaces
 {
     public interface IUploadService
     {
-        public Task<UploadSessionDto> CreateAsync(
-        CreateUploadDto dto,
-        CancellationToken cancellationToken);
-
-        public Task<UploadSessionDto?> GetAsync(
-            int uploadId,
-            CancellationToken cancellationToken);
-
-        public Task UploadChunkAsync(
-            int uploadId,
-            int index,
-            Stream content,
-            CancellationToken cancellationToken);
-
-        public Task<int> CompleteAsync(
-            int uploadId,
-            CancellationToken cancellationToken);
+        Task<UploadSessionDto> CreateAsync(CreateUploadDto dto, CancellationToken ct);
+        Task<UploadSessionDto?> GetAsync(int uploadId, CancellationToken ct);
+        Task UploadChunkAsync(int uploadId, int index, Stream content, CancellationToken ct);
+        Task<int> CompleteAsync(int uploadId, CancellationToken ct);
     }
 }

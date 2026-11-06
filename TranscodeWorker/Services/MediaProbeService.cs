@@ -26,16 +26,16 @@ namespace TranscodeWorker.Services
             double duration = 0;
 
             using var document = JsonDocument.Parse(json);
-            var streams = document.RootElement.GetProperty("streams");
+            JsonElement streams = document.RootElement.GetProperty("streams");
 
-            foreach (var stream in streams.EnumerateArray())
+            foreach (JsonElement stream in streams.EnumerateArray())
             {
                 string type = stream.GetProperty("codec_type").GetString() ?? "";
                 int index = stream.GetProperty("index").GetInt32();
 
                 if (type == "video" && video is null &&
-                    stream.TryGetProperty("width", out var width) &&
-                    stream.TryGetProperty("height", out var height))
+                    stream.TryGetProperty("width", out JsonElement width) &&
+                    stream.TryGetProperty("height", out JsonElement height))
                 {
                     video = new VideoSource(index, width.GetInt32(), height.GetInt32());
                 }
@@ -57,8 +57,8 @@ namespace TranscodeWorker.Services
                 }
             }
 
-            if (document.RootElement.TryGetProperty("format", out var format) &&
-                format.TryGetProperty("duration", out var durationElement))
+            if (document.RootElement.TryGetProperty("format", out JsonElement format) &&
+                format.TryGetProperty("duration", out JsonElement durationElement))
             {
                 double.TryParse(
                     durationElement.GetString(),

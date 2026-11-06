@@ -7,49 +7,35 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class UploadRepository(AppDbContext context) : IUploadRepository
     {
-        public async Task<UploadSessionEntity> AddAsync(
-        UploadSessionEntity session,
-        CancellationToken cancellationToken)
+        public async Task<UploadSessionEntity> AddAsync(UploadSessionEntity session, CancellationToken ct)
         {
             context.UploadSessions.Add(session);
 
-            await context.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(ct);
 
             return session;
         }
 
-        public async Task<UploadSessionEntity?> GetAsync(
-            int uploadId,
-            CancellationToken cancellationToken)
+        public async Task<UploadSessionEntity?> GetAsync(int uploadId, CancellationToken ct)
         {
             return await context.UploadSessions
                 .Include(u => u.Chunks).Include(u => u.MediaAsset)
-                .FirstOrDefaultAsync(
-                    u => u.Id == uploadId,
-                    cancellationToken);
+                .FirstOrDefaultAsync(u => u.Id == uploadId, ct);
         }
 
-        public async Task AddChunkAsync(
-            UploadedChunkEntity chunk,
-            CancellationToken cancellationToken)
+        public async Task AddChunkAsync(UploadedChunkEntity chunk, CancellationToken ct)
         {
             context.UploadedChunks.Add(chunk);
 
-            await context.SaveChangesAsync(cancellationToken);
+            await context.SaveChangesAsync(ct);
         }
 
-        public async Task UpdateStatusAsync(
-            int uploadId,
-            UploadStatus status,
-            CancellationToken cancellationToken)
+        public async Task UpdateStatusAsync(int uploadId, UploadStatus status, CancellationToken ct)
         {
             await context.UploadSessions
                 .Where(x => x.Id == uploadId)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(
-                        x => x.Status,
-                        status),
-                    cancellationToken);
+                .ExecuteUpdateAsync(s => 
+                    s.SetProperty(x => x.Status, status), ct);
         }
     }
 }

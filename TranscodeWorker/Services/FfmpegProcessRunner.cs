@@ -8,10 +8,10 @@ namespace TranscodeWorker.Services
     public class FfmpegProcessRunner
     {
         public async Task<string> RunAsync(
-        string executable,
-        IEnumerable<string> arguments,
-        string? workingDirectory,
-        CancellationToken ct)
+            string executable,
+            IEnumerable<string> arguments,
+            string? workingDirectory,
+            CancellationToken ct)
         {
             using Process process = new()
             {
@@ -22,7 +22,7 @@ namespace TranscodeWorker.Services
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     UseShellExecute = false,
-                    CreateNoWindow = true
+                    CreateNoWindow = true,
                 }
             };
 
@@ -48,7 +48,7 @@ namespace TranscodeWorker.Services
 
                 throw;
             }
-
+            string o = process.StandardOutput.ReadToEnd();
             string output = await outputTask;
             string error = await errorTask;
 

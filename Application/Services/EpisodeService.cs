@@ -7,11 +7,11 @@ namespace Application.Services
 {
     public class EpisodeService(IEpisodeRepository episodeRepository, ISeasonRepository seasonRepository) : IEpisodeService
     {
-        public async Task<EpisodeDto?> GetByIdAsync(int id)
+        public async Task<EpisodeDto?> GetByIdAsync(int id, CancellationToken ct)
         {
-            EpisodeEntity? entity = await episodeRepository.GetByIdAsync(id);
+            EpisodeEntity? entity = await episodeRepository.GetByIdAsync(id, ct);
 
-            if (entity is not null) 
+            if (entity is not null)
             {
                 return new()
                 {
@@ -25,9 +25,9 @@ namespace Application.Services
 
             return null;
         }
-        public async Task<List<EpisodeDto>> GetRangeBySeasonIdAsync(int seasonId)
+        public async Task<List<EpisodeDto>> GetRangeBySeasonIdAsync(int seasonId, CancellationToken ct)
         {
-            List<EpisodeEntity> entities = await episodeRepository.GetRangeBySeasonIdAsync(seasonId);
+            List<EpisodeEntity> entities = await episodeRepository.GetRangeBySeasonIdAsync(seasonId, ct);
 
             return [.. entities.Select(e => new EpisodeDto
             {
@@ -38,9 +38,9 @@ namespace Application.Services
                 DurationInSeconds = e.DurationInSeconds,
             })];
         }
-        public async Task<bool> AddAsync(int seasonId, EpisodeAddDto dto)
+        public async Task<bool> AddAsync(int seasonId, EpisodeAddDto dto, CancellationToken ct)
         {
-            if (!await seasonRepository.ExistAsync(seasonId))
+            if (!await seasonRepository.ExistAsync(seasonId,ct))
             {
                 return false;
             }
@@ -54,13 +54,13 @@ namespace Application.Services
                 MediaAsset = new()
             };
 
-            await episodeRepository.AddAsync(entity);
+            await episodeRepository.AddAsync(entity, ct);
             return true;
         }
 
-        public async Task<bool> UpdateAsync(int id, EpisodeUpdateDto dto)
+        public async Task<bool> UpdateAsync(int id, EpisodeUpdateDto dto, CancellationToken ct)
         {
-            EpisodeEntity? entity = await episodeRepository.GetByIdAsync(id);
+            EpisodeEntity? entity = await episodeRepository.GetByIdAsync(id, ct);
 
             if (entity is null)
             {
@@ -71,12 +71,12 @@ namespace Application.Services
             entity.Description = dto.Description;
             entity.EpisodeNumber = dto.EpisodeNumber;
 
-            await episodeRepository.SaveUpdateAsync();
+            await episodeRepository.SaveUpdateAsync(ct);
             return true;
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            return await episodeRepository.DeleteAsync(id);
+            return await episodeRepository.DeleteAsync(id, ct);
         }
     }
 }

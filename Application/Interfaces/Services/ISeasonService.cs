@@ -4,10 +4,10 @@ namespace Application.Interfaces.Services
 {
     public interface ISeasonService
     {
-        public Task<SeasonDto?> GetByIdAsync(int id);
-        public Task<List<SeasonDto>> GetRangeBySeriesIdAsync(int seriesId);
-        public Task<bool> AddAsync(int seriesId, SeasonAddDto dto);
-        public Task<bool> UpdateAsync(int id, SeasonUpdateDto dto);
-        public Task<bool> DeleteAsync(int id);
+        Task<SeasonDto?> GetByIdAsync(int id, CancellationToken ct);
+        Task<List<SeasonDto>> GetRangeBySeriesIdAsync(int seriesId, CancellationToken ct);
+        Task<bool> AddAsync(int seriesId, SeasonAddDto dto, CancellationToken ct);
+        Task<bool> UpdateAsync(int id, SeasonUpdateDto dto, CancellationToken ct);
+        Task<bool> DeleteAsync(int id, CancellationToken ct);
     }
 }

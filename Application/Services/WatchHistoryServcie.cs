@@ -11,24 +11,16 @@ namespace Application.Services
 {
     public class WatchHistoryServcie(IWatchHistoryRepository watchHistoryRepository) : IWatchHistoryService
     {
-        public async Task<MovieWatchStateDto?> GetMovieStateAsync(
-        int userId,
-        int movieId,
-        CancellationToken cancellationToken)
+        public async Task<MovieWatchStateDto?> GetMovieStateAsync(int userId, int movieId, CancellationToken ct)
         {
-            var titleId = await watchHistoryRepository.GetMovieTitleIdAsync(
-                movieId,
-                cancellationToken);
+            int? titleId = await watchHistoryRepository.GetMovieTitleIdAsync(movieId, ct);
 
             if (titleId is null)
             {
                 return null;
             }
 
-            var state = await watchHistoryRepository.GetStateAsync(
-                userId,
-                titleId.Value,
-                cancellationToken);
+            WatchState? state = await watchHistoryRepository.GetStateAsync(userId, titleId.Value, ct);
 
             return new MovieWatchStateDto
             {
@@ -36,35 +28,20 @@ namespace Application.Services
             };
         }
 
-        public async Task<SeriesWatchStateDto?> GetSeriesStateAsync(
-            int userId,
-            int seriesId,
-            CancellationToken cancellationToken)
+        public async Task<SeriesWatchStateDto?> GetSeriesStateAsync(int userId, int seriesId, CancellationToken ct)
         {
-            var titleId = await watchHistoryRepository.GetSeriesTitleIdAsync(
-                seriesId,
-                cancellationToken);
+            int? titleId = await watchHistoryRepository.GetSeriesTitleIdAsync(seriesId, ct);
 
             if (titleId is null)
             {
                 return null;
             }
 
-            var state = await watchHistoryRepository.GetStateAsync(
-                userId,
-                titleId.Value,
-                cancellationToken);
+            WatchState? state = await watchHistoryRepository.GetStateAsync(userId, titleId.Value, ct);
 
-            var episodes = await watchHistoryRepository.GetEpisodeStatesAsync(
-                userId,
-                seriesId,
-                cancellationToken);
+            List<EpisodeWatchStateDto> episodes = await watchHistoryRepository.GetEpisodeStatesAsync(userId, seriesId, ct);
 
-            var lastWatchedEpisodeId =
-                await watchHistoryRepository.GetLastWatchedEpisodeIdAsync(
-                    userId,
-                    seriesId,
-                    cancellationToken);
+            int? lastWatchedEpisodeId = await watchHistoryRepository.GetLastWatchedEpisodeIdAsync(userId, seriesId, ct);
 
             return new SeriesWatchStateDto
             {
@@ -74,21 +51,12 @@ namespace Application.Services
             };
         }
 
-        public Task<WatchProgressDto?> GetProgressAsync(
-            int userId,
-            int mediaAssetId,
-            CancellationToken cancellationToken)
+        public Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
-            return watchHistoryRepository.GetProgressAsync(
-                userId,
-                mediaAssetId,
-                cancellationToken);
+            return watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
         }
 
-        public Task<PagedResultDto<WatchListItemDto>> GetRangeAsync(
-            int userId,
-            WatchListSearchDto search,
-            CancellationToken cancellationToken)
+        public Task<PagedResultDto<WatchListItemDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
         {
             if (search.State is not WatchState state)
             {
@@ -97,92 +65,57 @@ namespace Application.Services
 
             ValidateState(state);
 
-            if (
-                search.PageIndex < 0 ||
-                search.PageIndex > 1_000_000 ||
-                search.PageSize < 1 ||
-                search.PageSize > 100)
+            if (search.PageIndex < 0
+                || search.PageIndex > 1_000_000
+                || search.PageSize < 1
+                || search.PageSize > 100)
             {
                 throw new ArgumentException("Invalid pagination.");
             }
 
-            return watchHistoryRepository.GetRangeAsync(
-                userId,
-                search,
-                cancellationToken);
+            return watchHistoryRepository.GetRangeAsync(userId, search, ct);
         }
 
-        public async Task<bool> SetMovieStateAsync(
-            int userId,
-            int movieId,
-            WatchState state,
-            CancellationToken cancellationToken)
+        public async Task<bool> SetMovieStateAsync(int userId, int movieId, WatchState state, CancellationToken ct)
         {
             ValidateState(state);
 
-            var titleId = await watchHistoryRepository.GetMovieTitleIdAsync(
-                movieId,
-                cancellationToken);
+            int? titleId = await watchHistoryRepository.GetMovieTitleIdAsync(movieId, ct);
 
             if (titleId is null)
             {
                 return false;
             }
 
-            await watchHistoryRepository.SetStateAsync(
-                userId,
-                titleId.Value,
-                state,
-                cancellationToken);
+            await watchHistoryRepository.SetStateAsync(userId, titleId.Value, state, ct);
 
             return true;
         }
 
-        public async Task<bool> SetSeriesStateAsync(
-            int userId,
-            int seriesId,
-            WatchState state,
-            CancellationToken cancellationToken)
+        public async Task<bool> SetSeriesStateAsync(int userId, int seriesId, WatchState state, CancellationToken ct)
         {
             ValidateState(state);
 
-            var titleId = await watchHistoryRepository.GetSeriesTitleIdAsync(
-                seriesId,
-                cancellationToken);
+            int? titleId = await watchHistoryRepository.GetSeriesTitleIdAsync(seriesId, ct);
 
             if (titleId is null)
             {
                 return false;
             }
 
-            await watchHistoryRepository.SetStateAsync(
-                userId,
-                titleId.Value,
-                state,
-                cancellationToken);
+            await watchHistoryRepository.SetStateAsync(userId, titleId.Value, state, ct);
 
             return true;
         }
 
-        public Task<bool> SaveProgressAsync(
-            int userId,
-            int mediaAssetId,
-            WatchProgressUpdateDto dto,
-            CancellationToken cancellationToken)
+        public Task<bool> SaveProgressAsync(int userId, int mediaAssetId, WatchProgressUpdateDto dto, CancellationToken ct)
         {
-            if (
-                dto.PositionInSeconds is not int position ||
-                position < 0)
+            if (dto.PositionInSeconds is not int position || position < 0)
             {
                 throw new ArgumentException("Invalid playback position.");
             }
 
-            return watchHistoryRepository.SaveProgressAsync(
-                userId,
-                mediaAssetId,
-                position,
-                dto.Ended,
-                cancellationToken);
+            return watchHistoryRepository.SaveProgressAsync(userId, mediaAssetId, position, dto.Ended, ct);
         }
 
         private static void ValidateState(WatchState state)

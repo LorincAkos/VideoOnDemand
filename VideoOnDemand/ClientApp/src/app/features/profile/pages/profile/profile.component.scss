@@ -1,18 +1,7 @@
 :host {
-  --profile-surface: #121b29;
-  --profile-border: #ffffff12;
-  --profile-text: #f3f6fc;
-  --profile-muted: #9baabd;
-  --profile-accent: #71a7ff;
-
-  --mat-paginator-container-background-color: transparent;
-  --mat-paginator-container-text-color: #9baabd;
-  --mat-paginator-enabled-icon-color: #c8d5e6;
-  --mat-paginator-disabled-icon-color: #ffffff26;
-
   display: block;
   min-height: 100%;
-  color: var(--profile-text);
+  color: var(--app-text);
 }
 
 .profile-page {
@@ -37,7 +26,7 @@
     font-family: inherit;
 
     &:focus-visible {
-      outline: 2px solid var(--profile-accent);
+      outline: 2px solid var(--app-accent);
       outline-offset: 4px;
     }
   }
@@ -54,14 +43,14 @@
 
     p {
       margin: 0;
-      color: var(--profile-muted);
+      color: var(--app-muted);
       font-size: 14px;
       line-height: 1.7;
     }
   }
 
   &__eyebrow {
-    color: var(--profile-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -96,9 +85,9 @@
       #71a7ff0c,
       transparent 65%
     ),
-    var(--profile-surface);
+    var(--app-surface);
 
-  border: 1px solid var(--profile-border);
+  border: 1px solid var(--app-border);
   border-radius: 16px;
 
   &__identity {
@@ -139,7 +128,7 @@
   }
 
   &__email {
-    color: var(--profile-muted);
+    color: var(--app-muted);
     font-size: 13px;
     line-height: 1.7;
     overflow-wrap: anywhere;
@@ -188,7 +177,7 @@
   margin-top: 24px;
 
   background: #ffffff02;
-  border: 1px solid var(--profile-border);
+  border: 1px solid var(--app-border);
   border-radius: 16px;
 
   transition: border-color 160ms ease;
@@ -207,7 +196,7 @@
     width: 100%;
     padding: 24px;
 
-    color: var(--profile-text);
+    color: var(--app-text);
     background: transparent;
     border: 0;
 
@@ -222,7 +211,7 @@
     }
 
     &:focus-visible {
-      outline: 2px solid var(--profile-accent);
+      outline: 2px solid var(--app-accent);
       outline-offset: -4px;
     }
   }
@@ -250,7 +239,7 @@
   }
 
   &__description {
-    color: var(--profile-muted);
+    color: var(--app-muted);
     font-size: 12px;
     font-weight: 400;
     line-height: 1.6;
@@ -277,7 +266,7 @@
   }
 
   &__chevron {
-    color: var(--profile-muted);
+    color: var(--app-muted);
 
     transition:
       transform 160ms ease,
@@ -296,17 +285,17 @@
     }
 
     .history-panel__toggle-heading {
-      border-bottom: 1px solid var(--profile-border);
+      border-bottom: 1px solid var(--app-border);
     }
 
     .history-panel__chevron {
-      color: var(--profile-accent);
+      color: var(--app-accent);
       transform: rotate(180deg);
     }
   }
 
   mat-paginator {
-    border-top: 1px solid var(--profile-border);
+    border-top: 1px solid var(--app-border);
   }
 }
 
@@ -316,7 +305,7 @@
 
   color: #b9c8dc;
   background: #ffffff04;
-  border: 1px solid var(--profile-border);
+  border: 1px solid var(--app-border);
   border-radius: 7px;
 
   font-size: 11px;
@@ -383,7 +372,7 @@
 
   p {
     margin: 0;
-    color: var(--profile-muted);
+    color: var(--app-muted);
     font-size: 13px;
     line-height: 1.8;
   }

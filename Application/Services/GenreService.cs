@@ -7,17 +7,17 @@ namespace Application.Services
 {
     public class GenreService(IGenreRepository genreRepository) : IGenreService
     {
-        public async Task<List<GenreDto>> GetRangeAsync()
+        public async Task<List<GenreDto>> GetRangeAsync(CancellationToken ct)
         {
-            List<GenreEntity> genres = await genreRepository.GetRangeAsync();
+            List<GenreEntity> genres = await genreRepository.GetRangeAsync(ct);
 
             return [.. genres.Select(g => new GenreDto { Id = g.Id, Name = g.Name })];
         }
 
-        public async Task<GenreDto?> GetAsync(int id)
+        public async Task<GenreDto?> GetAsync(int id, CancellationToken ct)
         {
-            GenreEntity? entity = await genreRepository.GetAsync(id);
-            if(entity is null)
+            GenreEntity? entity = await genreRepository.GetAsync(id, ct);
+            if (entity is null)
             {
                 return null;
             }
@@ -28,15 +28,15 @@ namespace Application.Services
             };
         }
 
-        public async Task AddAsync(GenreEditDto dto)
+        public async Task AddAsync(GenreEditDto dto, CancellationToken ct)
         {
             GenreEntity entity = new() { Name = dto.Name };
-            await genreRepository.AddAsync(entity);
+            await genreRepository.AddAsync(entity, ct);
         }
 
-        public async Task<bool> UpdateAsync(int id, GenreEditDto dto)
+        public async Task<bool> UpdateAsync(int id, GenreEditDto dto, CancellationToken ct)
         {
-            GenreEntity? entity = await genreRepository.GetAsync(id);
+            GenreEntity? entity = await genreRepository.GetAsync(id, ct);
 
             if (entity is null)
             {
@@ -45,12 +45,12 @@ namespace Application.Services
 
             entity.Name = dto.Name;
 
-            await genreRepository.SaveUpdateAsync();
+            await genreRepository.SaveUpdateAsync(ct);
             return true;
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            return await genreRepository.DeleteAsync(id);
+            return await genreRepository.DeleteAsync(id, ct);
         }
     }
 }

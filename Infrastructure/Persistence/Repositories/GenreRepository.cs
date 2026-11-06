@@ -6,38 +6,38 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class GenreRepository(AppDbContext context) : IGenreRepository
     {
-        public async Task<GenreEntity?> GetAsync(int id)
+        public async Task<GenreEntity?> GetAsync(int id, CancellationToken ct)
         {
             return await context.Genres
-                .FirstOrDefaultAsync(g => g.Id == id);
+                .FirstOrDefaultAsync(g => g.Id == id, ct);
         }
-        public async Task<List<GenreEntity>> GetRangeAsync()
+        public async Task<List<GenreEntity>> GetRangeAsync(CancellationToken ct)
         {
-            return await context.Genres.ToListAsync();
+            return await context.Genres.ToListAsync(ct);
         }
 
-        public async Task<List<GenreEntity>> GetByNameAsync(List<string> names)
+        public async Task<List<GenreEntity>> GetByNameAsync(List<string> names, CancellationToken ct)
         {
             return await context.Genres
                 .Where(g => names.Contains(g.Name))
-                .ToListAsync();
+                .ToListAsync(ct);
         }
 
-        public async Task AddAsync(GenreEntity entity)
+        public async Task AddAsync(GenreEntity entity, CancellationToken ct)
         {
             context.Genres.Add(entity);
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
 
-        public async Task SaveUpdateAsync()
+        public async Task SaveUpdateAsync(CancellationToken ct)
         {
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(ct);
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
             int affectedRows = await context.Genres
                .Where(g => g.Id == id)
-               .ExecuteDeleteAsync();
+               .ExecuteDeleteAsync(ct);
 
             return affectedRows > 0;
         }

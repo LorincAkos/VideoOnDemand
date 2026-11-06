@@ -1,8 +1,10 @@
 ﻿using Application.DTOs.Page;
 using Application.DTOs.WatchHistory;
 using Application.Interfaces.Repositories;
+using Domain.Entities;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -11,48 +13,38 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class WatchHistoryRepository(AppDbContext context) : IWatchHistoryRepository
     {
-        public Task<int?> GetMovieTitleIdAsync(
-        int movieId,
-        CancellationToken cancellationToken)
+        public async Task<int?> GetMovieTitleIdAsync(int movieId, CancellationToken ct)
         {
-            return context.Movies
+            return await context.Movies
                 .AsNoTracking()
                 .Where(movie => movie.Id == movieId)
-                .Select(movie => (int?)movie.TitleId)
-                .SingleOrDefaultAsync(cancellationToken);
+                .Select(movie => movie.TitleId)
+                .SingleOrDefaultAsync(ct);
         }
 
-        public Task<int?> GetSeriesTitleIdAsync(
-            int seriesId,
-            CancellationToken cancellationToken)
+        public async Task<int?> GetSeriesTitleIdAsync(int seriesId, CancellationToken ct)
         {
-            return context.Series
+            return await context.Series
                 .AsNoTracking()
                 .Where(series => series.Id == seriesId)
-                .Select(series => (int?)series.TitleId)
-                .SingleOrDefaultAsync(cancellationToken);
+                .Select(series => series.TitleId)
+                .SingleOrDefaultAsync(ct);
         }
 
-        public Task<WatchState?> GetStateAsync(
-            int userId,
-            int titleId,
-            CancellationToken cancellationToken)
+        public async Task<WatchState?> GetStateAsync(int userId, int titleId, CancellationToken ct)
         {
-            return context.WatchStates
+            return await context.WatchStates
                 .AsNoTracking()
                 .Where(watchState =>
-                    watchState.UserId == userId &&
-                    watchState.TitleId == titleId)
-                .Select(watchState => (WatchState?)watchState.State)
-                .SingleOrDefaultAsync(cancellationToken);
+                    watchState.UserId == userId
+                    && watchState.TitleId == titleId)
+                .Select(watchState => watchState.State)
+                .SingleOrDefaultAsync(ct);
         }
 
-        public async Task<List<EpisodeWatchStateDto>> GetEpisodeStatesAsync(
-            int userId,
-            int seriesId,
-            CancellationToken cancellationToken)
+        public async Task<List<EpisodeWatchStateDto>> GetEpisodeStatesAsync(int userId, int seriesId, CancellationToken ct)
         {
-            var userProgress = context.WatchProgresses
+            IQueryable<WatchProgressEntity> userProgress = context.WatchProgresses
                 .AsNoTracking()
                 .Where(progress => progress.UserId == userId);
 
@@ -83,47 +75,38 @@ namespace Infrastructure.Persistence.Repositories
                             : WatchState.Watching
                 };
 
-            return await query.ToListAsync(cancellationToken);
+            return await query.ToListAsync(ct);
         }
 
-        public Task<int?> GetLastWatchedEpisodeIdAsync(
-            int userId,
-            int seriesId,
-            CancellationToken cancellationToken)
+        public Task<int?> GetLastWatchedEpisodeIdAsync(int userId, int seriesId, CancellationToken ct)
         {
             return context.WatchProgresses
                 .AsNoTracking()
                 .Where(progress =>
-                    progress.UserId == userId &&
-                    progress.MediaAsset.Episode != null &&
-                    progress.MediaAsset.Episode.Season.SeriesId == seriesId)
+                    progress.UserId == userId
+                    && progress.MediaAsset.Episode != null
+                    && progress.MediaAsset.Episode.Season.SeriesId == seriesId)
                 .OrderByDescending(progress => progress.LastWatchedAt)
                 .ThenByDescending(progress => progress.Id)
                 .Select(progress => progress.MediaAsset.EpisodeId)
-                .FirstOrDefaultAsync(cancellationToken);
+                .FirstOrDefaultAsync(ct);
         }
 
-        public async Task<WatchProgressDto?> GetProgressAsync(
-            int userId,
-            int mediaAssetId,
-            CancellationToken cancellationToken)
+        public async Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
             var asset = await context.MediaAssets
                 .AsNoTracking()
                 .Where(asset =>
-                    asset.Id == mediaAssetId &&
-                    !asset.IsDeleting &&
-                    (
-                        asset.Movie != null ||
-                        asset.Episode != null
-                    ))
+                    asset.Id == mediaAssetId
+                    && !asset.IsDeleting
+                    && (asset.Movie != null || asset.Episode != null))
                 .Select(asset => new
                 {
                     DurationInSeconds = asset.Movie != null
                         ? asset.Movie.DurationInSeconds
                         : asset.Episode!.DurationInSeconds
                 })
-                .SingleOrDefaultAsync(cancellationToken);
+                .SingleOrDefaultAsync(ct);
 
             if (asset is null)
             {
@@ -133,14 +116,14 @@ namespace Infrastructure.Persistence.Repositories
             var progress = await context.WatchProgresses
                 .AsNoTracking()
                 .Where(progress =>
-                    progress.UserId == userId &&
-                    progress.MediaAssetId == mediaAssetId)
+                    progress.UserId == userId
+                    && progress.MediaAssetId == mediaAssetId)
                 .Select(progress => new
                 {
                     progress.PositionInSeconds,
                     progress.IsCompleted
                 })
-                .SingleOrDefaultAsync(cancellationToken);
+                .SingleOrDefaultAsync(ct);
 
             var position = 0;
 
@@ -158,10 +141,7 @@ namespace Infrastructure.Persistence.Repositories
             };
         }
 
-        public async Task<PagedResultDto<WatchListItemDto>> GetRangeAsync(
-            int userId,
-            WatchListSearchDto search,
-            CancellationToken cancellationToken)
+        public async Task<PagedResultDto<WatchListItemDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
         {
             var state = search.State!.Value;
 
@@ -169,20 +149,12 @@ namespace Infrastructure.Persistence.Repositories
                 .AsNoTracking()
                 .Include(w => w.Title)
                 .Where(watchState =>
-                    watchState.UserId == userId &&
-                    watchState.State == state &&
-                    (
-                        (
-                            watchState.Title.Type == TitleType.Series &&
-                            watchState.Title.Series != null
-                        ) ||
-                        (
-                            watchState.Title.Type == TitleType.Movie &&
-                            watchState.Title.Movie != null
-                        )
-                    ));
+                    watchState.UserId == userId
+                    && watchState.State == state
+                    && ((watchState.Title.Type == TitleType.Series && watchState.Title.Series != null)
+                        || (watchState.Title.Type == TitleType.Movie && watchState.Title.Movie != null)));
 
-            var totalCount = await query.CountAsync(cancellationToken);
+            var totalCount = await query.CountAsync(ct);
 
             var items = await query
                 .OrderByDescending(watchState => watchState.UpdatedAt)
@@ -203,7 +175,7 @@ namespace Infrastructure.Persistence.Repositories
                     ReleaseDate = watchState.Title.ReleaseDate,
 
                 })
-                .ToListAsync(cancellationToken);
+                .ToListAsync(ct);
 
             return new PagedResultDto<WatchListItemDto>
             {
@@ -212,11 +184,7 @@ namespace Infrastructure.Persistence.Repositories
             };
         }
 
-        public async Task SetStateAsync(
-            int userId,
-            int titleId,
-            WatchState state,
-            CancellationToken cancellationToken)
+        public async Task SetStateAsync(int userId, int titleId, WatchState state, CancellationToken ct)
         {
             var now = DateTime.UtcNow;
 
@@ -239,29 +207,19 @@ namespace Infrastructure.Persistence.Repositories
             DO UPDATE SET
                 "State" = excluded."State",
                 "UpdatedAt" = excluded."UpdatedAt"
-            """, cancellationToken);
+            """, ct);
         }
 
-        public async Task<bool> SaveProgressAsync(
-            int userId,
-            int mediaAssetId,
-            int positionInSeconds,
-            bool ended,
-            CancellationToken cancellationToken)
+        public async Task<bool> SaveProgressAsync(int userId, int mediaAssetId, int positionInSeconds, bool ended, CancellationToken ct)
         {
-            await using var transaction =
-                await context.Database.BeginTransactionAsync(
-                    cancellationToken);
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
             var asset = await context.MediaAssets
                 .AsNoTracking()
                 .Where(asset =>
-                    asset.Id == mediaAssetId &&
-                    !asset.IsDeleting &&
-                    (
-                        asset.Movie != null ||
-                        asset.Episode != null
-                    ))
+                    asset.Id == mediaAssetId
+                    && !asset.IsDeleting
+                    && (asset.Movie != null || asset.Episode != null))
                 .Select(asset => new
                 {
                     TitleId = asset.Movie != null
@@ -274,7 +232,7 @@ namespace Infrastructure.Persistence.Repositories
 
                     IsMovie = asset.Movie != null
                 })
-                .SingleOrDefaultAsync(cancellationToken);
+                .SingleOrDefaultAsync(ct);
 
             if (asset is null)
             {
@@ -312,7 +270,7 @@ namespace Infrastructure.Persistence.Repositories
                     "WatchProgresses"."IsCompleted"
                     OR excluded."IsCompleted",
                 "LastWatchedAt" = excluded."LastWatchedAt"
-            """, cancellationToken);
+            """, ct);
 
             WatchState state;
 
@@ -321,10 +279,10 @@ namespace Infrastructure.Persistence.Repositories
                 bool isCompleted = await context.WatchProgresses
                     .AsNoTracking()
                     .Where(progress =>
-                        progress.UserId == userId &&
-                        progress.MediaAssetId == mediaAssetId)
+                        progress.UserId == userId
+                        && progress.MediaAssetId == mediaAssetId)
                     .Select(progress => progress.IsCompleted)
-                    .SingleAsync(cancellationToken);
+                    .SingleAsync(ct);
 
                 state = asset.IsMovie && isCompleted
                     ? WatchState.Completed
@@ -347,7 +305,7 @@ namespace Infrastructure.Persistence.Repositories
                            p.MediaAssetId == e.MediaAsset.Id &&
                            p.IsCompleted)
                    })
-                   .ToListAsync(cancellationToken);
+                   .ToListAsync(ct);
 
                 state = episodes.Count > 0 && episodes.All(e => e.IsCompleted)
                     ? WatchState.Completed
@@ -377,9 +335,9 @@ namespace Infrastructure.Persistence.Repositories
                 ELSE excluded."State"
             END,
                 "UpdatedAt" = excluded."UpdatedAt"
-            """, cancellationToken);
+            """, ct);
 
-            await transaction.CommitAsync(cancellationToken);
+            await transaction.CommitAsync(ct);
 
             return true;
         }

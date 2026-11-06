@@ -1,5 +1,6 @@
 ﻿using Application.DTOs.Season;
 using Application.Interfaces.Services;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,9 +12,9 @@ namespace VideoOnDemand.Controllers
     {
         [AllowAnonymous]
         [HttpGet("{id}")]
-        public async Task<ActionResult> GetById(int id)
+        public async Task<ActionResult> GetById(int id, CancellationToken ct)
         {
-            SeasonDto? result = await seasonService.GetByIdAsync(id);
+            SeasonDto? result = await seasonService.GetByIdAsync(id, ct);
 
             if (result is null)
             {
@@ -25,19 +26,19 @@ namespace VideoOnDemand.Controllers
 
         [AllowAnonymous]
         [HttpGet("{seriesId}")]
-        public async Task<ActionResult> GetRangeBySeriesId(int seriesId)
+        public async Task<ActionResult> GetRangeBySeriesId(int seriesId, CancellationToken ct)
         {
-            List<SeasonDto> result = await seasonService.GetRangeBySeriesIdAsync(seriesId);
+            List<SeasonDto> result = await seasonService.GetRangeBySeriesIdAsync(seriesId, ct);
 
             return Ok(result);
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpPost("{seriesId}")]
-        public async Task<ActionResult> Add(int seriesId,SeasonAddDto dto)
+        public async Task<ActionResult> Add(int seriesId, SeasonAddDto dto, CancellationToken ct)
         {
-            bool result = await seasonService.AddAsync(seriesId, dto);
-            if (!result) 
+            bool result = await seasonService.AddAsync(seriesId, dto, ct);
+            if (!result)
             {
                 return NotFound();
             }
@@ -45,19 +46,19 @@ namespace VideoOnDemand.Controllers
             return Ok();
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpPut("{id}")]
-        public async Task<ActionResult> Update(int id, [FromBody] SeasonUpdateDto dto)
+        public async Task<ActionResult> Update(int id, [FromBody] SeasonUpdateDto dto, CancellationToken ct)
         {
-            bool result = await seasonService.UpdateAsync(id, dto);
+            bool result = await seasonService.UpdateAsync(id, dto, ct);
             return result ? NoContent() : NotFound();
         }
 
-        [Authorize(Roles = "Admin")]
+        [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpDelete("{id}")]
-        public async Task<ActionResult> Delete(int id)
+        public async Task<ActionResult> Delete(int id, CancellationToken ct)
         {
-            bool result = await seasonService.DeleteAsync(id);
+            bool result = await seasonService.DeleteAsync(id, ct);
             return result ? NoContent() : NotFound();
         }
     }

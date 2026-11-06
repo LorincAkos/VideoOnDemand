@@ -9,11 +9,15 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    public class MovieService(IMovieRepository movieRepository, IGenreRepository genreRepository, IMediaFileService mediaFileService, IMediaAssetRepository mediaAssetRepository) : IMovieService
+    public class MovieService(
+        IMovieRepository movieRepository,
+        IGenreRepository genreRepository,
+        IMediaFileService mediaFileService,
+        IMediaAssetRepository mediaAssetRepository) : IMovieService
     {
-        public async Task<MovieDto?> GetAsync(int id)
+        public async Task<MovieDto?> GetAsync(int id, CancellationToken ct)
         {
-            MovieEntity? entity = await movieRepository.GetByIdAsync(id);
+            MovieEntity? entity = await movieRepository.GetByIdAsync(id, ct);
             if (entity is not null)
             {
                 return new MovieDto
@@ -32,9 +36,9 @@ namespace Application.Services
             return null;
         }
 
-        public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearchDto)
+        public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct)
         {
-            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearchDto);
+            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch, ct);
 
             return new()
             {
@@ -50,9 +54,9 @@ namespace Application.Services
             };
         }
 
-        public async Task<List<MovieListDto>> GetListAsync(MovieSearchDto movieSearch)
+        public async Task<List<MovieListDto>> GetListAsync(MovieSearchDto movieSearch, CancellationToken ct)
         {
-            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch);
+            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch, ct);
 
 
             return [.. entities.Select(m => new MovieListDto
@@ -66,7 +70,7 @@ namespace Application.Services
             })];
         }
 
-        public async Task AddAsync(MovieAddDto dto)
+        public async Task AddAsync(MovieAddDto dto, CancellationToken ct)
         {
             MovieEntity entity = new()
             {
@@ -78,18 +82,18 @@ namespace Application.Services
                     ReleaseDate = dto.ReleaseDate,
                     Type = TitleType.Movie,
                     Highlight = dto.Highlight,
-                    Genres = await genreRepository.GetByNameAsync(dto.GenreNames),
+                    Genres = await genreRepository.GetByNameAsync(dto.GenreNames, ct),
                 },
                 MediaAsset = new() { }
 
             };
 
-            await movieRepository.AddAsync(entity);
+            await movieRepository.AddAsync(entity, ct);
         }
 
-        public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto)
+        public async Task<bool> UpdateAsync(int id, MovieUpdateDto dto, CancellationToken ct)
         {
-            MovieEntity? entity = await movieRepository.GetByIdAsync(id);
+            MovieEntity? entity = await movieRepository.GetByIdAsync(id, ct);
 
             if (entity is null)
             {
@@ -101,36 +105,36 @@ namespace Application.Services
             entity.TitleEntity.ImageUrl = dto.ImageUrl;
             entity.TitleEntity.ReleaseDate = dto.ReleaseDate;
             entity.TitleEntity.Highlight = dto.Highlight;
-            entity.TitleEntity.Genres = await genreRepository.GetByNameAsync(dto.GenreNames);
+            entity.TitleEntity.Genres = await genreRepository.GetByNameAsync(dto.GenreNames, ct);
 
-            await movieRepository.SaveUpdateAsync();
+            await movieRepository.SaveUpdateAsync(ct);
             return true;
         }
-        public async Task<bool> DeleteAsync(int id)
+        public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            MovieEntity movie = await movieRepository.GetByIdAsync(id)
+            MovieEntity movie = await movieRepository.GetByIdAsync(id, ct)
                 ?? throw new KeyNotFoundException();
 
             if (movie.MediaAsset is not null)
             {
-                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(movie.MediaAsset.Id))
+                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(movie.MediaAsset.Id, ct))
                     return false;
 
                 try
                 {
                     mediaFileService.DeleteAll(movie.MediaAsset);
 
-                    return await movieRepository.DeleteAsync(movie.Id);
+                    return await movieRepository.DeleteAsync(movie.Id, ct);
 
                 }
                 catch
                 {
-                    await mediaAssetRepository.SetDeletingFalseAsync(movie.MediaAsset.Id);
+                    await mediaAssetRepository.SetDeletingFalseAsync(movie.MediaAsset.Id, ct);
                     throw;
                 }
             }
 
-            return await movieRepository.DeleteAsync(movie.Id);
+            return await movieRepository.DeleteAsync(movie.Id, ct);
 
         }
     }

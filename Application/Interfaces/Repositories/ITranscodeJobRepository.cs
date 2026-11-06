@@ -5,32 +5,14 @@ namespace Application.Interfaces.Repositories
 {
     public interface ITranscodeJobRepository
     {
-        Task<int?> QueueForcedAsync(
-        int mediaAssetId,
-        CancellationToken cancellationToken);
-
-        Task<int?> ClaimNextForcedAsync(
-            CancellationToken cancellationToken);
-
-        Task<int?> ClaimNextScheduledAsync(
-            CancellationToken cancellationToken);
-
-        Task<ProcessingJobDto?> GetProcessingJobAsync(
-            int jobId,
-            CancellationToken cancellationToken);
-
-        Task CompleteAsync(
-            int jobId,
-            CancellationToken cancellationToken);
-
-        Task FailAsync(
-            int jobId,
-            string errorMessage,
-            CancellationToken cancellationToken);
-
-        Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id);
-        Task<List<TranscodeJobEntity>> GetActivejobsAsync();
-
-        Task<int> RecoverInterruptedJobsAsync();
+        Task<int?> QueueForcedAsync(int mediaAssetId, CancellationToken ct);
+        Task<int?> ClaimNextForcedAsync(CancellationToken ct);
+        Task<int?> ClaimNextScheduledAsync(CancellationToken ct);
+        Task<ProcessingJobDto?> GetProcessingJobAsync(int jobId, CancellationToken ct);
+        Task CompleteAsync(int jobId, CancellationToken ct);
+        Task FailAsync(int jobId, string errorMessage, CancellationToken ct);
+        Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id, CancellationToken ct);
+        Task<List<TranscodeJobEntity>> GetActivejobsAsync(CancellationToken ct);
+        Task<int> RecoverInterruptedJobsAsync(CancellationToken ct);
     }
 }

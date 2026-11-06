@@ -14,18 +14,18 @@ namespace TranscodeWorker.Services
     ILogger<TranscodeService> logger)
     : ITranscodeService
     {
-        public async Task ProcessAsync(int jobId, CancellationToken cancellationToken)
+        public async Task ProcessAsync(int jobId, CancellationToken ct)
         {
             ProcessingJobDto? job = await jobRepository.GetProcessingJobAsync(
                 jobId,
-                cancellationToken);
+                ct);
 
             if (job is null)
             {
                 throw new InvalidOperationException(
                     $"Processing job {jobId} was not found.");
             }
-            MediaAssetEntity? mediaAsset = await mediaAssetRepository.GetAsync(job.MediaAssetId);
+            MediaAssetEntity? mediaAsset = await mediaAssetRepository.GetAsync(job.MediaAssetId, ct);
             if (mediaAsset is null)
             {
                 throw new InvalidOperationException(
@@ -42,11 +42,11 @@ namespace TranscodeWorker.Services
 
                 await hlsTranscodingService.ConvertAsync(
                     mediaAsset,
-                    cancellationToken);
+                    ct);
 
             }
             catch (OperationCanceledException)
-                when (cancellationToken.IsCancellationRequested)
+                when (ct.IsCancellationRequested)
             {
                 try
                 {
@@ -78,13 +78,13 @@ namespace TranscodeWorker.Services
                         "Failed to delete HLS files for asset {AssetId}.",
                         mediaAsset.Id);
                 }
-                await jobRepository.FailAsync(jobId,ex.Message,CancellationToken.None);
+                await jobRepository.FailAsync(jobId, ex.Message, ct);
 
                 throw;
             }
 
-            await jobRepository.CompleteAsync(jobId, cancellationToken);
-            logger.LogInformation("Transcode job {JobId} completed.",jobId);
+            await jobRepository.CompleteAsync(jobId, ct);
+            logger.LogInformation("Transcode job {JobId} completed.", jobId);
         }
     }
 }

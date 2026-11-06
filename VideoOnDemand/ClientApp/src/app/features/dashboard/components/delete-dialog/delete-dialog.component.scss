@@ -1,10 +1,10 @@
 :host {
   display: block;
-  color: #f3f6fc;
+  color: var(--app-text);
 }
 
 .delete-dialog {
-  background: #121b29;
+  background: var(--app-surface);
 
   *,
   *::before,
@@ -19,7 +19,7 @@
       margin: 18px 0 8px;
       padding: 0;
 
-      color: #f3f6fc;
+      color: var(--app-text);
       font-family: inherit;
       font-size: 24px;
       font-weight: 600;
@@ -33,7 +33,7 @@
 
     p {
       margin: 0;
-      color: #9baabd;
+      color: var(--app-muted);
       font-size: 12px;
       line-height: 1.7;
     }
@@ -68,7 +68,7 @@
     min-height: auto;
     padding: 18px 24px;
 
-    border-top: 1px solid #ffffff12;
+    border-top: 1px solid var(--app-surface-hover);
   }
 }
 
@@ -94,7 +94,7 @@
     border-color 160ms ease;
 
   &:focus-visible {
-    outline: 2px solid #71a7ff;
+    outline: 2px solid var(--app-accent);
     outline-offset: 3px;
   }
 

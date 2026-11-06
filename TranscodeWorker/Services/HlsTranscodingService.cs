@@ -1,10 +1,6 @@
 ﻿using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
-using Infrastructure.Storage;
-using System;
-using System.Collections.Generic;
-using System.Text;
 using TranscodeWorker.Models;
 
 namespace TranscodeWorker.Services
@@ -32,13 +28,13 @@ namespace TranscodeWorker.Services
 
             Directory.CreateDirectory(outputPath);
 
-            var renditions = ffmpeg.SelectRenditions(metadata.Video);
+            List<VideoRendition> renditions = FfmpegService.SelectRenditions(metadata.Video);
 
             await ffmpeg.ConvertVideoAsync(
                 inputPath, outputPath, metadata.Video,
                 renditions, ct);
 
-            var audioTracks = await ffmpeg.ConvertAudioAsync(
+            List<HlsAudioTrack> audioTracks = await ffmpeg.ConvertAudioAsync(
                 inputPath, outputPath, metadata.AudioTracks, ct);
 
             await playlist.CreateAsync(
@@ -48,11 +44,11 @@ namespace TranscodeWorker.Services
 
             if (mediaAsset.MovieId is int movieId)
             {
-                await movieRepository.UpdateDurationAsync(movieId, duration);
+                await movieRepository.UpdateDurationAsync(movieId, duration, ct);
             }
-            else if (mediaAsset.EpisodeId is int episodeId) 
+            else if (mediaAsset.EpisodeId is int episodeId)
             {
-                await episodeRepository.UpdateDurationAsync(episodeId,duration);
+                await episodeRepository.UpdateDurationAsync(episodeId, duration, ct);
             }
 
         }

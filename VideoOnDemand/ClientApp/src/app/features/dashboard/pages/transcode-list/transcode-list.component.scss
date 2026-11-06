@@ -1,22 +1,12 @@
 :host {
-  --queue-border: #ffffff12;
-  --queue-text: #f3f6fc;
-  --queue-muted: #9baabd;
-  --queue-accent: #71a7ff;
-
-  --mat-table-background-color: transparent;
-  --mat-table-header-headline-color: #9baabd;
-  --mat-table-row-item-label-text-color: #dce5f2;
-  --mat-table-row-item-outline-color: #ffffff12;
-
-  --mat-paginator-container-background-color: transparent;
-  --mat-paginator-container-text-color: #9baabd;
-  --mat-paginator-enabled-icon-color: #c8d5e6;
-  --mat-paginator-disabled-icon-color: #ffffff26;
+  // --mat-paginator-container-background-color: transparent;
+  // --mat-paginator-container-text-color: #9baabd;
+  // --mat-paginator-enabled-icon-color: #c8d5e6;
+  // --mat-paginator-disabled-icon-color: #ffffff26;
 
   display: block;
   min-height: 100%;
-  color: var(--queue-text);
+  color: var(--app-text);
 }
 
 .queue-admin {
@@ -49,7 +39,7 @@
     transition: color 0.2s ease;
 
     &:hover {
-      color: #3185fc;
+      color: var(--app-focus);
       cursor: pointer;
     }
 
@@ -71,14 +61,14 @@
 
     p {
       margin: 0;
-      color: var(--queue-muted);
+      color: var(--app-muted);
       font-size: 14px;
       line-height: 1.7;
     }
   }
 
   &__eyebrow {
-    color: var(--queue-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -88,7 +78,7 @@
   &__table-card {
     overflow: hidden;
     background: #ffffff02;
-    border: 1px solid var(--queue-border);
+    border: 1px solid var(--app-border);
     border-radius: 16px;
   }
 
@@ -166,7 +156,7 @@
   }
 
   mat-paginator {
-    border-top: 1px solid var(--queue-border);
+    border-top: 1px solid var(--app-border);
   }
 }
 
@@ -188,7 +178,7 @@
   align-items: center;
   gap: 7px;
 
-  color: var(--queue-muted);
+  color: var(--app-muted);
   font-size: 12px;
   white-space: nowrap;
 
@@ -260,12 +250,12 @@
 
   &:hover:not(:disabled) {
     color: #091426;
-    background: var(--queue-accent);
-    border-color: var(--queue-accent);
+    background: var(--app-accent);
+    border-color: var(--app-accent);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--queue-accent);
+    outline: 2px solid var(--app-accent);
     outline-offset: 3px;
   }
 
@@ -281,7 +271,7 @@
   gap: 12px;
   padding: 48px 20px;
 
-  color: var(--queue-muted);
+  color: var(--app-muted);
   font-size: 13px;
   text-align: center;
 

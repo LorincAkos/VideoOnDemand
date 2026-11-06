@@ -14,9 +14,9 @@ namespace TranscodeWorker.Services
         new("480p", 854, 480, 1400, 1498, 2100)
     ];
 
-        public IReadOnlyList<VideoRendition> SelectRenditions(VideoSource source)
+        public static List<VideoRendition> SelectRenditions(VideoSource source)
         {
-            var selected = Ladder.Where(r => r.Width <= source.Width && r.Height <= source.Height).ToList();
+            List<VideoRendition> selected = Ladder.Where(r => r.Width <= source.Width && r.Height <= source.Height).ToList();
             if (selected.Count > 0) return selected;
 
             int width = Math.Max(2, source.Width / 2 * 2);
@@ -25,36 +25,43 @@ namespace TranscodeWorker.Services
         }
 
         public async Task ConvertVideoAsync(string inputPath, string outputPath,
-            VideoSource source, IReadOnlyList<VideoRendition> renditions, CancellationToken ct)
+            VideoSource source, List<VideoRendition> renditions, CancellationToken ct)
         {
             foreach (VideoRendition rendition in renditions)
             {
                 string directory = Path.Combine(outputPath, "video", rendition.Name);
                 Directory.CreateDirectory(directory);
-                string filter = $"scale={rendition.Width}:{rendition.Height}:" +
-                    "force_original_aspect_ratio=decrease," +
-                    $"pad={rendition.Width}:{rendition.Height}:(ow-iw)/2:(oh-ih)/2,setsar=1";
+                string filter = $"scale={rendition.Width}:{rendition.Height}:force_original_aspect_ratio=decrease," +
+                    $"pad={rendition.Width}:{rendition.Height}:(ow-iw)/2:(oh-ih)/2," +
+                    $"setsar=1";
 
                 await runner.RunAsync("ffmpeg",
                 [
                     "-y", "-i", inputPath, "-map", $"0:{source.StreamIndex}", "-an",
                 "-vf", filter,
-                "-c:v", "libx264", "-preset", "veryfast", "-profile:v", "high",
-                "-level:v", "4.1", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264",
+                "-preset", "veryfast",
+                "-profile:v", "high",
+                "-level:v", "4.1",
+                "-pix_fmt", "yuv420p",
                 "-b:v", $"{rendition.BitrateKbps}k",
                 "-maxrate", $"{rendition.MaxRateKbps}k",
                 "-bufsize", $"{rendition.BufferKbps}k",
-                "-sc_threshold", "0", "-force_key_frames", "expr:gte(t,n_forced*6)",
-                "-f", "hls", "-hls_time", "6", "-hls_playlist_type", "vod",
-                "-hls_segment_type", "fmp4", "-hls_flags", "independent_segments",
+                "-sc_threshold", "0",
+                "-force_key_frames", "expr:gte(t,n_forced*6)",
+                "-f", "hls",
+                "-hls_time", "6",
+                "-hls_playlist_type", "vod",
+                "-hls_segment_type", "fmp4",
+                "-hls_flags", "independent_segments",
                 "-hls_fmp4_init_filename", "init.mp4",
                 "-hls_segment_filename", "segment_%05d.m4s", "index.m3u8"
                 ], directory, ct);
             }
         }
 
-        public async Task<IReadOnlyList<HlsAudioTrack>> ConvertAudioAsync(string inputPath,
-            string outputPath, IReadOnlyList<AudioSource> audioSources, CancellationToken ct)
+        public async Task<List<HlsAudioTrack>> ConvertAudioAsync(string inputPath,
+            string outputPath, List<AudioSource> audioSources, CancellationToken ct)
         {
             var result = new List<HlsAudioTrack>();
             for (int i = 0; i < audioSources.Count; i++)

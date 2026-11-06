@@ -24,10 +24,8 @@ namespace TranscodeWorker.Workers
             {
                 while (!stoppingToken.IsCancellationRequested)
                 {
-                    // Check for pending jobs on startup and after wake-ups.
                     await StartAvailableJobsAsync(stoppingToken);
 
-                    // Wake on notification or after 60 seconds.
                     await notifier.WaitAsync(stoppingToken);
                 }
             }
@@ -38,49 +36,42 @@ namespace TranscodeWorker.Workers
             }
             finally
             {
-                // Wait for tracked jobs to finish their shutdown cleanup.
                 await Task.WhenAll(runningJobs.Values);
             }
         }
 
         private async Task StartAvailableJobsAsync(
-            CancellationToken cancellationToken)
+            CancellationToken ct)
         {
             while (runningJobs.Count < MaxParallelJobs)
             {
                 int? jobId;
 
-                // Create a scope for the repository operation.
-                using (var scope = scopeFactory.CreateScope())
+                using (IServiceScope scope = scopeFactory.CreateScope())
                 {
-                    var repository = scope.ServiceProvider
-                        .GetRequiredService<ITranscodeJobRepository>();
+                    ITranscodeJobRepository repository = scope.ServiceProvider.GetRequiredService<ITranscodeJobRepository>();
 
-                    // Atomically claim the oldest Pending forced job.
-                    jobId = await repository.ClaimNextForcedAsync(
-                        cancellationToken);
+                    jobId = await repository.ClaimNextForcedAsync(ct);
                 }
 
                 if (jobId is null)
                     return;
 
-                // Register the task BEFORE starting the conversion.
-                var completion = new TaskCompletionSource(
-                    TaskCreationOptions.RunContinuationsAsynchronously);
+                TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
                 runningJobs[jobId.Value] = completion.Task;
 
                 _ = ExecuteTrackedJobAsync(
                     jobId.Value,
                     completion,
-                    cancellationToken);
+                    ct);
             }
         }
 
         private async Task ExecuteTrackedJobAsync(
             int jobId,
             TaskCompletionSource completion,
-            CancellationToken cancellationToken)
+            CancellationToken ct)
         {
             try
             {
@@ -95,14 +86,14 @@ namespace TranscodeWorker.Workers
 
                 await transcodeService.ProcessAsync(
                     jobId,
-                    cancellationToken);
+                    ct);
 
                 logger.LogInformation(
                     "Forced transcode job {JobId} completed.",
                     jobId);
             }
             catch (OperationCanceledException)
-                when (cancellationToken.IsCancellationRequested)
+                when (ct.IsCancellationRequested)
             {
                 logger.LogInformation(
                     "Forced transcode job {JobId} cancelled during shutdown.",
@@ -114,19 +105,13 @@ namespace TranscodeWorker.Workers
                     ex,
                     "Forced transcode job {JobId} failed.",
                     jobId);
-
-                // TranscodeService is responsible for persisting
-                // the Failed status in the database.
             }
             finally
             {
-                // Release the processing slot.
                 runningJobs.TryRemove(jobId, out _);
 
-                // Signal completion for graceful shutdown.
                 completion.TrySetResult();
 
-                // Immediately check for another pending job.
                 notifier.Notify();
             }
         }

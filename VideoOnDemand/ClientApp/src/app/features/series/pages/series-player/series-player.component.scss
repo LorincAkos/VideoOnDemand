@@ -1,14 +1,7 @@
 :host {
-  --player-surface: #121b29;
-  --player-surface-hover: #182437;
-  --player-border: #ffffff12;
-  --player-text: #f3f6fc;
-  --player-muted: #9baabd;
-  --player-accent: #71a7ff;
-
   display: block;
   min-height: 100%;
-  color: var(--player-text);
+  color: var(--app-text);
 }
 
 .series-player {
@@ -27,7 +20,7 @@
     font-family: inherit;
 
     &:focus-visible {
-      outline: 2px solid var(--player-accent);
+      outline: 2px solid var(--app-accent);
       outline-offset: 3px;
     }
   }
@@ -45,7 +38,7 @@
     padding: 6px 0;
     margin-bottom: 24px;
 
-    color: var(--player-muted);
+    color: var(--app-muted);
     background: transparent;
     border: 0;
 
@@ -53,7 +46,7 @@
     cursor: pointer;
 
     &:hover {
-      color: var(--player-accent);
+      color: var(--app-accent);
     }
   }
 
@@ -75,13 +68,13 @@
       gap: 10px;
       margin: 0;
 
-      color: var(--player-muted);
+      color: var(--app-muted);
       font-size: 13px;
     }
   }
 
   &__eyebrow {
-    color: var(--player-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.15em;
@@ -122,8 +115,8 @@
 .player-card {
   overflow: hidden;
 
-  background: var(--player-surface);
-  border: 1px solid var(--player-border);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
   border-radius: 14px;
   box-shadow: 0 20px 60px #00000025;
 
@@ -144,7 +137,7 @@
     color-scheme: dark;
 
     &:focus-visible {
-      outline: 2px solid var(--player-accent);
+      outline: 2px solid var(--app-accent);
       outline-offset: -3px;
     }
 
@@ -173,7 +166,7 @@
 
     color: #bdd1ee;
     background: #ffffff03;
-    border: 1px solid var(--player-border);
+    border: 1px solid var(--app-border);
     border-radius: 10px;
 
     text-align: left;
@@ -207,7 +200,7 @@
   }
 
   &__label {
-    color: var(--player-accent);
+    color: var(--app-accent);
     font-size: 11px;
     font-weight: 600;
   }
@@ -236,7 +229,7 @@
     max-width: 850px;
     margin: 0;
 
-    color: var(--player-muted);
+    color: var(--app-muted);
     font-size: 14px;
     line-height: 1.85;
     overflow-wrap: anywhere;
@@ -249,12 +242,12 @@
   overflow: hidden;
 
   background: #ffffff02;
-  border: 1px solid var(--player-border);
+  border: 1px solid var(--app-border);
   border-radius: 14px;
 
   &__header {
     padding: 20px 18px;
-    border-bottom: 1px solid var(--player-border);
+    border-bottom: 1px solid var(--app-border);
   }
 
   &__heading {
@@ -272,7 +265,7 @@
     }
 
     > span {
-      color: var(--player-muted);
+      color: var(--app-muted);
       font-size: 11px;
     }
   }
@@ -280,7 +273,7 @@
   &__select-label {
     display: block;
     margin-bottom: 8px;
-    color: var(--player-muted);
+    color: var(--app-muted);
     font-size: 11px;
   }
 
@@ -294,7 +287,7 @@
 
       appearance: none;
       color: #dce5f2;
-      background: var(--player-surface);
+      background: var(--app-surface);
       border: 1px solid #ffffff18;
       border-radius: 8px;
 
@@ -314,7 +307,7 @@
       top: 50%;
       right: 10px;
       transform: translateY(-50%);
-      color: var(--player-muted);
+      color: var(--app-muted);
       pointer-events: none;
     }
   }
@@ -334,7 +327,7 @@
 
   &__empty {
     padding: 36px 18px;
-    color: var(--player-muted);
+    color: var(--app-muted);
     font-size: 13px;
     line-height: 1.7;
     text-align: center;
@@ -348,7 +341,7 @@
   width: 100%;
   padding: 14px 10px;
 
-  color: var(--player-text);
+  color: var(--app-text);
   background: transparent;
   border: 1px solid transparent;
   border-radius: 9px;
@@ -361,8 +354,8 @@
     border-color 160ms ease;
 
   &:hover {
-    background: var(--player-surface);
-    border-color: var(--player-border);
+    background: var(--app-surface);
+    border-color: var(--app-border);
   }
 
   &--active {
@@ -375,7 +368,7 @@
     }
 
     .episode-item__number {
-      color: var(--player-accent);
+      color: var(--app-accent);
       background: #71a7ff14;
     }
 
@@ -426,13 +419,13 @@
     flex-wrap: wrap;
     gap: 6px;
 
-    color: var(--player-muted);
+    color: var(--app-muted);
     font-size: 10px;
     line-height: 1.5;
   }
 
   &__playing {
-    color: var(--player-accent);
+    color: var(--app-accent);
     font-size: 10px;
     font-weight: 600;
   }
