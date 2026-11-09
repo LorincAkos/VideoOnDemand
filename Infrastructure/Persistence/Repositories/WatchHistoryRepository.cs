@@ -3,11 +3,9 @@ using Application.DTOs.WatchHistory;
 using Application.Interfaces.Repositories;
 using Domain.Entities;
 using Domain.Enums;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Infrastructure.Persistence.Repositories
 {
@@ -42,40 +40,74 @@ namespace Infrastructure.Persistence.Repositories
                 .SingleOrDefaultAsync(ct);
         }
 
-        public async Task<List<EpisodeWatchStateDto>> GetEpisodeStatesAsync(int userId, int seriesId, CancellationToken ct)
+        public async Task<Dictionary<int, WatchState?>> GetEpisodeStatesAsync(int userId, int seriesId, CancellationToken ct)
         {
-            IQueryable<WatchProgressEntity> userProgress = context.WatchProgresses
+            //IQueryable<WatchProgressEntity> userProgress = context.WatchProgresses
+            //    .AsNoTracking()
+            //    .Where(progress => progress.UserId == userId);
+
+            //var query =
+            //    from episode in context.Episodes.AsNoTracking()
+            //    where episode.Season.SeriesId == seriesId
+
+            //    join progress in userProgress
+            //        on (int?)episode.Id
+            //        equals progress.MediaAsset.EpisodeId
+            //        into progressGroup
+
+            //    from progress in progressGroup.DefaultIfEmpty()
+
+            //    orderby
+            //        episode.Season.SeasonNumber,
+            //        episode.EpisodeNumber,
+            //        episode.Id
+
+            //    select new EpisodeWatchStateDto
+            //    {
+            //        EpisodeId = episode.Id,
+
+            //        State = progress == null
+            //            ? (WatchState?)null
+            //            : progress.IsCompleted
+            //                ? WatchState.Completed
+            //                : WatchState.Watching
+            //    };
+
+            //return await query.ToListAsync(ct);
+
+            //var query = context.MediaAssets
+            //    .AsNoTracking().Where(m => m.EpisodeId != null);
+
+            //return await query.Where(m => m.Episode.Season.SeriesId == seriesId)
+            //    .Select(m => new
+            //    {
+            //        EpisodeId = m.EpisodeId.Value,
+            //        State = m.WatchProgress
+            //            .Where(p => p.UserId == userId)
+            //            .Select(p => (WatchState?)(p.IsCompleted ? WatchState.Completed : WatchState.Watching))
+            //            .FirstOrDefault()
+            //    })
+            //    .ToDictionaryAsync(
+            //        item => item.EpisodeId,
+            //        item => item.State,
+            //        ct);
+
+            return await context.Episodes
                 .AsNoTracking()
-                .Where(progress => progress.UserId == userId);
-
-            var query =
-                from episode in context.Episodes.AsNoTracking()
-                where episode.Season.SeriesId == seriesId
-
-                join progress in userProgress
-                    on (int?)episode.Id
-                    equals progress.MediaAsset.EpisodeId
-                    into progressGroup
-
-                from progress in progressGroup.DefaultIfEmpty()
-
-                orderby
-                    episode.Season.SeasonNumber,
-                    episode.EpisodeNumber,
-                    episode.Id
-
-                select new EpisodeWatchStateDto
+                .Where(e => e.Season.SeriesId == seriesId)
+                .Select(e => new
                 {
-                    EpisodeId = episode.Id,
+                    EpisodeId = e.Id,
+                    State = e.MediaAsset.WatchProgress
+                        .Where(p => p.UserId == userId)
+                        .Select(p => (WatchState?)(p.IsCompleted ? WatchState.Completed : WatchState.Watching))
+                        .FirstOrDefault()
+                })
+                .ToDictionaryAsync(
+                    item => item.EpisodeId,
+                    item => item.State,
+                    ct);
 
-                    State = progress == null
-                        ? (WatchState?)null
-                        : progress.IsCompleted
-                            ? WatchState.Completed
-                            : WatchState.Watching
-                };
-
-            return await query.ToListAsync(ct);
         }
 
         public Task<int?> GetLastWatchedEpisodeIdAsync(int userId, int seriesId, CancellationToken ct)
@@ -92,122 +124,115 @@ namespace Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(ct);
         }
 
-        public async Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
+        public async Task<(int Position, int Duration)?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
-            var asset = await context.MediaAssets
-                .AsNoTracking()
-                .Where(asset =>
-                    asset.Id == mediaAssetId
-                    && !asset.IsDeleting
-                    && (asset.Movie != null || asset.Episode != null))
-                .Select(asset => new
-                {
-                    DurationInSeconds = asset.Movie != null
-                        ? asset.Movie.DurationInSeconds
-                        : asset.Episode!.DurationInSeconds
-                })
-                .SingleOrDefaultAsync(ct);
+            var data = await context.MediaAssets
+            .AsNoTracking()
+            .Where(asset =>
+                asset.Id == mediaAssetId &&
+                !asset.IsDeleting &&
+                (asset.Movie != null || asset.Episode != null))
+            .Select(asset => new
+            {
+                Duration = asset.Movie != null
+                    ? asset.Movie.DurationInSeconds
+                    : asset.Episode!.DurationInSeconds,
 
-            if (asset is null)
+                Position = asset.WatchProgress
+                    .Where(progress => progress.UserId == userId)
+                    .Select(progress => (int?)progress.PositionInSeconds)
+                    .SingleOrDefault()
+            })
+            .SingleOrDefaultAsync(ct);
+
+            if (data is null || data.Duration is null)
             {
                 return null;
             }
 
-            var progress = await context.WatchProgresses
-                .AsNoTracking()
-                .Where(progress =>
-                    progress.UserId == userId
-                    && progress.MediaAssetId == mediaAssetId)
-                .Select(progress => new
-                {
-                    progress.PositionInSeconds,
-                    progress.IsCompleted
-                })
-                .SingleOrDefaultAsync(ct);
-
-            var position = 0;
-
-            if (progress is not null)
-            {
-                position = Math.Clamp(
-                    progress.PositionInSeconds,
-                    0,
-                    Math.Max(0, asset.DurationInSeconds ?? 0));
-            }
-
-            return new WatchProgressDto
-            {
-                PositionInSeconds = position
-            };
+            return (data.Position ?? 0, data.Duration.Value);
         }
 
-        public async Task<PagedResultDto<WatchListItemDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
+        public async Task<(List<WatchStateEntity> Items,int TotalCount)> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
         {
-            var state = search.State!.Value;
-
-            var query = context.WatchStates
+            IQueryable<WatchStateEntity> query = context.WatchStates
                 .AsNoTracking()
                 .Include(w => w.Title)
                 .Where(watchState =>
                     watchState.UserId == userId
-                    && watchState.State == state
+                    && watchState.State == search.State
                     && ((watchState.Title.Type == TitleType.Series && watchState.Title.Series != null)
                         || (watchState.Title.Type == TitleType.Movie && watchState.Title.Movie != null)));
 
-            var totalCount = await query.CountAsync(ct);
+            int totalCount = await query.CountAsync(ct);
 
-            var items = await query
+            List<WatchStateEntity> items = await query
+                .Include(w => w.Title)
+                .Include(w => w.Title.Series)
+                .Include(w => w.Title.Movie)
                 .OrderByDescending(watchState => watchState.UpdatedAt)
                 .ThenByDescending(watchState => watchState.Id)
                 .Skip(search.PageIndex * search.PageSize)
                 .Take(search.PageSize)
-                .Select(watchState => new WatchListItemDto
-                {
-                    Id = watchState.Title.Type == TitleType.Series
-                        ? watchState.Title.Series.Id
-                        : watchState.Title.Movie.Id,
-
-                    Type = watchState.Title.Type,
-
-                    Title = watchState.Title.Title,
-
-                    ImageUrl = watchState.Title.ImageUrl,
-                    ReleaseDate = watchState.Title.ReleaseDate,
-
-                })
                 .ToListAsync(ct);
 
-            return new PagedResultDto<WatchListItemDto>
-            {
-                Items = items,
-                TotalCount = totalCount
-            };
+            return (items, totalCount);
         }
 
         public async Task SetStateAsync(int userId, int titleId, WatchState state, CancellationToken ct)
         {
             var now = DateTime.UtcNow;
 
-            await context.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO "WatchStates"
-                (
-                    "UserId",
-                    "TitleId",
-                    "State",
-                    "UpdatedAt"
-                )
-            VALUES
-                (
-                    {userId},
-                    {titleId},
-                    {(int)state},
-                    {now}
-                )
-            ON CONFLICT ("UserId", "TitleId")
-            DO UPDATE SET
-                "State" = excluded."State",
-                "UpdatedAt" = excluded."UpdatedAt"
-            """, ct);
+            await SaveWatchStateAsync(userId, titleId, state, now, ct);
+
+            //int updated = await context.WatchStates
+            //.Where(item =>
+            //    item.UserId == userId &&
+            //    item.TitleId == titleId)
+            //.ExecuteUpdateAsync(setters => setters
+            //    .SetProperty(item => item.State, state)
+            //    .SetProperty(item => item.UpdatedAt, now), ct);
+
+            //if (updated > 0)
+            //{
+            //    return;
+            //}
+
+            //WatchStateEntity entity = new()
+            //{
+            //    UserId = userId,
+            //    TitleId = titleId,
+            //    State = state,
+            //    UpdatedAt = now
+            //};
+
+            //context.WatchStates.Add(entity);
+
+            //try
+            //{
+            //    await context.SaveChangesAsync(ct);
+            //}
+            //catch (DbUpdateException exception)
+            //    when (exception.InnerException is SqliteException
+            //    {
+            //        SqliteExtendedErrorCode: 2067
+            //    })
+            //{
+            //    context.Entry(entity).State = EntityState.Detached;
+
+            //    updated = await context.WatchStates
+            //        .Where(item =>
+            //            item.UserId == userId &&
+            //            item.TitleId == titleId)
+            //        .ExecuteUpdateAsync(setters => setters
+            //            .SetProperty(item => item.State, state)
+            //            .SetProperty(item => item.UpdatedAt, now), ct);
+
+            //    if (updated == 0)
+            //    {
+            //        throw;
+            //    }
+            //}
         }
 
         public async Task<bool> SaveProgressAsync(int userId, int mediaAssetId, int positionInSeconds, bool ended, CancellationToken ct)
@@ -234,112 +259,99 @@ namespace Infrastructure.Persistence.Repositories
                 })
                 .SingleOrDefaultAsync(ct);
 
-            if (asset is null)
+            if (asset is null || asset.DurationInSeconds is null)
             {
                 return false;
             }
 
-            var position = Math.Clamp(
+            int position = Math.Clamp(
                 positionInSeconds,
                 0,
-                Math.Max(0, asset.DurationInSeconds ?? 0));
+                Math.Max(0, asset.DurationInSeconds.Value));
 
-            var now = DateTime.UtcNow;
+            DateTime now = DateTime.UtcNow;
 
-            await context.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO "WatchProgresses"
-                (
-                    "UserId",
-                    "MediaAssetId",
-                    "PositionInSeconds",
-                    "IsCompleted",
-                    "LastWatchedAt"
-                )
-            VALUES
-                (
-                    {userId},
-                    {mediaAssetId},
-                    {position},
-                    {ended},
-                    {now}
-                )
-            ON CONFLICT ("UserId", "MediaAssetId")
-            DO UPDATE SET
-                "PositionInSeconds" = excluded."PositionInSeconds",
-                "IsCompleted" =
-                    "WatchProgresses"."IsCompleted"
-                    OR excluded."IsCompleted",
-                "LastWatchedAt" = excluded."LastWatchedAt"
-            """, ct);
+            await SaveWatchProgressAsync(userId, mediaAssetId, position, ended, now, ct);
 
-            WatchState state;
+            WatchState state = asset.IsMovie 
+                ? await GetCurrentMovieStateAsync(userId, mediaAssetId, ct) 
+                : await GetCurrentSeriesStateAsync(userId, asset.TitleId, ct);
 
-            if (asset.IsMovie)
-            {
-                bool isCompleted = await context.WatchProgresses
-                    .AsNoTracking()
-                    .Where(progress =>
-                        progress.UserId == userId
-                        && progress.MediaAssetId == mediaAssetId)
-                    .Select(progress => progress.IsCompleted)
-                    .SingleAsync(ct);
-
-                state = asset.IsMovie && isCompleted
-                    ? WatchState.Completed
-                    : WatchState.Watching;
-            }
-            else
-            {
-                var episodes = await context.Episodes
-                   .AsNoTracking()
-                   .Where(e => e.Season.Series.TitleId == asset.TitleId &&
-                        e.MediaAsset.Status == MediaAssetStatus.Ready)
-                   .Select(e => new
-                   {
-                       HasProgress = context.WatchProgresses.Any(p =>
-                           p.UserId == userId &&
-                           p.MediaAssetId == e.MediaAsset.Id),
-
-                       IsCompleted = context.WatchProgresses.Any(p =>
-                           p.UserId == userId &&
-                           p.MediaAssetId == e.MediaAsset.Id &&
-                           p.IsCompleted)
-                   })
-                   .ToListAsync(ct);
-
-                state = episodes.Count > 0 && episodes.All(e => e.IsCompleted)
-                    ? WatchState.Completed
-                    : WatchState.Watching;
-            }
-
-            await context.Database.ExecuteSqlInterpolatedAsync($"""
-            INSERT INTO "WatchStates"
-                (
-                    "UserId",
-                    "TitleId",
-                    "State",
-                    "UpdatedAt"
-                )
-            VALUES
-                (
-                    {userId},
-                    {asset.TitleId},
-                    {(int)state},
-                    {now}
-                )
-            ON CONFLICT ("UserId", "TitleId")
-            DO UPDATE SET
-                "State" = CASE
-                WHEN {asset.IsMovie} AND "WatchStates"."State" = {(int)WatchState.Completed}
-                    THEN {(int)WatchState.Completed}
-                ELSE excluded."State"
-            END,
-                "UpdatedAt" = excluded."UpdatedAt"
-            """, ct);
+            await SaveWatchStateAsync(userId, asset.TitleId, state, now, ct);
 
             await transaction.CommitAsync(ct);
 
             return true;
+        }
+
+        private async Task<WatchState> GetCurrentMovieStateAsync(
+            int userId,
+            int mediaAssetId,
+            CancellationToken ct)
+        {
+            bool isCompleted = await context.WatchProgresses
+                .Where(progress =>
+                    progress.UserId == userId &&
+                    progress.MediaAssetId == mediaAssetId)
+                .Select(progress => progress.IsCompleted)
+                .SingleAsync(ct);
+
+            return isCompleted
+                ? WatchState.Completed
+                : WatchState.Watching;
+        }
+
+        private async Task<WatchState> GetCurrentSeriesStateAsync(
+            int userId,
+            int titleId,
+            CancellationToken ct)
+                {
+                    IQueryable<EpisodeEntity> readyEpisodes = context.Episodes
+                        .Where(episode =>
+                            episode.Season.Series.TitleId == titleId &&
+                            episode.MediaAsset.Status == MediaAssetStatus.Ready);
+
+                    bool hasEpisodes = await readyEpisodes.AnyAsync(ct);
+
+                    if (!hasEpisodes)
+                    {
+                        return WatchState.Watching;
+                    }
+
+                    bool hasIncompleteEpisodes = await readyEpisodes
+                        .AnyAsync(episode =>
+                            !episode.MediaAsset.WatchProgress.Any(progress =>
+                                progress.UserId == userId &&
+                                progress.IsCompleted), ct);
+
+                    return hasIncompleteEpisodes
+                        ? WatchState.Watching
+                        : WatchState.Completed;
+        }
+
+        private async Task SaveWatchStateAsync(int userId, int titleId, WatchState state, DateTime now, CancellationToken ct)
+        {
+            await context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "WatchStates" ("UserId", "TitleId", "State", "UpdatedAt")
+            VALUES ({userId}, {titleId}, {(int)state}, {now})
+            ON CONFLICT ("UserId", "TitleId")
+            DO UPDATE SET
+                "State" = excluded."State",
+                "UpdatedAt" = excluded."UpdatedAt"
+            """, ct);
+        }
+
+        private async Task SaveWatchProgressAsync(int userId, int mediaAssetId, int position, bool ended, DateTime now, CancellationToken ct)
+        {
+            await context.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "WatchProgresses" ("UserId", "MediaAssetId", "PositionInSeconds", "IsCompleted", "LastWatchedAt")
+            VALUES ({userId}, {mediaAssetId}, {position}, {ended}, {now})
+            ON CONFLICT ("UserId", "MediaAssetId")
+            DO UPDATE SET
+                "PositionInSeconds" = excluded."PositionInSeconds",
+                "IsCompleted" = excluded."IsCompleted",
+                "LastWatchedAt" = excluded."LastWatchedAt"
+            """, ct);
         }
     }
 }

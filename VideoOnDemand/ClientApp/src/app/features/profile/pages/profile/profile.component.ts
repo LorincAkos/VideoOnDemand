@@ -3,10 +3,10 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../../../core/services/auth.service';
-import { WatchListItemDto } from '../../../../shared/dto/watchHistory/WatchListItemDto';
 import { WatchState } from '../../../../shared/enums/WatchState';
 import { WatchHistoryService } from '../../../../core/api/watch-history.service';
 import { ItemCardComponent } from '../../../../shared/components/item-card/item-card.component';
+import { CatalogDto } from '../../../../shared/dto/catalog/CatalogDto';
 
 @Component({
   selector: 'app-profile',
@@ -28,7 +28,7 @@ export class ProfileComponent implements OnInit {
 
   isLoggingOut = false;
   errorMessage = '';
-  items: WatchListItemDto[] = [];
+  items: CatalogDto[] = [];
   totalCount = 0;
   WatchState = WatchState
 

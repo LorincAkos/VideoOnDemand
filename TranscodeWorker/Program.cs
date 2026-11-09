@@ -1,4 +1,6 @@
+using Application;
 using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
 using Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -14,18 +16,18 @@ namespace TranscodeWorker
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
             builder.Services.AddScoped<ITranscodeService, TranscodeService>();
+            builder.Services.AddScoped<HlsTranscodingService>();
             builder.Services.AddSingleton<FfmpegProcessRunner>();
             builder.Services.AddSingleton<MediaProbeService>();
             builder.Services.AddSingleton<FfmpegService>();
             builder.Services.AddSingleton<HlsPlaylistService>();
-            builder.Services.AddScoped<HlsTranscodingService>();
 
             builder.Services.AddHostedService<ForcedTranscodeWorker>();
             builder.Services.AddHostedService<ScheduledTranscodeWorker>();
-
 
             builder.Services.AddSingleton<TranscodeJobNotifier>();
 
@@ -34,9 +36,9 @@ namespace TranscodeWorker
 
             await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
             {
-                ITranscodeJobRepository repository = scope.ServiceProvider.GetRequiredService<ITranscodeJobRepository>();
+                ITranscodeJobService transcodeJobService = scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
 
-                int recovered = await repository.RecoverInterruptedJobsAsync(app.Lifetime.ApplicationStopping);
+                int recovered = await transcodeJobService.RecoverInterruptedJobsAsync(app.Lifetime.ApplicationStopping);
 
                 app.Logger.LogInformation("Recovered {Count} interrupted transcode jobs.", recovered);
             }
@@ -44,11 +46,11 @@ namespace TranscodeWorker
             app.MapPost("/api/transcode/{mediaAssetId:int}/force",
                 async (
                     int mediaAssetId,
-                    ITranscodeJobRepository repository,
+                    ITranscodeJobService transcodeJobService,
                     TranscodeJobNotifier notifier,
                     CancellationToken ct) =>
                 {
-                    int? jobId = await repository.QueueForcedAsync(mediaAssetId, ct);
+                    int? jobId = await transcodeJobService.QueueForcedAsync(mediaAssetId, ct);
 
                     if (jobId is null)
                         return Results.Conflict();

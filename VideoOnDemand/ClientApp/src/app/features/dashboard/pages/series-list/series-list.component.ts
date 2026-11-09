@@ -99,8 +99,8 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
         pageSize: this.pageSize()
       }).pipe(finalize(() => this.loadingList = false))
       .subscribe({
-        next: series => {
-          this.dataSource.data = series;
+        next: result => {
+          this.dataSource.data = result.items;
         },
         error: () => {
           this.listError = 'The series list could not be loaded.';

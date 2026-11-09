@@ -79,7 +79,7 @@
       border-radius: 2px;
       background: linear-gradient(
         to right,
-        #f03 var(--progress, 0%),
+        var(--app-accent) var(--progress, 0%),
         rgb(255 255 255 / 35%) var(--progress, 0%)
       );
     }
@@ -92,7 +92,7 @@
 
     &::-moz-range-progress {
       height: 4px;
-      background: #f03;
+      background: var(--app-accent);
     }
 
     &::-webkit-slider-thumb {
@@ -102,7 +102,7 @@
       appearance: none;
       border: none;
       border-radius: 50%;
-      background: #f03;
+      background: var(--app-accent);
     }
 
     &::-moz-range-thumb {
@@ -110,7 +110,7 @@
       height: 12px;
       border: none;
       border-radius: 50%;
-      background: #f03;
+      background: var(--app-accent);
     }
 
     &:disabled {

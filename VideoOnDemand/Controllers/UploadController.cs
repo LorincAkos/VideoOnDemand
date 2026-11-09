@@ -1,10 +1,8 @@
 ﻿using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using VideoOnDemand.Clients;
 using VideoOnDemand.Models.DTOs.Upload;
-using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers

@@ -37,7 +37,7 @@ namespace VideoOnDemand.Controllers
         [HttpPost]
         public async Task<ActionResult> GetList(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            List<SeriesListDto> result = await seriesService.GetListAsync(seriesSearch, ct);
+            PagedResultDto<SeriesListDto> result = await seriesService.GetListAsync(seriesSearch, ct);
             return Ok(result);
         }
 

@@ -1,5 +1,7 @@
 ﻿using Application.Interfaces.Services;
 using Application.Services;
+using Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Application
@@ -17,6 +19,8 @@ namespace Application
             services.AddScoped<IMediaAssetService, MediaAssetService>();
             services.AddScoped<ITranscodeJobService, TranscodeJobService>();
             services.AddScoped<IWatchHistoryService, WatchHistoryServcie>();
+            services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IPasswordHasher<UserEntity>, PasswordHasher<UserEntity>>();
 
             return services;
         }

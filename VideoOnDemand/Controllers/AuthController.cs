@@ -1,4 +1,5 @@
 ﻿using Application.DTOs.Auth;
+using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Persistence;
@@ -18,6 +19,7 @@ namespace VideoOnDemand.Controllers
     [Route("api/[controller]")]
     [ApiController]
     public class AuthController(
+    IAuthService authService,
     AppDbContext context,
     IPasswordHasher<UserEntity> passwordHasher) : ControllerBase
     {
@@ -25,7 +27,7 @@ namespace VideoOnDemand.Controllers
         [HttpGet("Csrf")]
         public IActionResult Csrf([FromServices] IAntiforgery antiforgery)
         {
-            var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+            AntiforgeryTokenSet tokens = antiforgery.GetAndStoreTokens(HttpContext);
 
             Response.Headers.CacheControl = "no-store";
 
@@ -38,18 +40,11 @@ namespace VideoOnDemand.Controllers
         [AllowAnonymous]
         [EnableRateLimiting("auth")]
         [HttpPost("Register")]
-        public async Task<ActionResult<AuthUserDto>> Register(
-            RegisterDto dto,
-            CancellationToken cancellationToken)
+        public async Task<ActionResult> Register(RegisterDto dto, CancellationToken ct)
         {
-            string displayName = dto.DisplayName.Trim();
-            string email = dto.Email.Trim();
-            string normalizedEmail = email.ToUpperInvariant();
+            AuthUserDto? user = await authService.RegisterAsync(dto, ct);
 
-
-            if (await context.Users.AnyAsync(
-                user => user.NormalizedEmail == normalizedEmail,
-                cancellationToken))
+            if (user is null)
             {
                 return Conflict(new
                 {
@@ -57,133 +52,65 @@ namespace VideoOnDemand.Controllers
                 });
             }
 
-            UserEntity user = new()
-            {
-                Email = email,
-                DisplayName = displayName,
-                NormalizedEmail = normalizedEmail,
-                Role = UserRole.User
-            };
-
-            user.PasswordHash = passwordHasher.HashPassword(
-                user,
-                dto.Password);
-
-            context.Users.Add(user);
-
-            try
-            {
-                await context.SaveChangesAsync(cancellationToken);
-            }
-            catch (DbUpdateException)
-            {
-                // Handle simultaneous registrations with the same email.
-                context.ChangeTracker.Clear();
-
-                if (await context.Users.AnyAsync(
-                    existing => existing.NormalizedEmail == normalizedEmail,
-                    cancellationToken))
-                {
-                    return Conflict(new
-                    {
-                        message = "An account with this email already exists."
-                    });
-                }
-
-                throw;
-            }
-
             await SignInUserAsync(user);
 
-            return Ok(ToDto(user));
+            return Ok(user);
         }
 
         [AllowAnonymous]
         [EnableRateLimiting("auth")]
         [HttpPost("Login")]
-        public async Task<ActionResult<AuthUserDto>> Login(
-            LoginDto dto,
-            CancellationToken cancellationToken)
+        public async Task<ActionResult> Login(LoginDto dto, CancellationToken ct)
         {
-            string normalizedEmail = dto.Email.Trim().ToUpperInvariant();
+            AuthUserDto? user = await authService.LoginAsync(dto, ct);
 
-            UserEntity? user = await context.Users.SingleOrDefaultAsync(
-                user => user.NormalizedEmail == normalizedEmail,
-                cancellationToken);
-
-            if (
-                user is null ||
-                string.IsNullOrEmpty(user.PasswordHash) ||
-                !Enum.IsDefined(typeof(UserRole), user.Role))
+            if (user is null)
             {
                 return Unauthorized(new
                 {
                     message = "Incorrect email or password."
                 });
-            }
-
-            PasswordVerificationResult verification = passwordHasher.VerifyHashedPassword(
-                user,
-                user.PasswordHash,
-                dto.Password);
-
-            if (verification == PasswordVerificationResult.Failed)
-            {
-                return Unauthorized(new
-                {
-                    message = "Incorrect email or password."
-                });
-            }
-
-            if (verification == PasswordVerificationResult.SuccessRehashNeeded)
-            {
-                user.PasswordHash = passwordHasher.HashPassword(
-                    user,
-                    dto.Password);
-
-                await context.SaveChangesAsync(cancellationToken);
             }
 
             await SignInUserAsync(user);
 
-            return Ok(ToDto(user));
+            return Ok(user);
         }
 
         [Authorize]
         [HttpGet("Me")]
         public async Task<ActionResult<AuthUserDto>> Me(
-            CancellationToken cancellationToken)
+            CancellationToken ct)
         {
             Response.Headers.CacheControl = "no-store";
 
-            int userId = int.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            if (!int.TryParse(
+                User.FindFirstValue(ClaimTypes.NameIdentifier),
+                out int userId))
+            {
+                return Unauthorized();
+            }
 
-            UserEntity? user = await context.Users
-                .AsNoTracking()
-                .SingleOrDefaultAsync(
-                    user => user.Id == userId,
-                    cancellationToken);
+            AuthUserDto? user = await authService.GetCurrentUserAsync(userId, ct);
 
             if (user is null)
             {
                 return Unauthorized();
             }
 
-            return Ok(ToDto(user));
+            return Ok(user);
         }
 
         [Authorize]
         [HttpPost("Logout")]
         public async Task<IActionResult> Logout()
         {
-            await HttpContext.SignOutAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
 
             return NoContent();
         }
 
-        private async Task SignInUserAsync(UserEntity user)
+        private async Task SignInUserAsync(AuthUserDto user)
         {
             var claims = new[]
             {

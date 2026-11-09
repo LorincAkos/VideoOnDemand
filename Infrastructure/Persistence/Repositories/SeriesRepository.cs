@@ -9,17 +9,23 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class SeriesRepository(AppDbContext context) : ISeriesRepository
     {
-        public async Task<List<SeriesEntity>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
+        public async Task<(List<SeriesEntity> Items,int TotalCount)> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            return await context.Series
+            var query = context.Series
+                .Where(s => (string.IsNullOrWhiteSpace(seriesSearch.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{seriesSearch.Title}%"))
+                            && (seriesSearch.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => seriesSearch.GenreIds.Contains(g.Id))));
+
+            int totalCount = await query.CountAsync(ct);
+
+            List<SeriesEntity> items = await query
                 .Include(s => s.TitleEntity)
                     .ThenInclude(t => t.Genres)
                 .OrderBy(s => s.Id)
-                .Where(s => (string.IsNullOrWhiteSpace(seriesSearch.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{seriesSearch.Title}%"))
-                            && (seriesSearch.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => seriesSearch.GenreIds.Contains(g.Id))))
                 .Skip(seriesSearch.PageIndex * seriesSearch.PageSize)
                 .Take(seriesSearch.PageSize)
                 .ToListAsync(ct);
+
+            return (items, totalCount);
         }
 
         public async Task<SeriesEntity?> GetAsync(int id, CancellationToken ct)
@@ -33,20 +39,14 @@ namespace Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(s => s.Id.Equals(id), ct);
         }
 
-        public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
+        public async Task<Dictionary<int, MediaFileStatus>> GetMediaFileStatusesAsync(List<int> ids, CancellationToken ct)
         {
-            return [.. (await context.Series
+            return (await context.Series
                 .OrderBy(s => s.Id)
-                .Where(s => (string.IsNullOrWhiteSpace(seriesSearch.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{seriesSearch.Title}%"))
-                            && (seriesSearch.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => seriesSearch.GenreIds.Contains(g.Id))))
-                .Skip(seriesSearch.PageIndex * seriesSearch.PageSize)
-                .Take(seriesSearch.PageSize)
+                .Where(s => ids.Contains(s.Id))
                 .Select(s => new
                 {
                     s.Id,
-                    s.TitleEntity.Title,
-                    Genres = s.TitleEntity.Genres.Select(g => g.Name),
-                    s.TitleEntity.ReleaseDate,
                     TotalEpisodes = s.Seasons
                         .SelectMany(se => se.Episodes)
                         .Count(),
@@ -56,20 +56,17 @@ namespace Infrastructure.Persistence.Repositories
                         .Count(e => e.MediaAsset.Status != MediaAssetStatus.NoFile)
                 })
                 .ToListAsync(ct))
-                .Select(s => new SeriesListDto
-                {
-                    Id = s.Id,
-                    Title = s.Title,
-                    ReleaseDate = s.ReleaseDate,
-                    Genres = [.. s.Genres],
-                    MediaFile =
-                        s.UploadedEpisodes == 0
-                            ? MediaFileStatus.None
-                            : s.UploadedEpisodes == s.TotalEpisodes
-                                ? MediaFileStatus.Uploaded
-                                : MediaFileStatus.Missing
-                })];
+                .ToDictionary(
+                    s => s.Id,
+                    s => s.UploadedEpisodes switch
+                    {
+                        0 => MediaFileStatus.None,
+                        int uploaded when uploaded == s.TotalEpisodes => MediaFileStatus.Uploaded,
+                        _ => MediaFileStatus.Missing
+                    }
+                );
         }
+
         public async Task AddAsync(SeriesEntity entity, CancellationToken ct)
         {
             context.Series.Add(entity);

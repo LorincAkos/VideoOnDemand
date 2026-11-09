@@ -15,5 +15,6 @@ namespace Domain.Entities
         public EpisodeEntity? Episode { get; set; }
         public List<TranscodeJobEntity> TranscodeJobs { get; set; } = [];
         public List<UploadSessionEntity> UploadSessions { get; set; } = [];
+        public List<WatchProgressEntity> WatchProgress { get; set; } = [];
     }
 }

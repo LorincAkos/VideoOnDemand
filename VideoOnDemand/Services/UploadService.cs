@@ -76,10 +76,14 @@ namespace VideoOnDemand.Services
                     ?? throw new KeyNotFoundException("Upload session not found.");
 
                 if (session.Status != UploadStatus.Uploading)
+                {
                     throw new InvalidOperationException("Upload is not accepting chunks.");
+                }
 
                 if (index < 0 || index >= session.TotalChunks)
+                {
                     throw new ArgumentException("Invalid chunk index.");
+                }
 
                 long expectedSize = Math.Min(session.ChunkSize, session.FileSize - (long)index * session.ChunkSize);
 
@@ -154,7 +158,9 @@ namespace VideoOnDemand.Services
                                 ct));
 
                         if (existingHash != hash)
+                        {
                             throw new InvalidOperationException("Existing chunk content differs.");
+                        }
                     }
                     else
                     {
@@ -196,13 +202,19 @@ namespace VideoOnDemand.Services
 
                 // Completion is idempotent.
                 if (session.Status == UploadStatus.Completed)
+                {
                     return session.MediaAssetId;
+                }
 
                 if (session.Status != UploadStatus.Uploading)
+                {
                     throw new InvalidOperationException("Upload cannot be completed.");
+                }
 
                 if (session.Chunks.Count != session.TotalChunks)
+                {
                     throw new InvalidOperationException("Some chunks are missing.");
+                }
 
                 string folder = pathService.GetTempDirectory(uploadId);
 
@@ -254,7 +266,9 @@ namespace VideoOnDemand.Services
                                         ct));
 
                                 if (hash != chunkRecord.Sha256)
+                                {
                                     throw new InvalidOperationException($"Chunk {i} failed verification.");
+                                }
 
                                 input.Position = 0;
 

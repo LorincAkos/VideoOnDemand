@@ -344,10 +344,16 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("LastWatchedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("MediaAssetEntityId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("MediaAssetId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("PositionInSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("UserEntityId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("UserId")
@@ -355,7 +361,11 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("MediaAssetEntityId");
+
                     b.HasIndex("MediaAssetId");
+
+                    b.HasIndex("UserEntityId");
 
                     b.HasIndex("UserId", "LastWatchedAt");
 
@@ -374,18 +384,28 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<int>("State")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("TitleEntityId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("TitleId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("UserEntityId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("TitleEntityId");
+
                     b.HasIndex("TitleId");
+
+                    b.HasIndex("UserEntityId");
 
                     b.HasIndex("UserId", "TitleId")
                         .IsUnique();
@@ -506,11 +526,19 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.WatchProgressEntity", b =>
                 {
+                    b.HasOne("Domain.Entities.MediaAssetEntity", null)
+                        .WithMany("WatchProgress")
+                        .HasForeignKey("MediaAssetEntityId");
+
                     b.HasOne("Domain.Entities.MediaAssetEntity", "MediaAsset")
                         .WithMany()
                         .HasForeignKey("MediaAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Domain.Entities.UserEntity", null)
+                        .WithMany("WatchProgress")
+                        .HasForeignKey("UserEntityId");
 
                     b.HasOne("Domain.Entities.UserEntity", "User")
                         .WithMany()
@@ -525,11 +553,19 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.WatchStateEntity", b =>
                 {
+                    b.HasOne("Domain.Entities.TitleEntity", null)
+                        .WithMany("WatchState")
+                        .HasForeignKey("TitleEntityId");
+
                     b.HasOne("Domain.Entities.TitleEntity", "Title")
                         .WithMany()
                         .HasForeignKey("TitleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Domain.Entities.UserEntity", null)
+                        .WithMany("WatchState")
+                        .HasForeignKey("UserEntityId");
 
                     b.HasOne("Domain.Entities.UserEntity", "User")
                         .WithMany()
@@ -568,6 +604,8 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("TranscodeJobs");
 
                     b.Navigation("UploadSessions");
+
+                    b.Navigation("WatchProgress");
                 });
 
             modelBuilder.Entity("Domain.Entities.MovieEntity", b =>
@@ -591,11 +629,20 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Movie");
 
                     b.Navigation("Series");
+
+                    b.Navigation("WatchState");
                 });
 
             modelBuilder.Entity("Domain.Entities.UploadSessionEntity", b =>
                 {
                     b.Navigation("Chunks");
+                });
+
+            modelBuilder.Entity("Domain.Entities.UserEntity", b =>
+                {
+                    b.Navigation("WatchProgress");
+
+                    b.Navigation("WatchState");
                 });
 #pragma warning restore 612, 618
         }

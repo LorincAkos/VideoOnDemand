@@ -10,13 +10,13 @@ namespace Infrastructure.Persistence.Repositories
     public class TranscodeJobRepository(AppDbContext context) : ITranscodeJobRepository
 
     {
-        public async Task<int?> QueueForcedAsync(int mediaAssetId, CancellationToken ct)
+        public async Task<int?> QueueForcedAsync(TranscodeJobEntity entity, CancellationToken ct)
         {
             await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
 
             bool eligible = await context.MediaAssets
                 .AnyAsync(m =>
-                    m.Id == mediaAssetId
+                    m.Id == entity.MediaAssetId
                     && !m.IsDeleting
                     && (m.Status == MediaAssetStatus.Uploaded || m.Status == MediaAssetStatus.Error)
                     && !context.TranscodeJobs.Any(j =>
@@ -28,19 +28,11 @@ namespace Infrastructure.Persistence.Repositories
                 return null;
             }
 
-            TranscodeJobEntity job = new()
-            {
-                MediaAssetId = mediaAssetId,
-                IsForced = true,
-                Status = TranscodeStatus.Pending,
-                CreatedAt = DateTime.UtcNow
-            };
-
-            context.TranscodeJobs.Add(job);
+            context.TranscodeJobs.Add(entity);
             await context.SaveChangesAsync(ct);
             await transaction.CommitAsync(ct);
 
-            return job.Id;
+            return entity.Id;
         }
 
         public async Task<int?> ClaimNextForcedAsync(CancellationToken ct)
@@ -136,18 +128,14 @@ namespace Infrastructure.Persistence.Repositories
             return job.Id;
         }
 
-        public Task<ProcessingJobDto?> GetProcessingJobAsync(int jobId, CancellationToken ct)
+        public async Task<int?> GetProcessingJobMediaAssetIdAsync(int jobId, CancellationToken ct)
         {
-            return context.TranscodeJobs
+            return await context.TranscodeJobs
                 .AsNoTracking()
                 .Where(j =>
                     j.Id == jobId
                     && j.Status == TranscodeStatus.Processing)
-                .Select(j => new ProcessingJobDto
-                {
-                    Id = j.Id,
-                    MediaAssetId = j.MediaAssetId,
-                })
+                .Select(j => (int?)j.MediaAssetId)
                 .FirstOrDefaultAsync(ct);
         }
 
@@ -201,7 +189,7 @@ namespace Infrastructure.Persistence.Repositories
                 .ToListAsync(ct);
         }
 
-        public async Task<List<TranscodeJobEntity>> GetActivejobsAsync(CancellationToken ct)
+        public async Task<List<TranscodeJobEntity>> GetActiveTranscodesAsync(CancellationToken ct)
         {
             return await context.TranscodeJobs
                 .AsNoTracking()
@@ -243,11 +231,12 @@ namespace Infrastructure.Persistence.Repositories
 
             foreach (TranscodeJobEntity job in interruptedJobs)
             {
+                job.Status = TranscodeStatus.Error;
+                job.CompletedAt = DateTime.Now;
+                job.ErrorMessage = "Worker interrupted during transcoding.";
+
                 if (job.IsForced)
                 {
-                    job.Status = TranscodeStatus.Error;
-                    job.CompletedAt = DateTime.Now;
-                    job.ErrorMessage = "Worker interrupted during transcoding.";
 
                     context.TranscodeJobs.Add(new TranscodeJobEntity
                     {
@@ -256,12 +245,6 @@ namespace Infrastructure.Persistence.Repositories
                         Status = TranscodeStatus.Pending,
                         CreatedAt = DateTime.UtcNow
                     });
-                }
-                else
-                {
-                    job.Status = TranscodeStatus.Error;
-                    job.CompletedAt = DateTime.Now;
-                    job.ErrorMessage = "Worker interrupted during transcoding.";
                 }
             }
 

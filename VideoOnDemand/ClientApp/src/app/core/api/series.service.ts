@@ -36,8 +36,8 @@ private readonly apiUrl = environment.apiUrl;
     );
   }
 
-  getSeriesList(seriesSearch: SeriesSearchDto): Observable<SeriesListDto[]> {
-    return this.http.post<SeriesListDto[]>(
+  getSeriesList(seriesSearch: SeriesSearchDto): Observable<PagedResultDto<SeriesListDto>> {
+    return this.http.post<PagedResultDto<SeriesListDto>>(
       this.apiUrl + '/Series/GetList',
       seriesSearch,
     );

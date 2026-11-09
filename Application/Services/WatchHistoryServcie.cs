@@ -1,7 +1,9 @@
-﻿using Application.DTOs.Page;
+﻿using Application.DTOs.Catalog;
+using Application.DTOs.Page;
 using Application.DTOs.WatchHistory;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Domain.Entities;
 using Domain.Enums;
 using System;
 using System.Collections.Generic;
@@ -39,7 +41,8 @@ namespace Application.Services
 
             WatchState? state = await watchHistoryRepository.GetStateAsync(userId, titleId.Value, ct);
 
-            List<EpisodeWatchStateDto> episodes = await watchHistoryRepository.GetEpisodeStatesAsync(userId, seriesId, ct);
+            Dictionary<int, WatchState?> episodesStates = await watchHistoryRepository.GetEpisodeStatesAsync(userId, seriesId, ct);
+            List<EpisodeWatchStateDto> episodes = [.. episodesStates.Select(e => new EpisodeWatchStateDto { EpisodeId = e.Key, State = e.Value })];
 
             int? lastWatchedEpisodeId = await watchHistoryRepository.GetLastWatchedEpisodeIdAsync(userId, seriesId, ct);
 
@@ -51,19 +54,28 @@ namespace Application.Services
             };
         }
 
-        public Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
+        public async Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
-            return watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
+            (int Position, int Duration)? data = await watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
+
+            if (data is null)
+            {
+                return null;
+            }
+            
+            return new WatchProgressDto
+            {
+                PositionInSeconds = Math.Clamp(
+                    data.Value.Position,
+                    0,
+                    Math.Max(0, data.Value.Duration))
+            };
         }
 
-        public Task<PagedResultDto<WatchListItemDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
+        public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
         {
-            if (search.State is not WatchState state)
-            {
-                throw new ArgumentException("Watch state is required.");
-            }
-
-            ValidateState(state);
+            
+            ValidateState(search.State);
 
             if (search.PageIndex < 0
                 || search.PageIndex > 1_000_000
@@ -73,7 +85,20 @@ namespace Application.Services
                 throw new ArgumentException("Invalid pagination.");
             }
 
-            return watchHistoryRepository.GetRangeAsync(userId, search, ct);
+            (List<WatchStateEntity> entities, int totalCount) = await watchHistoryRepository.GetRangeAsync(userId, search, ct);
+
+            return new()
+            {
+                Items = [.. entities.Select(e => new CatalogDto
+                {
+                    Id = e.Title.Movie != null ? e.Title.Movie.Id : e.Title.Series.Id,
+                    Type = e.Title.Type,
+                    Title = e.Title.Title,
+                    ImageUrl = e.Title.ImageUrl,
+                    ReleaseDate = e.Title.ReleaseDate,
+                })],
+                TotalCount = totalCount,
+            };
         }
 
         public async Task<bool> SetMovieStateAsync(int userId, int movieId, WatchState state, CancellationToken ct)

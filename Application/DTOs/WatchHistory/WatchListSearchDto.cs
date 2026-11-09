@@ -11,6 +11,6 @@ namespace Application.DTOs.WatchHistory
     {
         [Required]
         [EnumDataType(typeof(WatchState))]
-        public WatchState? State { get; set; }
+        public WatchState State { get; set; }
     }
 }

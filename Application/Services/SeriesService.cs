@@ -11,7 +11,9 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    public class SeriesService(ISeriesRepository seriesRepository, IGenreRepository genreRepository) : ISeriesService
+    public class SeriesService(
+        ISeriesRepository seriesRepository,
+        IGenreRepository genreRepository) : ISeriesService
     {
         public async Task<SeriesDto?> GetAsync(int id, CancellationToken ct)
         {
@@ -50,7 +52,7 @@ namespace Application.Services
 
         public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearch, ct);
+            (List<SeriesEntity> entities, int totalCount) = await seriesRepository.GetRangeAsync(seriesSearch, ct);
 
             return new()
             {
@@ -62,30 +64,27 @@ namespace Application.Services
                     ImageUrl = s.TitleEntity.ImageUrl,
                     ReleaseDate = s.TitleEntity.ReleaseDate,
                 })],
-                //TODO: make a method for TotalCount, count gives only the pagesize here
-                TotalCount = entities.Count,
+                TotalCount = totalCount,
             };
         }
 
-        public async Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
+        public async Task<PagedResultDto<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            List<SeriesEntity> entities = await seriesRepository.GetRangeAsync(seriesSearch, ct);
-            int totalEpisodes = 0;
-            int uploadedEpisodes = 0;
+            (List<SeriesEntity> entities, int totalCount) = await seriesRepository.GetRangeAsync(seriesSearch, ct);
+            List<int> ids = [.. entities.Select(series => series.Id)];
 
-            return [.. entities.Select(s => new SeriesListDto
-            {
-                Id = s.Id,
-                Title = s.TitleEntity.Title,
-                ReleaseDate = s.TitleEntity.ReleaseDate,
-                Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
-                MediaFile = uploadedEpisodes switch
+            Dictionary<int, MediaFileStatus> statuses = await seriesRepository.GetMediaFileStatusesAsync(ids, ct);
+
+            return new() {
+                Items = [..entities.Select(s => new SeriesListDto
                 {
-                    0 => MediaFileStatus.None,
-                    int uploaded when uploaded == totalEpisodes => MediaFileStatus.Uploaded,
-                    _ => MediaFileStatus.Missing
-                }
-            })];
+                    Id = s.Id,
+                    Title = s.TitleEntity.Title,
+                    ReleaseDate = s.TitleEntity.ReleaseDate,
+                    Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
+                    MediaFile = statuses.GetValueOrDefault(s.Id, MediaFileStatus.None),
+                })], TotalCount = totalCount,
+            };
         }
 
         public async Task AddAsync(SeriesAddDto dto, CancellationToken ct)

@@ -1,4 +1,5 @@
-﻿using Domain.Entities;
+﻿using Application.Enums;
+using Domain.Entities;
 
 namespace Application.Interfaces.Repositories
 {

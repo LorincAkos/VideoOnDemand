@@ -15,6 +15,7 @@ namespace Domain.Entities
         public MovieEntity? Movie { get; set; }
         public SeriesEntity? Series { get; set; }
         public List<GenreEntity> Genres { get; set; } = [];
+        public List<WatchStateEntity> WatchState { get; set; } = [];
 
     }
 }

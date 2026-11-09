@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -51,16 +52,15 @@ namespace TranscodeWorker.Workers
                 // Create a new DI scope for each video.
                 using var scope = scopeFactory.CreateScope();
 
-                var repository = scope.ServiceProvider
-                    .GetRequiredService<ITranscodeJobRepository>();
+                ITranscodeJobService transcodeJobService = scope.ServiceProvider
+                    .GetRequiredService<ITranscodeJobService>();
 
-                var transcodeService = scope.ServiceProvider
+                ITranscodeService transcodeService = scope.ServiceProvider
                     .GetRequiredService<ITranscodeService>();
 
                 // Find the next eligible Uploaded media asset,
                 // create its job and atomically claim it.
-                int? jobId = await repository
-                    .ClaimNextScheduledAsync(cancellationToken);
+                int? jobId = await transcodeJobService.ClaimNextScheduledAsync(cancellationToken);
 
                 if (jobId is null)
                     break;

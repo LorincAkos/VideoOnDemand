@@ -1,4 +1,5 @@
 ﻿using Application.Interfaces.Repositories;
+using Application.Interfaces.Services;
 using System.Collections.Concurrent;
 using TranscodeWorker.Services;
 using TranscodeWorker.Services.Interfaces;
@@ -49,9 +50,9 @@ namespace TranscodeWorker.Workers
 
                 using (IServiceScope scope = scopeFactory.CreateScope())
                 {
-                    ITranscodeJobRepository repository = scope.ServiceProvider.GetRequiredService<ITranscodeJobRepository>();
+                    ITranscodeJobService transcodeJobService = scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
 
-                    jobId = await repository.ClaimNextForcedAsync(ct);
+                    jobId = await transcodeJobService.ClaimNextForcedAsync(ct);
                 }
 
                 if (jobId is null)
@@ -84,9 +85,7 @@ namespace TranscodeWorker.Workers
                     "Starting forced transcode job {JobId}.",
                     jobId);
 
-                await transcodeService.ProcessAsync(
-                    jobId,
-                    ct);
+                await transcodeService.ProcessAsync(jobId, ct);
 
                 logger.LogInformation(
                     "Forced transcode job {JobId} completed.",

@@ -6,43 +6,33 @@ using TranscodeWorker.Services.Interfaces;
 
 namespace TranscodeWorker.Services
 {
-    internal class TranscodeService(
-    ITranscodeJobRepository jobRepository,
-    IMediaAssetRepository mediaAssetRepository,
-    IMediaFileService mediaFileService,
-    HlsTranscodingService hlsTranscodingService,
-    ILogger<TranscodeService> logger)
-    : ITranscodeService
+    public class TranscodeService(
+        ITranscodeJobService transcodeJobService,
+        IMediaAssetRepository mediaAssetRepository,
+        IMediaFileService mediaFileService,
+        HlsTranscodingService hlsTranscodingService,
+        ILogger<TranscodeService> logger)
+        : ITranscodeService
     {
         public async Task ProcessAsync(int jobId, CancellationToken ct)
         {
-            ProcessingJobDto? job = await jobRepository.GetProcessingJobAsync(
-                jobId,
-                ct);
+            int mediaAssetId = await transcodeJobService.GetProcessingJobMediaAssetIdAsync(jobId, ct)
+                ?? throw new InvalidOperationException($"Processing job {jobId} was not found.");
 
-            if (job is null)
-            {
-                throw new InvalidOperationException(
-                    $"Processing job {jobId} was not found.");
-            }
-            MediaAssetEntity? mediaAsset = await mediaAssetRepository.GetAsync(job.MediaAssetId, ct);
-            if (mediaAsset is null)
-            {
-                throw new InvalidOperationException(
-                    $"Media asset {job.MediaAssetId} was not found.");
-            }
+            MediaAssetEntity mediaAsset = await mediaAssetRepository.GetAsync(mediaAssetId, ct)
+                ?? throw new InvalidOperationException($"Media asset {mediaAssetId} was not found.");
+
             try
             {
                 logger.LogInformation(
                     "Starting transcode job {JobId} for asset {AssetId}.",
                     jobId,
-                    job.MediaAssetId);
+                    mediaAssetId);
 
+                //NOTE: interupted transcode jobs go back to the queue, so delete old segments
                 mediaFileService.DeleteHls(mediaAsset);
 
-                await hlsTranscodingService.ConvertAsync(
-                    mediaAsset,
-                    ct);
+                await hlsTranscodingService.ConvertAsync(mediaAsset, ct);
 
             }
             catch (OperationCanceledException)
@@ -78,12 +68,12 @@ namespace TranscodeWorker.Services
                         "Failed to delete HLS files for asset {AssetId}.",
                         mediaAsset.Id);
                 }
-                await jobRepository.FailAsync(jobId, ex.Message, ct);
+                await transcodeJobService.FailAsync(jobId, ex.Message, ct);
 
                 throw;
             }
 
-            await jobRepository.CompleteAsync(jobId, ct);
+            await transcodeJobService.CompleteAsync(jobId, ct);
             logger.LogInformation("Transcode job {JobId} completed.", jobId);
         }
     }

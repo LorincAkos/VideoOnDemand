@@ -31,11 +31,9 @@ namespace TranscodeWorker.Services
 
             process.Start();
 
-            Task<string> outputTask =
-                process.StandardOutput.ReadToEndAsync(ct);
+            Task<string> outputTask = process.StandardOutput.ReadToEndAsync(ct);
 
-            Task<string> errorTask =
-                process.StandardError.ReadToEndAsync(ct);
+            Task<string> errorTask = process.StandardError.ReadToEndAsync(ct);
 
             try
             {
@@ -44,11 +42,12 @@ namespace TranscodeWorker.Services
             catch (OperationCanceledException)
             {
                 if (!process.HasExited)
+                {
                     process.Kill(entireProcessTree: true);
-
+                }
+                await process.WaitForExitAsync(CancellationToken.None);
                 throw;
             }
-            string o = process.StandardOutput.ReadToEnd();
             string output = await outputTask;
             string error = await errorTask;
 

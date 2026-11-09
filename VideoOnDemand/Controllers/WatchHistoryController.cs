@@ -1,4 +1,5 @@
-﻿using Application.DTOs.Page;
+﻿using Application.DTOs.Catalog;
+using Application.DTOs.Page;
 using Application.DTOs.WatchHistory;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -68,15 +69,15 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
-        [HttpGet]
-        public async Task<ActionResult> GetRange([FromQuery] WatchListSearchDto search, CancellationToken ct)
+        [HttpPost]
+        public async Task<ActionResult> GetRange(WatchListSearchDto search, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))
             {
                 return Unauthorized();
             }
 
-            PagedResultDto<WatchListItemDto> result = await watchHistoryService.GetRangeAsync(userId, search, ct);
+            PagedResultDto<CatalogDto> result = await watchHistoryService.GetRangeAsync(userId, search, ct);
 
             return Ok(result);
         }

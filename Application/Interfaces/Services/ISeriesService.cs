@@ -8,7 +8,7 @@ namespace Application.Interfaces.Services
     {
         Task<SeriesDto?> GetAsync(int id, CancellationToken ct);
         Task<PagedResultDto<CatalogDto>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct);
-        Task<List<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct);
+        Task<PagedResultDto<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct);
         Task AddAsync(SeriesAddDto dto, CancellationToken ct);
         Task<bool> UpdateAsync(int id, SeriesUpdateDto dto, CancellationToken ct);
         Task<bool> DeleteAsync(int id, CancellationToken ct);

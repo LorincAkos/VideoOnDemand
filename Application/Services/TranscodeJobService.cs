@@ -13,6 +13,44 @@ namespace Application.Services
 {
     public class TranscodeJobService(ITranscodeJobRepository transcodeJobRepository, IMediaAssetRepository mediaAssetRepository) : ITranscodeJobService
     {
+        public async Task<int?> QueueForcedAsync(int mediaAssetId, CancellationToken ct)
+        {
+            TranscodeJobEntity entity = new()
+            {
+                MediaAssetId = mediaAssetId,
+                IsForced = true,
+                Status = TranscodeStatus.Pending,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            return await transcodeJobRepository.QueueForcedAsync(entity, ct);
+        }
+
+        public async Task<int?> ClaimNextForcedAsync(CancellationToken ct)
+        {
+            return await transcodeJobRepository.ClaimNextForcedAsync(ct);
+        }
+
+        public async Task<int?> ClaimNextScheduledAsync(CancellationToken ct)
+        {
+            //NOTE: use factory callback for entity creation?
+            return await transcodeJobRepository.ClaimNextScheduledAsync(ct);
+        }
+        public async Task<int?> GetProcessingJobMediaAssetIdAsync(int jobId, CancellationToken ct)
+        {
+            return await transcodeJobRepository.GetProcessingJobMediaAssetIdAsync(jobId, ct);
+        }
+
+        public async Task CompleteAsync(int jobId, CancellationToken ct)
+        {
+            await transcodeJobRepository.CompleteAsync(jobId, ct);
+        }
+
+        public async Task FailAsync(int jobId, string errorMessage, CancellationToken ct)
+        {
+            await transcodeJobRepository.FailAsync(jobId, errorMessage, ct);
+        }
+
         public async Task<List<TranscodeJobDto>> GetRangeByMediaAssetId(int id, CancellationToken ct)
         {
             List<TranscodeJobEntity> entities = await transcodeJobRepository.GetJobsByMediaAssetIdAsync(id, ct);
@@ -32,7 +70,7 @@ namespace Application.Services
 
         public async Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync(CancellationToken ct)
         {
-            List<TranscodeJobEntity> transcodeJobEntities = await transcodeJobRepository.GetActivejobsAsync(ct);
+            List<TranscodeJobEntity> transcodeJobEntities = await transcodeJobRepository.GetActiveTranscodesAsync(ct);
             List<MediaAssetEntity> mediaAssetEntities = await mediaAssetRepository.GetWaitingTranscodesAsync(ct);
 
             List<TranscodeQueueDto> activeJobs = [.. transcodeJobEntities.Select(t => new TranscodeQueueDto
@@ -59,6 +97,12 @@ namespace Application.Services
             return [.. activeJobs.Concat(waitingJobs)
                 .OrderBy(x => x.Status == TranscodeQueueStatus.Processing ? 0 :
                               x.Status == TranscodeQueueStatus.Pending ? 1 : 2)];
+        }
+
+        public async Task<int> RecoverInterruptedJobsAsync(CancellationToken ct)
+        {
+            //NOTE: use factory callback for entity creation?
+            return await transcodeJobRepository.RecoverInterruptedJobsAsync(ct);
         }
 
         private static string GetTitle(MediaAssetEntity entity)
