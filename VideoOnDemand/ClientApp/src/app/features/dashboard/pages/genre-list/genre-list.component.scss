@@ -72,14 +72,6 @@
     }
   }
 
-  &__eyebrow {
-    color: var(--app-accent);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
   &__table-card {
     overflow: hidden;
     background: #ffffff02;
@@ -143,25 +135,6 @@
     color: var(--app-text);
     font-size: 14px;
     font-weight: 600;
-  }
-
-  &__genre-icon {
-    display: grid;
-    place-items: center;
-    width: 36px;
-    height: 36px;
-    flex-shrink: 0;
-
-    color: var(--common-color);
-    background: var(--common-bg);
-    border: 1px solid var(--common-border);
-    border-radius: 9px;
-
-    mat-icon {
-      width: 17px;
-      height: 17px;
-      font-size: 17px;
-    }
   }
 
   mat-paginator {

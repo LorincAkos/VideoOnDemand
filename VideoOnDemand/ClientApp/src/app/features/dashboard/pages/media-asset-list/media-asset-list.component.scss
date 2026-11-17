@@ -78,14 +78,6 @@
     }
   }
 
-  &__eyebrow {
-    color: var(--app-accent);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
   &__table-card {
     overflow: hidden;
     background: #ffffff02;
@@ -350,8 +342,8 @@
   margin: 0 18px 20px;
   padding: 24px;
 
-  background: #0d1521;
-  border: 1px solid #71a7ff20;
+  background: var(--app-bg);
+  border: 1px solid var(--field-border);
   border-radius: 12px;
 
   &__header {
@@ -423,7 +415,7 @@
 
     h3 {
       margin: 0 0 4px;
-      color: #e9eff8;
+      color: var(--app-text);
       font-size: 14px;
       font-weight: 600;
     }
@@ -441,8 +433,8 @@
     height: 36px;
     flex-shrink: 0;
 
-    color: #9ebeff;
-    background: #71a7ff0d;
+    color: var(--common-color);
+    background: var(--common-bg);
     border-radius: 8px;
   }
 
@@ -459,12 +451,6 @@
 
     color: var(--app-muted);
     font-size: 11px;
-
-    mat-icon {
-      width: 16px;
-      height: 16px;
-      font-size: 16px;
-    }
   }
 
   &__dates {

@@ -41,14 +41,6 @@
     }
   }
 
-  &__eyebrow {
-    color: var(--app-accent);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
-
   &__content {
     padding: 26px 24px 8px;
 
@@ -75,7 +67,7 @@
   min-height: 42px;
   padding: 10px 18px;
 
-  color: #091426;
+  color: var(--app-button-text);
   background: var(--app-accent);
   border: 1px solid transparent;
   border-radius: 8px;

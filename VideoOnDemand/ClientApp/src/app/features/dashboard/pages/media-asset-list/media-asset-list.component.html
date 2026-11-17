@@ -4,9 +4,7 @@
     Back to dashboard
   </a>
   <header class="media-admin__header">
-    <!-- <span class="media-admin__eyebrow">Content management</span> -->
     <h1>Media assets</h1>
-    <p>Monitor media status and review transcode history.</p>
   </header>
 
   <div class="media-admin__table-card">
@@ -188,10 +186,6 @@
                   </header>
 
                   <div class="log-card__trigger">
-                    <mat-icon aria-hidden="true">
-                      {{ log.isForced ? 'bolt' : 'schedule' }}
-                    </mat-icon>
-
                     {{ log.isForced ? 'Forced transcode' : 'Queue transcode' }}
                   </div>
 

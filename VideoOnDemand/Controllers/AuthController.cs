@@ -1,17 +1,11 @@
 ﻿using Application.DTOs.Auth;
 using Application.Interfaces.Services;
-using Domain.Entities;
-using Domain.Enums;
-using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 namespace VideoOnDemand.Controllers
