@@ -1,5 +1,4 @@
 using Application;
-using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Infrastructure;
 using Microsoft.AspNetCore.Builder;
@@ -31,36 +30,47 @@ namespace TranscodeWorker
 
             builder.Services.AddSingleton<TranscodeJobNotifier>();
 
-
             var app = builder.Build();
 
-            await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
-            {
-                ITranscodeJobService transcodeJobService = scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
+            app.MapPost(
+                "/api/transcode/{mediaAssetId:int}/force",
+                QueueForcedTranscodeAsync);
 
-                int recovered = await transcodeJobService.RecoverInterruptedJobsAsync(app.Lifetime.ApplicationStopping);
-
-                app.Logger.LogInformation("Recovered {Count} interrupted transcode jobs.", recovered);
-            }
-
-            app.MapPost("/api/transcode/{mediaAssetId:int}/force",
-                async (
-                    int mediaAssetId,
-                    ITranscodeJobService transcodeJobService,
-                    TranscodeJobNotifier notifier,
-                    CancellationToken ct) =>
-                {
-                    int? jobId = await transcodeJobService.QueueForcedAsync(mediaAssetId, ct);
-
-                    if (jobId is null)
-                        return Results.Conflict();
-
-                    notifier.Notify();
-
-                    return Results.Accepted(value: jobId);
-                });
+            await RecoverInterruptedJobsAsync(app);
 
             await app.RunAsync();
+        }
+
+        private static async Task RecoverInterruptedJobsAsync(WebApplication app)
+        {
+            await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+
+            ITranscodeJobService transcodeJobService = scope.ServiceProvider
+                .GetRequiredService<ITranscodeJobService>();
+
+            int recovered = await transcodeJobService.RecoverInterruptedJobsAsync(
+                app.Lifetime.ApplicationStopping);
+
+            app.Logger.LogInformation(
+                "Recovered {Count} interrupted transcode jobs.", recovered);
+        }
+
+        private static async Task<IResult> QueueForcedTranscodeAsync(
+            int mediaAssetId,
+            ITranscodeJobService transcodeJobService,
+            TranscodeJobNotifier notifier,
+            CancellationToken ct)
+        {
+            int? jobId = await transcodeJobService.QueueForcedAsync(mediaAssetId, ct);
+
+            if (jobId is null)
+            {
+                return Results.Conflict();
+            }
+
+            notifier.Notify();
+
+            return Results.Accepted(value: jobId.Value);
         }
     }
 }

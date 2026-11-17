@@ -8,6 +8,6 @@ namespace Application.Interfaces.Repositories
         Task<UploadSessionEntity> AddAsync(UploadSessionEntity session, CancellationToken ct);
         Task<UploadSessionEntity?> GetAsync(int uploadId, CancellationToken ct);
         Task AddChunkAsync(UploadedChunkEntity chunk, CancellationToken ct);
-        Task UpdateStatusAsync(int uploadId, UploadStatus status, CancellationToken ct);
+        Task CompleteUploadAsync(int uploadId, string extension, CancellationToken ct);
     }
 }

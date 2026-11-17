@@ -18,9 +18,9 @@ namespace Infrastructure.Persistence.Repositories
             return await context.MediaAssets
                 .Include(m => m.TranscodeJobs)
                 .Include(m => m.Movie)
-                .ThenInclude(m => m.TitleEntity)
+                    .ThenInclude(m => m!.TitleEntity)
                 .Include(m => m.Episode)
-                    .ThenInclude(e => e.Season)
+                    .ThenInclude(e => e!.Season)
                     .ThenInclude(s => s.Series)
                     .ThenInclude(s => s.TitleEntity)
                 .ToListAsync(ct);
@@ -37,9 +37,9 @@ namespace Infrastructure.Persistence.Repositories
                         && (j.Status == TranscodeStatus.Pending
                          || j.Status == TranscodeStatus.Processing)))
                 .Include(m => m.Movie)
-                    .ThenInclude(m => m.TitleEntity)
+                    .ThenInclude(m => m!.TitleEntity)
                 .Include(m => m.Episode)
-                    .ThenInclude(e => e.Season)
+                    .ThenInclude(e => e!.Season)
                     .ThenInclude(sea => sea.Series)
                     .ThenInclude(s => s.TitleEntity)
                 .ToListAsync(ct);
@@ -68,6 +68,11 @@ namespace Infrastructure.Persistence.Repositories
             await context.MediaAssets
                 .Where(m => m.Id == id && m.IsDeleting)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(m => m.IsDeleting, false), ct);
+        }
+
+        public async Task<bool> ExistsAsync(int id, CancellationToken ct)
+        {
+            return await context.MediaAssets.AnyAsync(m => m.Id == id, ct);
         }
     }
 }

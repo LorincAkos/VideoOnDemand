@@ -1,15 +1,4 @@
 :host {
-  // Angular Material component tokens.
-  // --mat-table-background-color: transparent;
-  // --mat-table-header-headline-color: #9baabd;
-  // --mat-table-row-item-label-text-color: #dce5f2;
-  // --mat-table-row-item-outline-color: #ffffff12;
-
-  // --mat-paginator-container-background-color: transparent;
-  // --mat-paginator-container-text-color: #9baabd;
-  // --mat-paginator-enabled-icon-color: #c8d5e6;
-  // --mat-paginator-disabled-icon-color: #ffffff26;
-
   display: block;
   color: var(--app-text);
 }
@@ -52,7 +41,7 @@
     gap: 8px;
 
     margin-bottom: 12px;
-    color: #aebbc7;
+    color: var(--app-muted);
     font-size: 14px;
     text-decoration: none;
 
@@ -147,7 +136,7 @@
       border: none;
       outline: none;
 
-      color: #f5f7fa;
+      color: var(--app-text);
       font-size: 14px;
 
       &::placeholder {
@@ -171,7 +160,7 @@
     min-height: 46px;
     padding: 12px 22px;
 
-    color: #091426;
+    color: var(--app-button-text);
     background: var(--app-accent);
     border: 1px solid transparent;
     border-radius: 9px;
@@ -337,7 +326,7 @@
 .primary-button {
   flex-shrink: 0;
   padding-inline: 18px;
-  color: #091426;
+  color: var(--app-button-text);
   background: var(--app-accent);
 
   &:hover:not(:disabled) {
@@ -347,17 +336,16 @@
 
 .secondary-button,
 .icon-button {
-  color: #bccbe0;
+  color: var(--app-muted);
   background: transparent;
-  border-color: #ffffff14;
+  border-color: var(--app-border);
 
   &:hover:not(:disabled) {
     color: var(--app-text);
-    background: #ffffff08;
-    border-color: #ffffff25;
+    background: var(--navbar-link-hover-bg);
+    border-color: var(--field-border);
   }
 }
-
 .secondary-button--active {
   color: #b9d3ff;
   background: #71a7ff12;
@@ -372,9 +360,9 @@
     color: #ee9b9b;
 
     &:hover:not(:disabled) {
-      color: #ffb3b3;
-      background: #f8717112;
-      border-color: #f8717135;
+      color: var(--danger-color);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
     }
   }
 }

@@ -1,5 +1,4 @@
-﻿using Application.DTOs.Transcode;
-using Domain.Entities;
+﻿using Domain.Entities;
 
 namespace Application.Interfaces.Repositories
 {

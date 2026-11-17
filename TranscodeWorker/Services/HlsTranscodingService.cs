@@ -6,21 +6,16 @@ using TranscodeWorker.Models;
 namespace TranscodeWorker.Services
 {
     public class HlsTranscodingService(
-    MediaProbeService probe,
-    FfmpegService ffmpeg,
-    HlsPlaylistService playlist,
     IVideoPathService videoPathService,
     IMovieRepository movieRepository,
     IEpisodeRepository episodeRepository)
     {
-        public async Task ConvertAsync(
-            MediaAssetEntity mediaAsset,
-        CancellationToken ct)
+        public async Task ConvertAsync(MediaAssetEntity mediaAsset, CancellationToken ct)
         {
             string inputPath = videoPathService.GetRawPath(mediaAsset, mediaAsset.OriginalExtension);
             string outputPath = videoPathService.GetHlsDirectory(mediaAsset);
 
-            MediaMetadata metadata = await probe.ProbeAsync(inputPath, ct);
+            MediaMetadata metadata = await MediaProbeService.ProbeAsync(inputPath, ct);
 
             if (metadata.Video is null)
                 throw new InvalidOperationException(
@@ -30,15 +25,14 @@ namespace TranscodeWorker.Services
 
             List<VideoRendition> renditions = FfmpegService.SelectRenditions(metadata.Video);
 
-            await ffmpeg.ConvertVideoAsync(
+            await FfmpegService.ConvertVideoAsync(
                 inputPath, outputPath, metadata.Video,
                 renditions, ct);
 
-            List<HlsAudioTrack> audioTracks = await ffmpeg.ConvertAudioAsync(
+            List<HlsAudioTrack> audioTracks = await FfmpegService.ConvertAudioAsync(
                 inputPath, outputPath, metadata.AudioTracks, ct);
 
-            await playlist.CreateAsync(
-                outputPath, renditions, audioTracks, ct);
+            await HlsPlaylistService.CreateAsync(outputPath, renditions, audioTracks, ct);
 
             int duration = (int)Math.Round(metadata.Duration);
 

@@ -1,12 +1,12 @@
 ﻿using Application.DTOs.Movie;
+using Application.Models.QueryResults;
 using Domain.Entities;
-using Domain.Enums;
 
 namespace Application.Interfaces.Repositories
 {
     public interface IMovieRepository
     {
-        Task<List<MovieEntity>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct);
+        Task<FilteredMediaResult<MovieEntity>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct);
         Task<MovieEntity?> GetByIdAsync(int id, CancellationToken ct);
         Task AddAsync(MovieEntity movie, CancellationToken ct);
         Task SaveUpdateAsync(CancellationToken ct);

@@ -20,7 +20,7 @@ private readonly apiUrl = `${environment.apiUrl}/Genre`;
     return this.http.get<GenreDto>(this.apiUrl + '/GetById/' + id);
   }
 
-  addGenre(dto: GenreEditDto) {
+  addGenre(dto: GenreEditDto) : Observable<void> {
     return this.http.post<void>(this.apiUrl + '/Add', dto);
   }
 

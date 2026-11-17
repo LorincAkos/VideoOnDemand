@@ -1,10 +1,7 @@
-﻿using Application.DTOs.Page;
-using Application.DTOs.WatchHistory;
+﻿using Application.DTOs.WatchHistory;
+using Application.Models.QueryResults;
 using Domain.Entities;
 using Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application.Interfaces.Repositories
 {
@@ -15,9 +12,10 @@ namespace Application.Interfaces.Repositories
         Task<WatchState?> GetStateAsync(int userId, int titleId, CancellationToken ct);
         Task<Dictionary<int, WatchState?>> GetEpisodeStatesAsync(int userId, int seriesId, CancellationToken ct);
         Task<int?> GetLastWatchedEpisodeIdAsync(int userId, int seriesId, CancellationToken ct);
-        Task<(int Position, int Duration)?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct);
-        Task<(List<WatchStateEntity> Items, int TotalCount)> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct);
-        Task SetStateAsync(int userId, int titleId, WatchState state, CancellationToken ct);
+        Task<ProgressResult?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct);
+        Task<FilteredMediaResult<WatchStateEntity>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct);
+        Task<bool> SetStateAsync(int userId, int titleId, WatchState state, DateTime updatedAt, CancellationToken ct);
+        Task AddStateAsync(WatchStateEntity entity, CancellationToken ct);
         Task<bool> SaveProgressAsync(int userId, int mediaAssetId, int positionInSeconds, bool ended, CancellationToken ct);
     }
 }

@@ -1,25 +1,34 @@
 ﻿using Application.DTOs.Movie;
 using Application.Interfaces.Repositories;
+using Application.Models.QueryResults;
 using Domain.Entities;
-using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence.Repositories
 {
     public class MovieRepository(AppDbContext context) : IMovieRepository
     {
-        public async Task<List<MovieEntity>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct)
+        public async Task<FilteredMediaResult<MovieEntity>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct)
         {
-            return await context.Movies
+            IQueryable<MovieEntity> query = context.Movies
+                .AsNoTracking()
+                .Where(m => (string.IsNullOrWhiteSpace(movieSearch.Title) 
+                                || EF.Functions.Like(m.TitleEntity.Title, $"%{movieSearch.Title}%"))
+                            && (movieSearch.GenreIds.Count == 0 
+                                || m.TitleEntity.Genres.Any(g => movieSearch.GenreIds.Contains(g.Id))));
+
+            int totalCount = await query.CountAsync(ct);
+
+            List<MovieEntity> items = await query
                 .Include(m => m.TitleEntity)
                     .ThenInclude(t => t.Genres)
                 .Include(m => m.MediaAsset)
                 .OrderBy(m => m.Id)
-                .Where(m => (string.IsNullOrWhiteSpace(movieSearch.Title) || EF.Functions.Like(m.TitleEntity.Title, $"%{movieSearch.Title}%")) &&
-                            (movieSearch.GenreIds.Count == 0 || m.TitleEntity.Genres.Any(g => movieSearch.GenreIds.Contains(g.Id))))
                 .Skip(movieSearch.PageIndex * movieSearch.PageSize)
                 .Take(movieSearch.PageSize)
                 .ToListAsync(ct);
+
+            return new(items, totalCount);
         }
 
         public async Task<MovieEntity?> GetByIdAsync(int id, CancellationToken ct)

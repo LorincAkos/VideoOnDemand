@@ -3,11 +3,9 @@ using Application.DTOs.Page;
 using Application.DTOs.WatchHistory;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Models.QueryResults;
 using Domain.Entities;
 using Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application.Services
 {
@@ -56,25 +54,25 @@ namespace Application.Services
 
         public async Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
-            (int Position, int Duration)? data = await watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
+            ProgressResult? result = await watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
 
-            if (data is null)
+            if (result is null)
             {
                 return null;
             }
-            
+
             return new WatchProgressDto
             {
                 PositionInSeconds = Math.Clamp(
-                    data.Value.Position,
+                    result.Position,
                     0,
-                    Math.Max(0, data.Value.Duration))
+                    Math.Max(0, result.Duration))
             };
         }
 
         public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
         {
-            
+
             ValidateState(search.State);
 
             if (search.PageIndex < 0
@@ -85,19 +83,19 @@ namespace Application.Services
                 throw new ArgumentException("Invalid pagination.");
             }
 
-            (List<WatchStateEntity> entities, int totalCount) = await watchHistoryRepository.GetRangeAsync(userId, search, ct);
+            FilteredMediaResult<WatchStateEntity> result = await watchHistoryRepository.GetRangeAsync(userId, search, ct);
 
             return new()
             {
-                Items = [.. entities.Select(e => new CatalogDto
+                Items = [.. result.FilteredItems.Select(e => new CatalogDto
                 {
-                    Id = e.Title.Movie != null ? e.Title.Movie.Id : e.Title.Series.Id,
+                    Id = e.Title.Movie != null ? e.Title.Movie.Id : e.Title.Series!.Id,
                     Type = e.Title.Type,
                     Title = e.Title.Title,
                     ImageUrl = e.Title.ImageUrl,
                     ReleaseDate = e.Title.ReleaseDate,
                 })],
-                TotalCount = totalCount,
+                TotalCount = result.TotalCount,
             };
         }
 
@@ -105,14 +103,26 @@ namespace Application.Services
         {
             ValidateState(state);
 
-            int? titleId = await watchHistoryRepository.GetMovieTitleIdAsync(movieId, ct);
+            int? id = await watchHistoryRepository.GetMovieTitleIdAsync(movieId, ct);
 
-            if (titleId is null)
+            if (id is not int titleId)
             {
                 return false;
             }
 
-            await watchHistoryRepository.SetStateAsync(userId, titleId.Value, state, ct);
+            DateTime updatedAt = DateTime.UtcNow;
+            if (!await watchHistoryRepository.SetStateAsync(userId, titleId, state, updatedAt, ct))
+            {
+                WatchStateEntity entity = new()
+                {
+                    UserId = userId,
+                    TitleId = titleId,
+                    State = state,
+                    UpdatedAt = updatedAt,
+                };
+
+                await watchHistoryRepository.AddStateAsync(entity, ct);
+            }
 
             return true;
         }
@@ -121,14 +131,26 @@ namespace Application.Services
         {
             ValidateState(state);
 
-            int? titleId = await watchHistoryRepository.GetSeriesTitleIdAsync(seriesId, ct);
+            int? id = await watchHistoryRepository.GetSeriesTitleIdAsync(seriesId, ct);
 
-            if (titleId is null)
+            if (id is not int titleId)
             {
                 return false;
             }
 
-            await watchHistoryRepository.SetStateAsync(userId, titleId.Value, state, ct);
+            DateTime updatedAt = DateTime.UtcNow;
+            if (!await watchHistoryRepository.SetStateAsync(userId, titleId, state, updatedAt, ct))
+            {
+                WatchStateEntity entity = new()
+                {
+                    UserId = userId,
+                    TitleId = titleId,
+                    State = state,
+                    UpdatedAt = updatedAt,
+                };
+
+                await watchHistoryRepository.AddStateAsync(entity, ct);
+            }
 
             return true;
         }
@@ -145,7 +167,7 @@ namespace Application.Services
 
         private static void ValidateState(WatchState state)
         {
-            if (!Enum.IsDefined(typeof(WatchState), state))
+            if (!Enum.IsDefined(state))
             {
                 throw new ArgumentException("Invalid watch state.");
             }

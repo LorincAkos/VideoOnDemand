@@ -18,10 +18,7 @@ namespace VideoOnDemand.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class AuthController(
-    IAuthService authService,
-    AppDbContext context,
-    IPasswordHasher<UserEntity> passwordHasher) : ControllerBase
+    public class AuthController(IAuthService authService) : ControllerBase
     {
         [AllowAnonymous]
         [HttpGet("Csrf")]
@@ -132,17 +129,6 @@ namespace VideoOnDemand.Controllers
                     IsPersistent = false,
                     AllowRefresh = true
                 });
-        }
-
-        private static AuthUserDto ToDto(UserEntity user)
-        {
-            return new AuthUserDto
-            {
-                Id = user.Id,
-                Email = user.Email,
-                DisplayName = user.DisplayName,
-                Role = user.Role.ToString()
-            };
         }
     }
 }

@@ -19,7 +19,8 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<UploadSessionEntity?> GetAsync(int uploadId, CancellationToken ct)
         {
             return await context.UploadSessions
-                .Include(u => u.Chunks).Include(u => u.MediaAsset)
+                .Include(u => u.Chunks)
+                .Include(u => u.MediaAsset)
                 .FirstOrDefaultAsync(u => u.Id == uploadId, ct);
         }
 
@@ -30,12 +31,22 @@ namespace Infrastructure.Persistence.Repositories
             await context.SaveChangesAsync(ct);
         }
 
-        public async Task UpdateStatusAsync(int uploadId, UploadStatus status, CancellationToken ct)
+        public async Task CompleteUploadAsync(int uploadId, string extension, CancellationToken ct)
         {
-            await context.UploadSessions
-                .Where(x => x.Id == uploadId)
-                .ExecuteUpdateAsync(s => 
-                    s.SetProperty(x => x.Status, status), ct);
+            UploadSessionEntity session = await context.UploadSessions
+                .AsTracking()
+                .Include(upload => upload.MediaAsset)
+                .SingleAsync(upload => upload.Id == uploadId, ct);
+
+            MediaAssetEntity mediaAsset = session.MediaAsset
+                ?? throw new KeyNotFoundException("Media asset not found.");
+
+            session.Status = UploadStatus.Completed;
+            mediaAsset.OriginalExtension = extension;
+            mediaAsset.Status = MediaAssetStatus.Uploaded;
+
+            await context.SaveChangesAsync(ct);
+
         }
     }
 }

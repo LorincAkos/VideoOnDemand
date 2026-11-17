@@ -1,5 +1,4 @@
-﻿using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
+﻿using Application.Interfaces.Services;
 using System.Collections.Concurrent;
 using TranscodeWorker.Services;
 using TranscodeWorker.Services.Interfaces;
@@ -44,26 +43,24 @@ namespace TranscodeWorker.Workers
         private async Task StartAvailableJobsAsync(
             CancellationToken ct)
         {
-            while (runningJobs.Count < MaxParallelJobs)
+            while (!ct.IsCancellationRequested && runningJobs.Count < MaxParallelJobs)
             {
-                int? jobId;
+                await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
 
-                using (IServiceScope scope = scopeFactory.CreateScope())
-                {
-                    ITranscodeJobService transcodeJobService = scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
+                ITranscodeJobService transcodeJobService = scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
 
-                    jobId = await transcodeJobService.ClaimNextForcedAsync(ct);
-                }
+                int? claimedJobId = await transcodeJobService.ClaimNextForcedAsync(ct);
 
-                if (jobId is null)
+
+                if (claimedJobId is not int jobId)
                     return;
 
                 TaskCompletionSource completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-                runningJobs[jobId.Value] = completion.Task;
+                runningJobs[jobId] = completion.Task;
 
                 _ = ExecuteTrackedJobAsync(
-                    jobId.Value,
+                    jobId,
                     completion,
                     ct);
             }
@@ -76,9 +73,9 @@ namespace TranscodeWorker.Workers
         {
             try
             {
-                using var scope = scopeFactory.CreateScope();
+                await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
 
-                var transcodeService = scope.ServiceProvider
+                ITranscodeService transcodeService = scope.ServiceProvider
                     .GetRequiredService<ITranscodeService>();
 
                 logger.LogInformation(

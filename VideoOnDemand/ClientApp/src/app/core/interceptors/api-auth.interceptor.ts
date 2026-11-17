@@ -1,14 +1,14 @@
 import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { switchMap } from 'rxjs';
+import { AuthService } from '../services/auth.service';
 
 const API_ORIGIN = 'https://localhost:7193';
 export const apiAuthInterceptor: HttpInterceptorFn = (req, next) => {
- const url = new URL(req.url, window.location.origin);
+  const url = new URL(req.url, window.location.origin);
 
   const isApiRequest =
-    url.origin === API_ORIGIN &&
-    /^\/api(?:\/|$)/.test(url.pathname);
+    url.origin === API_ORIGIN && /^\/api(?:\/|$)/.test(url.pathname);
 
   if (!isApiRequest) {
     return next(req);
@@ -22,18 +22,17 @@ export const apiAuthInterceptor: HttpInterceptorFn = (req, next) => {
     return next(apiRequest);
   }
 
-  const http = inject(HttpClient);
+  const authService = inject(AuthService);
 
-  return http.get<{ token: string }>(
-    `${API_ORIGIN}/api/Auth/Csrf`,
-    { withCredentials: true },
-  ).pipe(
-    switchMap(({ token }) =>
-      next(apiRequest.clone({
-        setHeaders: {
-          'X-CSRF-TOKEN': token,
-        },
-      })),
+  return authService.getCsrfToken().pipe(
+    switchMap((token) =>
+      next(
+        apiRequest.clone({
+          setHeaders: {
+            'X-CSRF-TOKEN': token,
+          },
+        }),
+      ),
     ),
   );
 };

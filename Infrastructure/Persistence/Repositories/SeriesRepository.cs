@@ -1,6 +1,7 @@
 ﻿using Application.DTOs.Series;
 using Application.Enums;
 using Application.Interfaces.Repositories;
+using Application.Models.QueryResults;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -9,9 +10,10 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class SeriesRepository(AppDbContext context) : ISeriesRepository
     {
-        public async Task<(List<SeriesEntity> Items,int TotalCount)> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
+        public async Task<FilteredMediaResult<SeriesEntity>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            var query = context.Series
+            IQueryable<SeriesEntity> query = context.Series
+                .AsNoTracking()
                 .Where(s => (string.IsNullOrWhiteSpace(seriesSearch.Title) || EF.Functions.Like(s.TitleEntity.Title, $"%{seriesSearch.Title}%"))
                             && (seriesSearch.GenreIds.Count == 0 || s.TitleEntity.Genres.Any(g => seriesSearch.GenreIds.Contains(g.Id))));
 
@@ -25,7 +27,7 @@ namespace Infrastructure.Persistence.Repositories
                 .Take(seriesSearch.PageSize)
                 .ToListAsync(ct);
 
-            return (items, totalCount);
+            return new(items, totalCount);
         }
 
         public async Task<SeriesEntity?> GetAsync(int id, CancellationToken ct)

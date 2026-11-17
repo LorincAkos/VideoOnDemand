@@ -119,7 +119,35 @@ namespace VideoOnDemand
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
-                app.UseSwaggerUI();
+                app.UseSwaggerUI(options =>
+                {
+                    options.UseRequestInterceptor("""
+                        (request) => {
+                            const method = (request.method || 'GET').toUpperCase();
+                            const url = new URL(request.url, window.location.href);
+
+                            if (url.origin !== window.location.origin ||
+                                !url.pathname.startsWith('/api/') ||
+                                ['GET', 'HEAD', 'OPTIONS', 'TRACE'].includes(method)) {
+                                return request;
+                            }
+
+                            return fetch('/api/Auth/Csrf', { credentials: 'same-origin' })
+                                .then(response => {
+                                    if (!response.ok) {
+                                        throw new Error('CSRF token request failed: ' + response.status);
+                                    }
+
+                                    return response.json();
+                                })
+                                .then(({ token }) => {
+                                    request.headers = request.headers || {};
+                                    request.headers['X-CSRF-TOKEN'] = token;
+                                    return request;
+                                });
+                        }
+                        """.ReplaceLineEndings(" "));
+                });
 
                 using var scope = app.Services.CreateScope();
 

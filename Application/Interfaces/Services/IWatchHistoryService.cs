@@ -2,9 +2,6 @@
 using Application.DTOs.Page;
 using Application.DTOs.WatchHistory;
 using Domain.Enums;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application.Interfaces.Services
 {

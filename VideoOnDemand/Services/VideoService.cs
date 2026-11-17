@@ -55,7 +55,7 @@ namespace VideoOnDemand.Services
 
         private static string GetContentType(string fullPath)
         {
-            var extension = Path.GetExtension(fullPath).ToLowerInvariant();
+            string extension = Path.GetExtension(fullPath).ToLowerInvariant();
             return extension switch
             {
                 ".m3u8" => "application/vnd.apple.mpegurl",

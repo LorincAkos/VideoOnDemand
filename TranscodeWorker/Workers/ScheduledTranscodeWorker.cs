@@ -1,16 +1,12 @@
-﻿using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Application.Interfaces.Services;
 using TranscodeWorker.Services.Interfaces;
 
 namespace TranscodeWorker.Workers
 {
     public class ScheduledTranscodeWorker(
-    IServiceScopeFactory scopeFactory,
-    ILogger<ScheduledTranscodeWorker> logger)
-    : BackgroundService
+        IServiceScopeFactory scopeFactory,
+        ILogger<ScheduledTranscodeWorker> logger)
+        : BackgroundService
     {
         private static readonly TimeSpan Interval = TimeSpan.FromHours(12);
 
@@ -41,8 +37,7 @@ namespace TranscodeWorker.Workers
             }
         }
 
-        private async Task ProcessBatchAsync(
-            CancellationToken cancellationToken)
+        private async Task ProcessBatchAsync(CancellationToken cancellationToken)
         {
             logger.LogInformation(
                 "Starting scheduled transcode scan.");
@@ -50,20 +45,23 @@ namespace TranscodeWorker.Workers
             while (!cancellationToken.IsCancellationRequested)
             {
                 // Create a new DI scope for each video.
-                using var scope = scopeFactory.CreateScope();
+                await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
 
                 ITranscodeJobService transcodeJobService = scope.ServiceProvider
                     .GetRequiredService<ITranscodeJobService>();
 
-                ITranscodeService transcodeService = scope.ServiceProvider
-                    .GetRequiredService<ITranscodeService>();
 
                 // Find the next eligible Uploaded media asset,
                 // create its job and atomically claim it.
-                int? jobId = await transcodeJobService.ClaimNextScheduledAsync(cancellationToken);
+                int? claimedJobId = await transcodeJobService.ClaimNextScheduledAsync(cancellationToken);
 
-                if (jobId is null)
+                if (claimedJobId is not int jobId)
+                {
                     break;
+                }
+
+                ITranscodeService transcodeService = scope.ServiceProvider
+                    .GetRequiredService<ITranscodeService>();
 
                 try
                 {
@@ -72,28 +70,19 @@ namespace TranscodeWorker.Workers
                         jobId);
 
                     await transcodeService.ProcessAsync(
-                        jobId.Value,
+                        jobId,
                         cancellationToken);
 
                     logger.LogInformation(
                         "Scheduled transcode job {JobId} completed.",
                         jobId);
                 }
-                catch (OperationCanceledException)
-                    when (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
+                catch (Exception ex) when (
+                    ex is not OperationCanceledException ||
+                    !cancellationToken.IsCancellationRequested)
                 {
                     logger.LogError(
-                        ex,
-                        "Scheduled transcode job {JobId} failed.",
-                        jobId);
-
-                    // TranscodeService handles updating the
-                    // job and media asset statuses to Failed/Error.
-                    // Continue processing the remaining videos.
+                        ex, "Scheduled transcode job {JobId} failed.", jobId);
                 }
             }
 

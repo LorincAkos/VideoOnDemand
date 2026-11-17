@@ -1,13 +1,10 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Text;
+﻿using System.Diagnostics;
 
 namespace TranscodeWorker.Services
 {
     public class FfmpegProcessRunner
     {
-        public async Task<string> RunAsync(
+        public static async Task<string> RunAsync(
             string executable,
             IEnumerable<string> arguments,
             string? workingDirectory,
@@ -32,7 +29,6 @@ namespace TranscodeWorker.Services
             process.Start();
 
             Task<string> outputTask = process.StandardOutput.ReadToEndAsync(ct);
-
             Task<string> errorTask = process.StandardError.ReadToEndAsync(ct);
 
             try

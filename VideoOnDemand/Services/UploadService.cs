@@ -15,33 +15,42 @@ namespace VideoOnDemand.Services
         IVideoPathService pathService) : IUploadService
     {
         private const int MaxChunkSize = 10 * 1024 * 1024;
+        private static readonly HashSet<string> AllowedVideoExtensions =
+            new(StringComparer.OrdinalIgnoreCase)
+            {
+                ".mp4",
+                ".mkv",
+                ".mov",
+                ".avi",
+                ".webm"
+            };
 
-        // Prevent concurrent writes/completion for the same
-        // upload within this application process.
         private static readonly ConcurrentDictionary<int, SemaphoreSlim> UploadLocks = new();
 
         public async Task<UploadSessionDto> CreateAsync(CreateUploadDto dto, CancellationToken ct)
         {
-            if (string.IsNullOrWhiteSpace(dto.FileName) ||
-                dto.FileName.Length > 255 ||
+            string? fileName = Path.GetFileName(dto.FileName);
+
+            if (string.IsNullOrWhiteSpace(fileName) ||
+                fileName.Length > 255 ||
                 dto.FileSize <= 0 ||
                 dto.ChunkSize != MaxChunkSize ||
                 dto.TotalChunks <= 0 ||
-                dto.TotalChunks !=
-                    (long)Math.Ceiling(
-                        (double)dto.FileSize / dto.ChunkSize))
+                dto.TotalChunks != Math.Ceiling((double)dto.FileSize / dto.ChunkSize))
             {
                 throw new ArgumentException("Invalid upload metadata.");
             }
 
             string extension = Path.GetExtension(dto.FileName);
-            if (!IsExtensionAllowed(extension))
+            if (!AllowedVideoExtensions.Contains(extension))
             {
                 throw new ArgumentException("Unsupported or missing video extension.");
             }
 
-            MediaAssetEntity? mediaAsset = await mediaAssetRepository.GetAsync(dto.MediaAssetId, ct)
-                ?? throw new KeyNotFoundException("Media asset not found.");
+            if (!await mediaAssetRepository.ExistsAsync(dto.MediaAssetId, ct))
+            {
+                throw new KeyNotFoundException("Media asset not found.");
+            }
 
             UploadSessionEntity session = new()
             {
@@ -85,56 +94,29 @@ namespace VideoOnDemand.Services
                     throw new ArgumentException("Invalid chunk index.");
                 }
 
-                long expectedSize = Math.Min(session.ChunkSize, session.FileSize - (long)index * session.ChunkSize);
+                long offset = index * session.ChunkSize;
+                long expectedSize = Math.Min(session.ChunkSize, session.FileSize - offset);
 
                 string folder = pathService.GetTempDirectory(uploadId);
-
                 Directory.CreateDirectory(folder);
 
                 string chunkPath = Path.Combine(folder, $"{index:D8}.part");
-
                 string stagingPath = Path.Combine(folder, $"{index:D8}.{Guid.NewGuid():N}.tmp");
 
                 try
                 {
-                    // Save to a temporary file first so an
-                    // interrupted request cannot create a
-                    // seemingly complete .part file.
-                    await using (FileStream output = new(
-                        stagingPath,
-                        FileMode.CreateNew,
-                        FileAccess.Write,
-                        FileShare.None))
-                    {
-                        await content.CopyToAsync(output, ct);
-                    }
-
-                    FileInfo info = new(stagingPath);
-
-                    if (info.Length != expectedSize)
-                    {
-                        throw new ArgumentException("Chunk size does not match.");
-                    }
-
-                    string hash;
-
-                    await using (FileStream input = File.OpenRead(stagingPath))
-                    {
-                        byte[] bytes = await SHA256.HashDataAsync(input, ct);
-
-                        hash = Convert.ToHexString(bytes);
-                    }
+                    string hash = await WriteStagedChunkAsync(
+                        content, stagingPath, expectedSize, ct);
 
                     UploadedChunkEntity? existing = session.Chunks
-                        .FirstOrDefault(x => x.ChunkIndex == index);
+                        .FirstOrDefault(chunk => chunk.ChunkIndex == index);
 
                     if (existing is not null)
                     {
-                        // A retry of the same chunk is safe.
-                        if (existing.Size != expectedSize ||
-                            existing.Sha256 != hash)
+                        if (existing.Size != expectedSize || existing.Sha256 != hash)
                         {
-                            throw new InvalidOperationException("Chunk already exists with different content.");
+                            throw new InvalidOperationException(
+                                "Chunk already exists with different content.");
                         }
 
                         if (!File.Exists(chunkPath))
@@ -145,21 +127,16 @@ namespace VideoOnDemand.Services
                         return;
                     }
 
-                    // Do not overwrite an existing part file.
-                    // This also permits recovery when a prior
-                    // request saved the file but not the DB row.
                     if (File.Exists(chunkPath))
                     {
-                        await using FileStream existingFile = File.OpenRead(chunkPath);
-
+                        await using FileStream input = File.OpenRead(chunkPath);
                         string existingHash = Convert.ToHexString(
-                            await SHA256.HashDataAsync(
-                                existingFile,
-                                ct));
+                            await SHA256.HashDataAsync(input, ct));
 
                         if (existingHash != hash)
                         {
-                            throw new InvalidOperationException("Existing chunk content differs.");
+                            throw new InvalidOperationException(
+                                "Existing chunk content differs.");
                         }
                     }
                     else
@@ -179,8 +156,7 @@ namespace VideoOnDemand.Services
                 }
                 finally
                 {
-                    if (File.Exists(stagingPath))
-                        File.Delete(stagingPath);
+                    File.Delete(stagingPath);
                 }
             }
             finally
@@ -200,7 +176,6 @@ namespace VideoOnDemand.Services
                 UploadSessionEntity session = await uploadRepository.GetAsync(uploadId, ct)
                     ?? throw new KeyNotFoundException("Upload session not found.");
 
-                // Completion is idempotent.
                 if (session.Status == UploadStatus.Completed)
                 {
                     return session.MediaAssetId;
@@ -216,111 +191,45 @@ namespace VideoOnDemand.Services
                     throw new InvalidOperationException("Some chunks are missing.");
                 }
 
+                MediaAssetEntity mediaAsset = session.MediaAsset
+                    ?? throw new KeyNotFoundException("Media asset not found.");
+
                 string folder = pathService.GetTempDirectory(uploadId);
-
-                Directory.CreateDirectory(pathService.GetRawDirectory(session.MediaAsset));
-
-                // Use a server-generated filename.
-                // The original extension is retained.
                 string extension = Path.GetExtension(session.FileName);
-
-                string outputPath = pathService.GetRawPath(session.MediaAsset, extension);
-
+                string outputPath = pathService.GetRawPath(mediaAsset, extension);
                 string stagingPath = Path.Combine(pathService.GetTempDirectory(uploadId), "original.assembling");
 
-                // A final file may already exist if the
-                // previous completion reached File.Move()
-                // but failed before updating the database.
-                if (!File.Exists(outputPath))
+                Directory.CreateDirectory(pathService.GetRawDirectory(mediaAsset));
+
+                try
                 {
-                    try
+                    await AssembleVerifiedChunksAsync(session, folder, stagingPath, ct);
+
+                    if (File.Exists(outputPath))
                     {
-                        await using (FileStream output = new(
-                            stagingPath,
-                            FileMode.Create,
-                            FileAccess.Write,
-                            FileShare.None))
+                        // A previous attempt may have moved the file before saving completion.
+                        string stagedHash = await ComputeFileHashAsync(stagingPath, ct);
+                        string existingHash = await ComputeFileHashAsync(outputPath, ct);
+
+                        if (stagedHash != existingHash)
                         {
-                            for (int i = 0; i < session.TotalChunks; i++)
-                            {
-                                string chunkPath = Path.Combine(folder, $"{i:D8}.part");
-
-                                UploadedChunkEntity chunkRecord = session.Chunks
-                                    .Single(x => x.ChunkIndex == i);
-
-                                if (!File.Exists(chunkPath))
-                                {
-                                    throw new InvalidOperationException($"Chunk {i} is missing.");
-                                }
-
-                                await using FileStream input = File.OpenRead(chunkPath);
-
-                                if (input.Length != chunkRecord.Size)
-                                {
-                                    throw new InvalidOperationException($"Chunk {i} has invalid size.");
-                                }
-
-                                string hash = Convert.ToHexString(
-                                    await SHA256.HashDataAsync(
-                                        input,
-                                        ct));
-
-                                if (hash != chunkRecord.Sha256)
-                                {
-                                    throw new InvalidOperationException($"Chunk {i} failed verification.");
-                                }
-
-                                input.Position = 0;
-
-                                await input.CopyToAsync(output, ct);
-                            }
+                            throw new InvalidOperationException(
+                                "The existing output file differs from this upload.");
                         }
-
-                        if (new FileInfo(stagingPath).Length
-                            != session.FileSize)
-                        {
-                            throw new InvalidOperationException("Assembled file has incorrect size.");
-                        }
-
+                    }
+                    else
+                    {
                         File.Move(stagingPath, outputPath);
                     }
-                    finally
-                    {
-                        if (File.Exists(stagingPath))
-                            File.Delete(stagingPath);
-                    }
                 }
-
-                if (new FileInfo(outputPath).Length
-                    != session.FileSize)
+                finally
                 {
-                    throw new InvalidOperationException("Completed file has incorrect size.");
+                    File.Delete(stagingPath);
                 }
 
-                MediaAssetEntity mediaAsset = await mediaAssetRepository.GetAsync(session.MediaAssetId, ct)
-                        ?? throw new KeyNotFoundException("Media asset not found.");
+                await uploadRepository.CompleteUploadAsync(uploadId, extension, ct);
 
-                mediaAsset.OriginalExtension = Path.GetExtension(session.FileName);
-                mediaAsset.Status = MediaAssetStatus.Uploaded;
-
-                await mediaAssetRepository.UpdateAsync(ct);
-
-                await uploadRepository.UpdateStatusAsync(uploadId, UploadStatus.Completed, ct);
-
-                // Cleanup is best-effort. In a production
-                // implementation, a cleanup worker should
-                // also remove abandoned temporary folders.
-                if (Directory.Exists(folder))
-                {
-                    try
-                    {
-                        Directory.Delete(folder, recursive: true);
-                    }
-                    catch (IOException)
-                    {
-                        // Cleanup can be retried later.
-                    }
-                }
+                TryDeleteUploadFolder(folder);
 
                 return session.MediaAssetId;
             }
@@ -354,12 +263,97 @@ namespace VideoOnDemand.Services
             };
         }
 
-        private static bool IsExtensionAllowed(string extension)
-        {
-            string[] allowedExtensions =
-                [".mp4", ".mkv", ".mov", ".avi", ".webm"];
+        //private static bool IsExtensionAllowed(string extension)
+        //{
+        //    string[] allowedExtensions =
+        //        [".mp4", ".mkv", ".mov", ".avi", ".webm"];
 
-            return allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+        //    return allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
+        //}
+
+        private static async Task<string> WriteStagedChunkAsync(Stream content, string stagingPath, long expectedSize, CancellationToken ct)
+        {
+            await using (FileStream output = new(
+                stagingPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                await content.CopyToAsync(output, ct);
+            }
+
+            await using FileStream input = File.OpenRead(stagingPath);
+
+            if (input.Length != expectedSize)
+            {
+                throw new ArgumentException("Chunk size does not match.");
+            }
+
+            return Convert.ToHexString(await SHA256.HashDataAsync(input, ct));
+        }
+
+        private static async Task AssembleVerifiedChunksAsync(UploadSessionEntity session, string folder, string stagingPath, CancellationToken ct)
+        {
+            Dictionary<int, UploadedChunkEntity> chunksByIndex =
+                session.Chunks.ToDictionary(chunk => chunk.ChunkIndex);
+
+            await using FileStream output = new(
+                stagingPath, FileMode.Create, FileAccess.Write, FileShare.None);
+
+            for (int index = 0; index < session.TotalChunks; index++)
+            {
+                string chunkPath = Path.Combine(folder, $"{index:D8}.part");
+
+                if (!chunksByIndex.TryGetValue(index, out UploadedChunkEntity? chunk) ||
+                    !File.Exists(chunkPath))
+                {
+                    throw new InvalidOperationException($"Chunk {index} is missing.");
+                }
+
+                await using FileStream input = File.OpenRead(chunkPath);
+
+                if (input.Length != chunk.Size)
+                {
+                    throw new InvalidOperationException($"Chunk {index} has invalid size.");
+                }
+
+                string hash = Convert.ToHexString(await SHA256.HashDataAsync(input, ct));
+
+                if (hash != chunk.Sha256)
+                {
+                    throw new InvalidOperationException($"Chunk {index} failed verification.");
+                }
+
+                input.Position = 0;
+                await input.CopyToAsync(output, ct);
+            }
+
+            if (output.Position != session.FileSize)
+            {
+                throw new InvalidOperationException("Assembled file has incorrect size.");
+            }
+        }
+
+        private static async Task<string> ComputeFileHashAsync(string path, CancellationToken ct)
+        {
+            await using FileStream input = File.OpenRead(path);
+            return Convert.ToHexString(await SHA256.HashDataAsync(input, ct));
+        }
+
+        private static void TryDeleteUploadFolder(string folder)
+        {
+            try
+            {
+                if (Directory.Exists(folder))
+                {
+                    Directory.Delete(folder, recursive: true);
+                }
+            }
+            catch (IOException)
+            {
+                // Temporary files can be cleaned up later.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Temporary files can be cleaned up later.
+            }
         }
     }
 }

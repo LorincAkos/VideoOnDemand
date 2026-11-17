@@ -6,6 +6,7 @@ using Application.DTOs.Series;
 using Application.Enums;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Models.QueryResults;
 using Domain.Entities;
 using Domain.Enums;
 
@@ -52,11 +53,11 @@ namespace Application.Services
 
         public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            (List<SeriesEntity> entities, int totalCount) = await seriesRepository.GetRangeAsync(seriesSearch, ct);
+            FilteredMediaResult<SeriesEntity> result = await seriesRepository.GetRangeAsync(seriesSearch, ct);
 
             return new()
             {
-                Items = [.. entities.Select(s => new CatalogDto
+                Items = [.. result.FilteredItems.Select(s => new CatalogDto
                 {
                     Id = s.Id,
                     Type = s.TitleEntity.Type,
@@ -64,26 +65,28 @@ namespace Application.Services
                     ImageUrl = s.TitleEntity.ImageUrl,
                     ReleaseDate = s.TitleEntity.ReleaseDate,
                 })],
-                TotalCount = totalCount,
+                TotalCount = result.TotalCount,
             };
         }
 
         public async Task<PagedResultDto<SeriesListDto>> GetListAsync(SeriesSearchDto seriesSearch, CancellationToken ct)
         {
-            (List<SeriesEntity> entities, int totalCount) = await seriesRepository.GetRangeAsync(seriesSearch, ct);
-            List<int> ids = [.. entities.Select(series => series.Id)];
+            FilteredMediaResult<SeriesEntity> result = await seriesRepository.GetRangeAsync(seriesSearch, ct);
+            List<int> ids = [.. result.FilteredItems.Select(series => series.Id)];
 
             Dictionary<int, MediaFileStatus> statuses = await seriesRepository.GetMediaFileStatusesAsync(ids, ct);
 
-            return new() {
-                Items = [..entities.Select(s => new SeriesListDto
+            return new()
+            {
+                Items = [..result.FilteredItems.Select(s => new SeriesListDto
                 {
                     Id = s.Id,
                     Title = s.TitleEntity.Title,
                     ReleaseDate = s.TitleEntity.ReleaseDate,
                     Genres = [.. s.TitleEntity.Genres.Select(g => g.Name)],
                     MediaFile = statuses.GetValueOrDefault(s.Id, MediaFileStatus.None),
-                })], TotalCount = totalCount,
+                })],
+                TotalCount = result.TotalCount,
             };
         }
 

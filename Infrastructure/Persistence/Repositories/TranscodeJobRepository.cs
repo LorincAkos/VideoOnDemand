@@ -1,5 +1,4 @@
-﻿using Application.DTOs.Transcode;
-using Application.Interfaces.Repositories;
+﻿using Application.Interfaces.Repositories;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -117,7 +116,7 @@ namespace Infrastructure.Persistence.Repositories
                 IsForced = false,
                 Status = TranscodeStatus.Processing,
                 CreatedAt = DateTime.UtcNow,
-                StartedAt = DateTime.UtcNow
+                StartedAt = DateTime.UtcNow,
             };
 
             context.TranscodeJobs.Add(job);
@@ -135,8 +134,8 @@ namespace Infrastructure.Persistence.Repositories
                 .Where(j =>
                     j.Id == jobId
                     && j.Status == TranscodeStatus.Processing)
-                .Select(j => (int?)j.MediaAssetId)
-                .FirstOrDefaultAsync(ct);
+                .Select(j => j.MediaAssetId)
+                .SingleAsync(ct);
         }
 
         public async Task CompleteAsync(int jobId, CancellationToken ct)
@@ -149,7 +148,7 @@ namespace Infrastructure.Persistence.Repositories
                     && j.Status == TranscodeStatus.Processing, ct);
 
             MediaAssetEntity asset = await context.MediaAssets
-                .SingleAsync(a => a.Id == job.MediaAssetId, ct);
+                .SingleAsync(m => m.Id == job.MediaAssetId, ct);
 
             job.Status = TranscodeStatus.Completed;
             job.CompletedAt = DateTime.UtcNow;
@@ -197,9 +196,9 @@ namespace Infrastructure.Persistence.Repositories
                 .Include(j => j.MediaAsset)
 
                 .Include(j => j.MediaAsset.Movie)
-                    .ThenInclude(m => m.TitleEntity)
+                    .ThenInclude(m => m!.TitleEntity)
                 .Include(j => j.MediaAsset.Episode)
-                    .ThenInclude(e => e.Season)
+                    .ThenInclude(e => e!.Season)
                     .ThenInclude(sea => sea.Series)
                     .ThenInclude(s => s.TitleEntity)
                 .ToListAsync(ct);

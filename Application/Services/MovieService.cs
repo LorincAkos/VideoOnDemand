@@ -4,6 +4,7 @@ using Application.DTOs.Page;
 using Application.Enums;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Models.QueryResults;
 using Domain.Entities;
 using Domain.Enums;
 
@@ -38,11 +39,11 @@ namespace Application.Services
 
         public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct)
         {
-            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch, ct);
+            FilteredMediaResult<MovieEntity> result = await movieRepository.GetRangeAsync(movieSearch, ct);
 
             return new()
             {
-                Items = [.. entities.Select(m => new CatalogDto
+                Items = [.. result.FilteredItems.Select(m => new CatalogDto
                 {
                     Id = m.Id,
                     Type = m.TitleEntity.Type,
@@ -50,16 +51,16 @@ namespace Application.Services
                     ImageUrl = m.TitleEntity.ImageUrl,
                     ReleaseDate = m.TitleEntity.ReleaseDate,
                 })],
-                TotalCount = entities.Count,
+                TotalCount = result.TotalCount,
             };
         }
 
         public async Task<List<MovieListDto>> GetListAsync(MovieSearchDto movieSearch, CancellationToken ct)
         {
-            List<MovieEntity> entities = await movieRepository.GetRangeAsync(movieSearch, ct);
+            FilteredMediaResult<MovieEntity> result = await movieRepository.GetRangeAsync(movieSearch, ct);
 
 
-            return [.. entities.Select(m => new MovieListDto
+            return [.. result.FilteredItems.Select(m => new MovieListDto
             {
                 Id = m.Id,
                 Title = m.TitleEntity.Title,

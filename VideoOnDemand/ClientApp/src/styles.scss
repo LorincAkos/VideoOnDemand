@@ -23,6 +23,7 @@ html {
   --app-accent: light-dark(#175ac2, #71a7ff);
   --app-accent-hover: light-dark(#11479b, #95beff);
   --app-focus: light-dark(#175ac2, #3185fc);
+  --app-button-text: light-dark(#f3f6fc, #182436);
 
   --navbar-bg: light-dark(#f4f7fcf2, #0b111bf2);
   --navbar-brand-icon-text: light-dark(#ffffff, #091426);
@@ -32,10 +33,19 @@ html {
 
   --field-bg: light-dark(#f1f5f9, #121c26);
   --field-border: light-dark(#7b8ba1, #ffffff24);
+  --table-header: light-dark(#00000003, #ffffff03);
 
-  --common-icon-color:light-dark(#11479b, #a8c8ff);
-  --common-icon-bg:light-dark(#175ac20d, #71a7ff0d);
-  --common-icon-border: light-dark(#175ac220, #71a7ff20);
+  --common-color: light-dark(#11479b, #a8c8ff);
+  --common-bg: light-dark(#175ac20d, #71a7ff0d);
+  --common-border: light-dark(#175bc260, #71a7ff20);
+
+  --success-color: light-dark(#1a9e69, #7dddb2);
+  --success-bg: light-dark(#1686592a, #37c48b0d);
+  --success-border: light-dark(#16865975, #37c48b20);
+
+  --danger-color: light-dark(#991b1b, #ffb3b3);
+  --danger-bg: light-dark(#dc262612, #f8717112);
+  --danger-border: light-dark(#dc262635, #f8717135);
 }
 
 html[data-theme="light"] {
@@ -185,7 +195,10 @@ body {
   --mdc-outlined-text-field-label-text-color: var(--app-muted);
   --mdc-outlined-text-field-outline-color: light-dark(#7b8ba1, #ffffff24);
   --mdc-outlined-text-field-hover-outline-color: light-dark(#53647a, #ffffff45);
-  --mdc-outlined-text-field-hover-label-text-color: light-dark(#182436, #c8d5e6);
+  --mdc-outlined-text-field-hover-label-text-color: light-dark(
+    #182436,
+    #c8d5e6
+  );
   --mdc-outlined-text-field-focus-outline-color: var(--app-accent);
   --mdc-outlined-text-field-focus-label-text-color: var(--app-accent);
   --mdc-outlined-text-field-caret-color: var(--app-accent);
@@ -198,7 +211,6 @@ body {
     background-color: var(--field-bg);
     border-radius: 10px;
   }
-
 }
 
 /* CALENDAR */

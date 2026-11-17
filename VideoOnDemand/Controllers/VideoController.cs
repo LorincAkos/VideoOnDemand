@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using VideoOnDemand.Services;
+using VideoOnDemand.Models.DTOs;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
@@ -15,7 +14,7 @@ namespace VideoOnDemand.Controllers
         public IActionResult GetHls(int mediaAssetId, string? path, CancellationToken ct)
         {
 
-            var result = videoService.GetHlsFile(mediaAssetId, path, ct);
+            HlsFileResult result = videoService.GetHlsFile(mediaAssetId, path, ct);
 
             if (!result.Success)
             {
@@ -33,6 +32,5 @@ namespace VideoOnDemand.Controllers
                 enableRangeProcessing: true
             );
         }
-
     }
 }

@@ -1,9 +1,4 @@
 :host {
-  // --mat-paginator-container-background-color: transparent;
-  // --mat-paginator-container-text-color: #9baabd;
-  // --mat-paginator-enabled-icon-color: #c8d5e6;
-  // --mat-paginator-disabled-icon-color: #ffffff26;
-
   display: block;
   min-height: 100%;
   color: var(--app-text);
@@ -13,7 +8,6 @@
   max-width: 1440px;
   margin: 0 auto;
   padding: 40px 32px 64px;
-
 
   button {
     font-family: inherit;
@@ -41,7 +35,7 @@
     gap: 8px;
 
     margin-bottom: 12px;
-    color: #aebbc7;
+    color: var(--app-muted);
     font-size: 14px;
     text-decoration: none;
 
@@ -69,14 +63,12 @@
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
       letter-spacing: -0.04em;
-      line-height: 1.2;
     }
 
     p {
       margin: 0;
       color: var(--app-muted);
       font-size: 14px;
-      line-height: 1.7;
     }
   }
 
@@ -106,7 +98,7 @@
 
     th {
       padding: 18px 20px;
-      background: #ffffff03;
+      background: var(--table-header);
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.04em;
@@ -151,8 +143,6 @@
     color: var(--app-text);
     font-size: 14px;
     font-weight: 600;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
   }
 
   &__genre-icon {
@@ -162,9 +152,9 @@
     height: 36px;
     flex-shrink: 0;
 
-    color: #9ebeff;
-    background: #71a7ff0d;
-    border: 1px solid #71a7ff18;
+    color: var(--common-color);
+    background: var(--common-bg);
+    border: 1px solid var(--common-border);
     border-radius: 9px;
 
     mat-icon {
@@ -206,7 +196,7 @@
   flex-shrink: 0;
   padding-inline: 18px;
 
-  color: #091426;
+  color: var(--app-button-text);
   background: var(--app-accent);
 
   &:hover:not(:disabled) {
@@ -218,23 +208,23 @@
   width: 40px;
   padding: 0;
 
-  color: #bccbe0;
+  color: var(--app-muted);
   background: transparent;
-  border-color: #ffffff14;
+  border-color: var(--app-border);
 
   &:hover:not(:disabled) {
     color: var(--app-text);
-    background: #ffffff08;
-    border-color: #ffffff25;
+    background: var(--navbar-link-hover-bg);
+    border-color: var(--field-border);
   }
 
   &--danger {
     color: #ee9b9b;
 
     &:hover:not(:disabled) {
-      color: #ffb3b3;
-      background: #f8717112;
-      border-color: #f8717135;
+      color: var(--danger-color);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
     }
   }
 }
