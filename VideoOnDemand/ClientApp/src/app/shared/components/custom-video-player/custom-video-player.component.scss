@@ -271,8 +271,8 @@
   align-items: center;
   gap: 12px;
   padding: 14px 18px;
-  background: rgb(127 29 29 / 18%);
-  color: #fca5a5;
+  background: var(--danger-bg);
+  color: var(--danger-color);
 
   p {
     margin: 0;

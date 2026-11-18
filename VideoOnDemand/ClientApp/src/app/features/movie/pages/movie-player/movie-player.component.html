@@ -1,35 +1,27 @@
 <div class="movie-player">
   <header class="movie-player__header">
-    <div>
-      <span class="movie-player__eyebrow">Movie player</span>
-      <h1>Now playing</h1>
-      <p>Sit back and enjoy your movie.</p>
-    </div>
-
-    @if (movieId) {
-      <span class="movie-player__badge">
-        <span class="movie-player__badge-dot"></span>
-        Movie #{{ movieId }}
-      </span>
-    }
+    <h1>{{movie?.title || "Movie playback"}}</h1>
   </header>
 
+  @if (loading) {
+    <div class="movie-player__loader">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Loading movie...</p>
+    </div>
+  }
   <section class="movie-player__panel" aria-label="Movie playback">
-    @if (movieId) {
-      <app-custom-video-player [id]="movieId" />
+    @if (!loading && !errorMessage) {
+    @if (movieId; as id) {
+    <app-custom-video-player [id]="id" />
     }
-
-    <!-- <footer class="movie-player__footer">
-      <div class="movie-player__footer-label">
-        <span class="material-symbols-outlined" aria-hidden="true">
-          movie
-        </span>
-        <span>Movie playback</span>
-      </div>
-
-      <span class="movie-player__hint">
-        Choose your quality from the player settings.
-      </span>
-    </footer> -->
+    }
   </section>
+  @if (errorMessage) {
+  <div class="series-player__error" role="alert">
+    <span class="material-symbols-outlined" aria-hidden="true">
+      error_outline
+    </span>
+    <p>{{ errorMessage }}</p>
+  </div>
+  }
 </div>

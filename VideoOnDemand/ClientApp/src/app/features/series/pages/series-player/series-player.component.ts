@@ -104,9 +104,9 @@ export class SeriesPlayerComponent {
               .sort((a, b) => a.seasonNumber - b.seasonNumber)
               .map(season => ({
                 ...season,
-                episodes: [...season.episodes].sort(
-                  (a, b) => a.episodeNumber - b.episodeNumber,
-                ),
+                episodes: [...season.episodes]
+                  .sort((a, b) => a.episodeNumber - b.episodeNumber,
+                  ),
               })),
           };
 

@@ -7,7 +7,6 @@
     </button>
 
     <header class="series-player__header">
-        <span class="series-player__eyebrow">Series player</span>
         <h1>{{ series?.title || 'Series playback' }}</h1>
 
         @if (currentEntry; as entry) {
@@ -21,16 +20,22 @@
 
     <div class="series-player__layout">
         <main class="series-player__main">
-            <section class="player-card" aria-label="Episode playback">
-                <div class="player-card__screen">
-                    @if (!loading && !errorMessage) {
-                    @if (currentEpisode; as episode) {
-                    <app-custom-video-player [id]="episode.mediaAssetId" />
-                    }
-                    }
-                </div>
+            <section class="player" aria-label="Episode playback">
+                @if (!loading && !errorMessage) {
+                @if (currentEpisode; as episode) {
+                <app-custom-video-player [id]="episode.mediaAssetId" />
+                }
+                }
             </section>
 
+            @if (errorMessage) {
+            <div class="series-player__error" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">
+                    error_outline
+                </span>
+                <p>{{ errorMessage }}</p>
+            </div>
+            }
             <nav class="episode-navigation" aria-label="Episode navigation">
                 <button type="button" class="episode-navigation__button" [disabled]="!previousEntry || loading"
                     (click)="playPrevious()">
@@ -62,15 +67,6 @@
                     </span>
                 </button>
             </nav>
-
-            @if (errorMessage) {
-            <div class="series-player__error" role="alert">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    error_outline
-                </span>
-                <p>{{ errorMessage }}</p>
-            </div>
-            }
         </main>
 
         <aside class="episode-browser" aria-label="Browse episodes">

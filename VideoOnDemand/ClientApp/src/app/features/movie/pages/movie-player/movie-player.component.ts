@@ -1,6 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { CustomVideoPlayerComponent } from '../../../../shared/components/custom-video-player/custom-video-player.component';
+import { MovieService } from '../../../../core/api/movie.service';
+import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { map, distinctUntilChanged, tap, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-movie-player',
@@ -8,10 +12,48 @@ import { CustomVideoPlayerComponent } from '../../../../shared/components/custom
   templateUrl: './movie-player.component.html',
   styleUrl: './movie-player.component.scss'
 })
-export class MoviePlayerComponent  {
+export class MoviePlayerComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly movieService = inject(MovieService)
 
-  readonly movieId = Number(
-    this.route.snapshot.paramMap.get('id')
-  );
+  movieId: number | null = null;
+  movie: MovieDto | null = null;
+
+  loading = true;
+  errorMessage: string | null = null;
+
+  ngOnInit(): void {
+    this.route.paramMap
+      .pipe(
+        map(params => Number(params.get('id'))),
+        distinctUntilChanged(),
+        tap(() => {
+          this.loading = true;
+          this.errorMessage = null;
+          this.movie = null;
+        }),
+        switchMap(movieId => {
+          if (!Number.isInteger(movieId) || movieId <= 0) {
+            throw new Error('Invalid movie ID.');
+          }
+
+          this.movieId = movieId;
+
+          return this.movieService.getMovieById(movieId);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (movie) => {
+          this.movie = movie
+
+          this.loading = false;
+        },
+        error: () => {
+          this.loading = false;
+          this.errorMessage = 'The movie could not be loaded.';
+        },
+      });
+  }
 }

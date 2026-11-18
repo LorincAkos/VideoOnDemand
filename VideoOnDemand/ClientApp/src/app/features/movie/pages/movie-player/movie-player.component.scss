@@ -22,73 +22,38 @@
       font-size: clamp(26px, 4vw, 36px);
       font-weight: 700;
     }
-
-    p {
-      margin: 0;
-      color: #94a3b8;
-      font-size: 14px;
-    }
-  }
-
-  &__eyebrow {
-    color: #8baee8;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-  }
-
-  &__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    border: 1px solid #29374c;
-    border-radius: 999px;
-    background: #131d2c;
-    color: #bdcbe0;
-    font-size: 12px;
-  }
-
-  &__badge-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: #69c69b;
   }
 
   &__panel {
     overflow: hidden;
-    border: 1px solid #243146;
-    // border-radius: 14px;
-    background: #101925;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 20%);
+    border: 1px solid var(--field-border);
+    border-radius: 4px;
   }
 
-  &__footer {
+  &__loader {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 16px 20px;
-  }
+    justify-content: center;
+    gap: 14px;
+    min-height: 250px;
+    padding: 48px 20px;
+    .spinner {
 
-  &__footer-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
+      width: 28px;
+      height: 28px;
 
-    .material-symbols-outlined {
-      color: #8baee8;
-      font-size: 20px;
+      border: 2px solid #71a7ff20;
+      border-top-color: var(--app-accent);
+      border-radius: 50%;
+
+      animation: movie-player-spin 800ms linear infinite;
     }
   }
-
-  &__hint {
-    color: #94a3b8;
-    font-size: 12px;
+}
+@keyframes movie-player-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
 

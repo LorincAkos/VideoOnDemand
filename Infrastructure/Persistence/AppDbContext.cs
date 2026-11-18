@@ -80,12 +80,12 @@ namespace Infrastructure.Persistence
                 });
 
                 entity.HasOne(x => x.User)
-                    .WithMany()
+                    .WithMany(user => user.WatchState)
                     .HasForeignKey(x => x.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(x => x.Title)
-                    .WithMany()
+                    .WithMany(title => title.WatchState)
                     .HasForeignKey(x => x.TitleId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
@@ -105,12 +105,12 @@ namespace Infrastructure.Persistence
                 });
 
                 entity.HasOne(x => x.User)
-                    .WithMany()
+                    .WithMany(user => user.WatchProgress)
                     .HasForeignKey(x => x.UserId)
                     .OnDelete(DeleteBehavior.Cascade);
 
                 entity.HasOne(x => x.MediaAsset)
-                    .WithMany()
+                    .WithMany(asset => asset.WatchProgress)
                     .HasForeignKey(x => x.MediaAssetId)
                     .OnDelete(DeleteBehavior.Cascade);
             });

@@ -55,10 +55,9 @@
             Plan to watch
           </button>
           }@else {
-          <span class="watch-state"
-          [class.watch-state--planned]="seriesWatchState?.state === WatchState.PlanToWatch"
-          [class.watch-state--watching]="seriesWatchState?.state === WatchState.Watching"
-          [class.watch-state--completed]="seriesWatchState?.state === WatchState.Completed">
+          <span class="watch-state" [class.watch-state--planned]="seriesWatchState?.state === WatchState.PlanToWatch"
+            [class.watch-state--watching]="seriesWatchState?.state === WatchState.Watching"
+            [class.watch-state--completed]="seriesWatchState?.state === WatchState.Completed">
             {{
             seriesWatchState?.state === WatchState.PlanToWatch
             ? 'Planned to watch'
@@ -69,7 +68,7 @@
           </span>
           }
 
-          @if (getContinueEpisodeId(); as continueEpisode) {
+          @if (seriesWatchState?.state !== WatchState.Completed && getContinueEpisodeId(); as continueEpisode ) {
 
           <button type="button" class="series-details__play" [disabled]="!firstPlayableEpisode()"
             (click)="play(continueEpisode)">
@@ -85,6 +84,7 @@
             <span class="material-symbols-outlined" aria-hidden="true">
               play_arrow
             </span>
+            
             Play First Episode
           </button>
           }
@@ -154,8 +154,7 @@
     <div class="series-details__season-tabs" role="group" aria-label="Choose a season">
       @for (season of seasons(); track season.id; let i = $index) {
       <button type="button" class="series-details__season-tab"
-        [class.series-details__season-tab--active]="selectedSeasonIndex() === i"
-        [attr.aria-pressed]="selectedSeasonIndex() === i" (click)="selectSeason(i)">
+        [class.series-details__season-tab--active]="selectedSeasonIndex() === i" (click)="selectSeason(i)">
         Season {{ season.seasonNumber }}
       </button>
       }
@@ -163,7 +162,7 @@
 
     @if (selectedSeason(); as season) {
     <div class="series-details__season-heading">
-      <h3>{{ season.title || 'Season ' + season.seasonNumber }}</h3>
+      <h3>{{ season.title }}</h3>
 
       <span>
         {{ episodes().length }}
@@ -202,15 +201,15 @@
         </div>
         @if (episode.mediaAssetStatus === mediaAssetStatus.Ready) {
 
-          <button type="button" class="series-details__episode-play"
+        <button type="button" class="series-details__episode-play"
           [attr.aria-label]="'Play episode ' + episode.episodeNumber + ': ' + episode.title" (click)="play(episode.id)">
           <span class="material-symbols-outlined" aria-hidden="true">
             play_arrow
           </span>
         </button>
-      }@else {
+        }@else {
         <span class="material-symbols-outlined material-symbols-outlined__danger">block</span>
-      }
+        }
       </article>
       } @empty {
       <div class="series-details__empty">

@@ -1,3 +1,11 @@
+@if (videoPlayerService.error$ | async; as errorMessage) {
+  <div class="player-error" role="alert">
+    <span class="material-symbols-outlined" aria-hidden="true">
+      error_outline
+    </span>
+    <p>{{ errorMessage }}</p>
+  </div>
+}
 <div
   #playerContainer
   class="custom-player"
@@ -230,12 +238,3 @@
     </div>
   </div>
 </div>
-
-@if (videoPlayerService.error$ | async; as errorMessage) {
-  <div class="player-error" role="alert">
-    <span class="material-symbols-outlined" aria-hidden="true">
-      error_outline
-    </span>
-    <p>{{ errorMessage }}</p>
-  </div>
-}
