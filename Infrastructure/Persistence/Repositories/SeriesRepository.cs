@@ -82,7 +82,7 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
             int affectedRows = await context.Titles
-               .Where(t => t.Movie != null && t.Movie.Id == id)
+               .Where(t => t.Series != null && t.Series.Id == id)
                .ExecuteDeleteAsync(ct);
 
             return affectedRows > 0;

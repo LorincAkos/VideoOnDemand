@@ -16,13 +16,6 @@
       margin: 0 0 8px;
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
-      letter-spacing: -0.5px;
-    }
-
-    p {
-      margin: 0;
-      color: #9aabba;
-      font-size: 15px;
     }
   }
 
@@ -45,7 +38,7 @@
 
     background-color: var(--field-bg);
     border: 1px solid var(--field-border);
-    border-radius: 8px;
+    border-radius: 4px;
 
     &:focus-within {
       border-color: var(--app-focus);
@@ -90,10 +83,10 @@
     min-height: 46px;
     padding: 12px 22px;
 
-    color: #091426;
+    color: var(--app-button-text);
     background: var(--app-accent);
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 4px;
 
     font-size: 13px;
     font-weight: 700;
@@ -122,7 +115,7 @@
 
   &__results {
     margin-bottom: 20px;
-    color: var(--app-muted);
+    color: var(--app-text);
     font-size: 13px;
   }
 
@@ -150,14 +143,14 @@
 
     p {
       margin: 0;
-      color: #8f9dab;
+      color: var(--app-muted);
     }
   }
 
   &__state {
     padding: 80px 20px;
     text-align: center;
-    color: #aebbc7;
+    color: var(--app-muted);
   }
 
   mat-paginator {

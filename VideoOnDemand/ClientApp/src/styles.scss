@@ -46,6 +46,10 @@ html {
   --danger-color: light-dark(#991b1b, #ffb3b3);
   --danger-bg: light-dark(#dc262612, #f8717112);
   --danger-border: light-dark(#dc262635, #f8717135);
+
+  --warning-color: light-dark(#c47b15, #ebc17d);
+  --warning-bg: light-dark(#b779100d, #e6ad4a0d);
+  --warning-border: light-dark(#b77a1044, #e6ad4a20);
 }
 
 html[data-theme="light"] {
@@ -190,7 +194,7 @@ body {
 }
 
 .form-outline {
-  --mdc-outlined-text-field-container-shape: 10px;
+  --mdc-outlined-text-field-container-shape: 4px;
   --mdc-outlined-text-field-input-text-color: var(--app-text);
   --mdc-outlined-text-field-label-text-color: var(--app-muted);
   --mdc-outlined-text-field-outline-color: light-dark(#7b8ba1, #ffffff24);
@@ -217,18 +221,18 @@ body {
 
 .editor-calendar {
   --mat-datepicker-calendar-container-background-color: var(--app-surface);
-  --mat-datepicker-calendar-container-text-color: #dce5f2;
+  --mat-datepicker-calendar-container-text-color: var(--app-muted);
 
-  --mat-datepicker-calendar-header-text-color: #dce5f2;
+  --mat-datepicker-calendar-header-text-color: var(--app-muted);
   --mat-datepicker-calendar-header-divider-color: var(--app-border);
   --mat-datepicker-calendar-header-text-size: 12px;
 
-  --mat-datepicker-calendar-period-button-text-color: #dce5f2;
+  --mat-datepicker-calendar-period-button-text-color: var(--app-muted);
   --mat-datepicker-calendar-period-button-icon-color: var(--app-muted);
   --mat-datepicker-calendar-navigation-button-icon-color: var(--app-muted);
 
   --mat-datepicker-calendar-body-label-text-color: var(--app-muted);
-  --mat-datepicker-calendar-date-text-color: #dce5f2;
+  --mat-datepicker-calendar-date-text-color: var(--app-muted);
   --mat-datepicker-calendar-date-disabled-state-text-color: #637085;
 
   --mat-datepicker-calendar-date-hover-state-background-color: var(--app-accent)

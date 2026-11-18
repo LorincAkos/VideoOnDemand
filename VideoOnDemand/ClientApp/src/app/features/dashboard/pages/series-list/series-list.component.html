@@ -101,17 +101,14 @@
           <td mat-cell *matCellDef="let element">
             @if (element.mediaFile === mediaFileStatus.Uploaded) {
             <span class="status status--success">
-              <span class="status__dot"></span>
               All uploaded
             </span>
             } @else if (element.mediaFile === mediaFileStatus.Missing) {
             <span class="status status--warning">
-              <span class="status__dot"></span>
               Missing files
             </span>
             } @else {
             <span class="status">
-              <span class="status__dot"></span>
               No files
             </span>
             }
@@ -253,11 +250,6 @@
                 </button>
               </div>
               }
-
-              <p class="episode-panel__hint">
-                <mat-icon>info</mat-icon>
-                Upload one episode video at a time.
-              </p>
               }
 
               @else if (loadingDetails) {

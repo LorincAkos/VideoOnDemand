@@ -63,11 +63,14 @@ namespace Infrastructure.Persistence.Repositories
                     setters => setters.SetProperty(m => m.IsDeleting, true), ct) == 1;
         }
 
-        public async Task SetDeletingFalseAsync(int id, CancellationToken ct)
+        public async Task MarkDeletionFailedAsync(int id, CancellationToken ct)
         {
             await context.MediaAssets
-                .Where(m => m.Id == id && m.IsDeleting)
-                .ExecuteUpdateAsync(setters => setters.SetProperty(m => m.IsDeleting, false), ct);
+                .Where(m => m.Id == id
+                    && m.IsDeleting)
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(m => m.IsDeleting, false)
+                    .SetProperty(m => m.Status, MediaAssetStatus.DeletionFailed), ct);
         }
 
         public async Task<bool> ExistsAsync(int id, CancellationToken ct)

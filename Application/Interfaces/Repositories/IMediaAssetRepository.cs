@@ -10,7 +10,7 @@ namespace Application.Interfaces.Repositories
         Task UpdateAsync(CancellationToken ct);
         Task<List<MediaAssetEntity>> GetWaitingTranscodesAsync(CancellationToken ct);
         Task<bool> TryMarkAsDeletingAsync(int id, CancellationToken ct);
-        Task SetDeletingFalseAsync(int id, CancellationToken ct);
+        Task MarkDeletionFailedAsync(int id, CancellationToken ct);
         Task<bool> ExistsAsync(int id, CancellationToken ct);
     }
 }

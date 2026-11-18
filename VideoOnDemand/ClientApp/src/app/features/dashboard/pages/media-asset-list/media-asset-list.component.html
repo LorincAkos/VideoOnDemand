@@ -42,7 +42,6 @@
               [class.status-badge--processing]="(element.status === mediaAssetStatus.Processing)"
               [class.status-badge--ready]="(element.status === mediaAssetStatus.Ready)"
               [class.status-badge--error]="(element.status === mediaAssetStatus.Error)">
-              <span class="status-badge__dot"></span>
               {{ mediaAssetStatus[element.status] }}
             </span>
           </td>
@@ -83,9 +82,6 @@
               <button type="button" class="force-button" [attr.aria-label]="
                   'Force transcode for media asset ' + element.mediaAssetId
                 " (click)="onForceClick(element.id)">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                  bolt
-                </span>
                 Force transcode
               </button>
               }
@@ -180,7 +176,6 @@
                       [class.status-badge--processing]="(log.status === transcodeStatus.Processing)"
                       [class.status-badge--ready]="(log.status === transcodeStatus.Completed)"
                       [class.status-badge--error]="(log.status === transcodeStatus.Error)">
-                      <span class="status-badge__dot"></span>
                       {{ transcodeStatus[log.status] }}
                     </span>
                   </header>

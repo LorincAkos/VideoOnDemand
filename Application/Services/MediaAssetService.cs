@@ -46,7 +46,7 @@ namespace Application.Services
             }
             catch
             {
-                await mediaAssetRepository.SetDeletingFalseAsync(mediaAssetId, ct);
+                await mediaAssetRepository.MarkDeletionFailedAsync(mediaAssetId, ct);
                 throw;
             }
         }

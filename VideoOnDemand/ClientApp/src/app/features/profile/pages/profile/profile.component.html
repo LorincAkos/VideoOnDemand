@@ -1,8 +1,6 @@
 <div class="profile-page">
   <header class="profile-page__header">
-    <span class="profile-page__eyebrow">Your account</span>
     <h1>Profile</h1>
-    <p>Your account details and recently watched titles.</p>
   </header>
 
   <section class="profile-card" aria-labelledby="profile-name">
@@ -30,11 +28,9 @@
       [disabled]="isLoggingOut"
       (click)="logout()"
     >
-      <span class="material-symbols-outlined" aria-hidden="true">
-        logout
-      </span>
+      <span class="material-symbols-outlined" aria-hidden="true"> logout </span>
 
-      {{ isLoggingOut ? 'Signing out...' : 'Sign out' }}
+      {{ isLoggingOut ? "Signing out..." : "Sign out" }}
     </button>
   </section>
 
@@ -48,22 +44,22 @@
     list of [
       {
         state: WatchState.Watching,
-        title: 'Watching',
-        description: 'Pick up where you left off.',
-        icon: 'history'
+        title: "Watching",
+        description: "Pick up where you left off.",
+        icon: "history",
       },
       {
         state: WatchState.PlanToWatch,
-        title: 'Plan to watch',
-        description: 'Stories saved for another day.',
-        icon: 'bookmark'
+        title: "Plan to watch",
+        description: "Stories saved for another day.",
+        icon: "bookmark",
       },
       {
         state: WatchState.Completed,
-        title: 'Completed',
-        description: 'Movies and series you have finished.',
-        icon: 'check_circle'
-      }
+        title: "Completed",
+        description: "Movies and series you have finished.",
+        icon: "check_circle",
+      },
     ];
     track list.state
   ) {
@@ -102,7 +98,7 @@
             @if (selectedState === list.state) {
               <span class="count-badge">
                 {{ totalCount }}
-                {{ totalCount === 1 ? 'entry' : 'entries' }}
+                {{ totalCount === 1 ? "entry" : "entries" }}
               </span>
             }
 
@@ -124,32 +120,22 @@
       >
         @if (selectedState === list.state) {
           <ul class="history-list">
-            @for (item of items; track item.type + ':' + item.id) {
+            @for (item of items; track item.type + ":" + item.id) {
               <li class="history-list__item">
                 <app-item-card [item]="item" />
               </li>
             } @empty {
               <li class="empty-state">
-                <span class="empty-state__icon">
-                  <span
-                    class="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    {{ list.icon }}
-                  </span>
-                </span>
-
                 <h3>No titles to display</h3>
 
-                <a routerLink="/movie" class="browse-button">
-                  Browse movies
-                  <span
-                    class="material-symbols-outlined"
-                    aria-hidden="true"
-                  >
-                    arrow_forward
-                  </span>
-                </a>
+                <div class="empty-state__controls">
+                  <a routerLink="/movie" class="browse-button">
+                    Browse movies
+                  </a>
+                  <a routerLink="/series" class="browse-button">
+                    Browse series
+                  </a>
+                </div>
               </li>
             }
           </ul>

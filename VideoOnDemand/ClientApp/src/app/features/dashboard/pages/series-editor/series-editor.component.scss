@@ -9,24 +9,9 @@
   margin: 0 auto;
   padding: 40px 32px 64px;
 
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  button {
-    font-family: inherit;
-
-    &:focus-visible {
-      outline: 2px solid var(--app-accent);
-      outline-offset: 4px;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+  button:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 4px;
   }
 
   mat-icon {
@@ -45,7 +30,6 @@
   textarea {
     min-height: 72px;
     resize: vertical;
-    line-height: 1.7;
   }
 
   &__back {
@@ -77,15 +61,6 @@
       margin: 8px 0 10px;
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.2;
-    }
-
-    p {
-      margin: 0;
-      color: var(--app-muted);
-      font-size: 14px;
-      line-height: 1.7;
     }
   }
 
@@ -97,12 +72,6 @@
     margin-top: 30px;
     padding-top: 24px;
     border-top: 1px solid var(--app-border);
-
-    >span {
-      color: var(--app-muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
   }
 }
 
@@ -110,7 +79,7 @@
   min-width: 0;
   background: #ffffff02;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: 4px;
 
   &__header {
     display: flex;
@@ -133,15 +102,12 @@
       color: var(--app-text);
       font-size: 16px;
       font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.5;
     }
 
     p {
       margin: 5px 0 0;
       color: var(--app-muted);
       font-size: 12px;
-      line-height: 1.6;
     }
   }
 
@@ -150,12 +116,11 @@
     place-items: center;
     width: 42px;
     height: 42px;
-    flex-shrink: 0;
 
     color: var(--common-color);
     background: var(--common-bg);
     border: 1px solid var(--common-border);
-    border-radius: 10px;
+    border-radius: 4px;
   }
 
   &__body {
@@ -200,7 +165,6 @@
       margin: 8px 0 0;
       font-size: 24px;
       font-weight: 600;
-      letter-spacing: -0.035em;
     }
   }
 }
@@ -212,7 +176,7 @@
   color: var(--app-text);
   background: var(--field-bg);
   border: 1px solid var(--app-border);
-  border-radius: 7px;
+  border-radius: 3px;
 
   font-size: 11px;
 }
@@ -232,7 +196,7 @@
 
     list-style: none;
     cursor: pointer;
-    border-radius: 14px;
+    border-radius: 4px;
 
     transition: background-color 160ms ease;
 
@@ -241,7 +205,7 @@
     }
 
     &::marker {
-      content: '';
+      content: "";
     }
 
     &:hover {
@@ -256,7 +220,7 @@
     .editor-panel__heading {
       min-width: 0;
 
-      >div {
+      > div {
         min-width: 0;
       }
 
@@ -282,13 +246,13 @@
     font-size: 11px;
   }
 
-  &[open]>&__summary {
+  &[open] > &__summary {
     background: #71a7ff04;
     border-bottom: 1px solid var(--app-border);
-    border-radius: 14px 14px 0 0;
+    border-radius: 4px 4px 0 0;
   }
 
-  &[open]>&__summary &__expand mat-icon {
+  &[open] > &__summary &__expand mat-icon {
     transform: rotate(180deg);
   }
 
@@ -299,7 +263,7 @@
     gap: 16px;
     margin-bottom: 20px;
 
-    >span {
+    > span {
       color: var(--app-muted);
       font-size: 12px;
       font-weight: 500;
@@ -327,7 +291,7 @@
       font-weight: 600;
     }
 
-    >span {
+    > span {
       color: var(--app-muted);
       font-size: 11px;
     }
@@ -349,7 +313,7 @@
 
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: 4px;
 
   transition: border-color 160ms ease;
 
@@ -387,7 +351,7 @@
     color: var(--common-color);
     background: var(--common-bg);
     border: 1px solid var(--common-border);
-    border-radius: 7px;
+    border-radius: 3px;
 
     font-size: 12px;
     font-weight: 600;
@@ -407,7 +371,7 @@
   padding: 10px 16px;
 
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 4px;
 
   font-size: 12px;
   font-weight: 600;
@@ -470,7 +434,7 @@
   color: var(--common-color);
   background: var(--common-bg);
   border: 1px dashed var(--common-border);
-  border-radius: 12px;
+  border-radius: 4px;
 
   &:hover {
     background: var(--app-focus);
@@ -488,7 +452,7 @@
 
   color: var(--app-muted);
   border: 1px dashed var(--field-border);
-  border-radius: 10px;
+  border-radius: 4px;
 
   text-align: center;
 
@@ -503,7 +467,6 @@
     margin: 0;
     color: var(--app-text);
     font-size: 13px;
-    line-height: 1.6;
   }
 
   &--seasons {
@@ -515,7 +478,7 @@
   .form-grid--episode {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    >mat-form-field:first-child {
+    > mat-form-field:first-child {
       grid-column: 1 / -1;
     }
   }
@@ -557,7 +520,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
 
-    >mat-form-field {
+    > mat-form-field {
       grid-column: auto;
     }
   }
@@ -572,7 +535,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   .series-editor button,
   .episode {
     transition: none;

@@ -10,16 +10,9 @@
   padding: 40px 32px 64px;
 
   button {
-    font-family: inherit;
-
     &:focus-visible {
       outline: 2px solid var(--app-accent);
       outline-offset: 3px;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
     }
   }
 
@@ -62,13 +55,6 @@
       margin: 8px 0 10px;
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
-      letter-spacing: -0.04em;
-    }
-
-    p {
-      margin: 0;
-      color: var(--app-muted);
-      font-size: 14px;
     }
   }
 
@@ -76,7 +62,7 @@
     overflow: hidden;
     background: #ffffff02;
     border: 1px solid var(--app-border);
-    border-radius: 16px;
+    border-radius: 4px;
   }
 
   &__table-scroll {
@@ -91,9 +77,8 @@
     th {
       padding: 18px 20px;
       background: var(--table-header);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.04em;
     }
 
     td {
@@ -117,13 +102,12 @@
 
     &:hover,
     &:focus-within {
-      background: #71a7ff05;
+      background: var(--common-bg);
     }
   }
 
   &__id {
     color: var(--app-muted);
-    font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
 
@@ -153,7 +137,7 @@
   padding: 9px 14px;
 
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 4px;
 
   font-size: 12px;
   font-weight: 600;

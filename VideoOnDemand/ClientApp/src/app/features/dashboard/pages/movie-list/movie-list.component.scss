@@ -9,24 +9,9 @@
   margin: 0 auto;
   padding: 40px 32px 64px;
 
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  button {
-    font-family: inherit;
-
-    &:focus-visible {
-      outline: 2px solid var(--app-accent);
-      outline-offset: 3px;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+  button:focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 3px;
   }
 
   mat-icon {
@@ -69,23 +54,7 @@
       margin: 8px 0 10px;
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
-      letter-spacing: -0.04em;
     }
-
-    p {
-      margin: 0;
-      color: var(--app-muted);
-      font-size: 14px;
-      line-height: 1.7;
-    }
-  }
-
-  &__eyebrow {
-    color: var(--app-accent);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
   }
 
   &__filters {
@@ -107,7 +76,7 @@
 
     background-color: var(--field-bg);
     border: 1px solid var(--field-border);
-    border-radius: 8px;
+    border-radius: 4px;
 
     &:focus-within {
       border-color: var(--app-focus);
@@ -128,7 +97,7 @@
       border: none;
       outline: none;
 
-      color: #f5f7fa;
+      color: var(--app-text);
       font-size: 14px;
 
       &::placeholder {
@@ -155,7 +124,7 @@
     color: var(--app-button-text);
     background: var(--app-accent);
     border: 1px solid transparent;
-    border-radius: 9px;
+    border-radius: 4px;
 
     font-size: 13px;
     font-weight: 700;
@@ -165,11 +134,6 @@
       background-color 160ms ease,
       transform 160ms ease,
       box-shadow 160ms ease;
-
-    .material-symbols-outlined {
-      font-size: 23px;
-      font-variation-settings: "FILL" 1;
-    }
 
     &:hover {
       background: var(--app-accent-hover);
@@ -186,7 +150,7 @@
     overflow: hidden;
     background: #ffffff02;
     border: 1px solid var(--app-border);
-    border-radius: 16px;
+    border-radius: 4px;
   }
 
   &__table-scroll {
@@ -203,7 +167,6 @@
       background: var(--table-header);
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.04em;
     }
 
     td {
@@ -258,7 +221,7 @@
   padding: 9px 14px;
 
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 4px;
 
   font-size: 12px;
   font-weight: 600;
@@ -276,18 +239,18 @@
   color: var(--app-button-text);
   background: var(--app-accent);
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--app-accent-hover);
   }
 }
 
 .upload-button {
-  color: light-dark(#1365e7fd, #b9d3ff);
-  background: light-dark(#175ac212, #71a7ff12);
-  border-color: light-dark(#175bc25b, #71a7ff25);
+  color: var(--common-color);
+  background: var(--common-bg);
+  border-color: var(--common-border);
   white-space: nowrap;
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: var(--app-button-text);
     background: var(--app-accent);
     border-color: var(--app-accent);
@@ -302,7 +265,7 @@
   background: transparent;
   border-color: var(--app-border);
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: var(--app-text);
     background: var(--navbar-link-hover-bg);
     border-color: var(--field-border);
@@ -311,7 +274,7 @@
   &--danger {
     color: #ee9b9b;
 
-    &:hover:not(:disabled) {
+    &:hover {
       color: var(--danger-color);
       background: var(--danger-bg);
       border-color: var(--danger-border);
@@ -325,10 +288,9 @@
   color: var(--app-text);
   background: var(--field-bg);
   border: 1px solid var(--app-border);
-  border-radius: 5px;
+  border-radius: 4px;
 
   font-size: 11px;
-  line-height: 1.5;
 }
 
 .muted {
@@ -344,19 +306,11 @@
   padding: 6px 9px;
 
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 4px;
 
   font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
-
-  &__dot {
-    width: 5px;
-    height: 5px;
-    flex-shrink: 0;
-    background: currentColor;
-    border-radius: 50%;
-  }
 
   &--success {
     color: var(--success-color);

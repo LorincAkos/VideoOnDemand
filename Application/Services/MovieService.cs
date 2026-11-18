@@ -111,6 +111,7 @@ namespace Application.Services
             await movieRepository.SaveUpdateAsync(ct);
             return true;
         }
+
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
             MovieEntity movie = await movieRepository.GetByIdAsync(id, ct)
@@ -130,7 +131,7 @@ namespace Application.Services
                 }
                 catch
                 {
-                    await mediaAssetRepository.SetDeletingFalseAsync(movie.MediaAsset.Id, ct);
+                    await mediaAssetRepository.MarkDeletionFailedAsync(movie.MediaAsset.Id, ct);
                     throw;
                 }
             }

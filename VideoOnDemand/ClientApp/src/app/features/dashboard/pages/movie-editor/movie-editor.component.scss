@@ -9,24 +9,9 @@
   margin: 0 auto;
   padding: 40px 32px 64px;
 
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
-  button {
-    font-family: inherit;
-
-    &:focus-visible {
-      outline: 2px solid var(--app-accent);
-      outline-offset: 4px;
-    }
-
-    &:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+  button :focus-visible {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 4px;
   }
 
   mat-icon {
@@ -45,7 +30,6 @@
   textarea {
     min-height: 100px;
     resize: vertical;
-    line-height: 1.7;
   }
 
   &__back {
@@ -77,15 +61,6 @@
       margin: 8px 0 10px;
       font-size: clamp(28px, 4vw, 38px);
       font-weight: 700;
-      letter-spacing: -0.04em;
-      line-height: 1.2;
-    }
-
-    p {
-      margin: 0;
-      color: var(--app-muted);
-      font-size: 14px;
-      line-height: 1.7;
     }
   }
 
@@ -98,12 +73,6 @@
     margin-top: 30px;
     padding-top: 24px;
     border-top: 1px solid var(--app-border);
-
-    > span {
-      color: var(--app-muted);
-      font-size: 12px;
-      line-height: 1.6;
-    }
   }
 }
 
@@ -111,7 +80,7 @@
   min-width: 0;
   background: #ffffff02;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: 4px;
 
   &__header {
     padding: 22px 24px;
@@ -129,15 +98,6 @@
       color: var(--app-text);
       font-size: 16px;
       font-weight: 600;
-      letter-spacing: -0.02em;
-      line-height: 1.5;
-    }
-
-    p {
-      margin: 5px 0 0;
-      color: var(--app-muted);
-      font-size: 12px;
-      line-height: 1.6;
     }
   }
 
@@ -151,7 +111,7 @@
     color: var(--common-color);
     background: var(--common-bg);
     border: 1px solid var(--common-border);
-    border-radius: 10px;
+    border-radius: 5px;
   }
 
   &__body {
@@ -182,7 +142,7 @@
   color: var(--app-button-text);
   background: var(--app-accent);
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 4px;
 
   font-size: 12px;
   font-weight: 600;
