@@ -33,7 +33,7 @@ namespace VideoOnDemand.Services
                 };
             }
 
-            var fullPath = Path.Combine(videoPathService.GetHlsDirectory(mediaAsset),path);
+            string fullPath = videoPathService.GetMasterPlaylistPath(mediaAsset);
 
             if (!videoRepository.IsFileExist(fullPath))
             {

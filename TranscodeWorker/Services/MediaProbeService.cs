@@ -11,12 +11,19 @@ namespace TranscodeWorker.Services
             if (!File.Exists(inputPath))
                 throw new FileNotFoundException("Input media file not found.", inputPath);
 
-            string json = await FfmpegProcessRunner.RunAsync("ffprobe",
-            [
-                "-v", "error", "-show_entries",
-            "format=duration:stream=index,codec_type,width,height:stream_tags=language,title",
-            "-of", "json", inputPath
-            ], null, ct);
+            string json = await FfmpegProcessRunner.RunAsync(
+                "ffprobe",
+                [
+                    "-v",
+                    "error",
+                    "-show_entries",
+                    "format=duration:stream=index,codec_type,width,height:stream_tags=language,title",
+                    "-of",
+                    "json",
+                    inputPath
+                ],
+                workingDirectory: null,
+                ct);
 
             using JsonDocument document = JsonDocument.Parse(json);
             JsonElement root = document.RootElement;
