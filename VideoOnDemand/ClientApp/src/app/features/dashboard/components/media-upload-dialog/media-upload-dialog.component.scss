@@ -1,6 +1,6 @@
 :host {
-  --mdc-linear-progress-active-indicator-color: var(--app-accent);
-  --mdc-linear-progress-track-color: greenyellow;
+  // --mdc-linear-progress-active-indicator-color: var(--app-accent);
+  // --mdc-linear-progress-track-color: greenyellow;
 
   display: block;
   color: var(--app-text);
@@ -9,16 +9,8 @@
 .upload-dialog {
   background: var(--app-surface);
 
-  *,
-  *::before,
-  *::after {
-    box-sizing: border-box;
-  }
-
   .material-symbols-outlined {
-    flex-shrink: 0;
     font-size: 20px;
-    line-height: 1;
   }
 
   &__header {
@@ -33,8 +25,6 @@
       font-family: inherit;
       font-size: 24px;
       font-weight: 600;
-      letter-spacing: -0.035em;
-      line-height: 1.3;
 
       &::before {
         display: none;
@@ -45,16 +35,7 @@
       margin: 0;
       color: var(--app-muted);
       font-size: 13px;
-      line-height: 1.7;
     }
-  }
-
-  &__eyebrow {
-    color: var(--app-accent);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
   }
 
   &__content {
@@ -69,10 +50,10 @@
     margin-top: 18px;
     padding: 13px 14px;
 
-    color: #f2adad;
-    background: #f871710a;
-    border: 1px solid #f8717125;
-    border-radius: 9px;
+    color: var(--danger-color);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: 4px;
 
     p {
       margin: 0;
@@ -101,9 +82,9 @@
   gap: 12px;
   padding: 30px 20px;
 
-  background: #71a7ff04;
-  border: 1px dashed #71a7ff40;
-  border-radius: 12px;
+  background: var(--common-bg);
+  border: 1px dashed var(--common-border);
+  border-radius: 4px;
 
   text-align: center;
   cursor: pointer;
@@ -113,8 +94,7 @@
     border-color 160ms ease;
 
   &:hover:not(.file-picker--disabled) {
-    background: #71a7ff0c;
-    border-color: #71a7ff75;
+    background: var(--app-accent-hover);
   }
 
   &:focus-within {
@@ -122,11 +102,7 @@
     outline-offset: 4px;
   }
 
-  &--selected {
-    border-color: #71a7ff60;
-  }
-
-  &--disabled {
+  &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
@@ -136,7 +112,6 @@
     width: 1px;
     height: 1px;
     overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
   }
 
@@ -146,37 +121,34 @@
     width: 52px;
     height: 52px;
 
-    color: var(--app-accent);
-    background: #71a7ff12;
-    border: 1px solid #71a7ff20;
-    border-radius: 12px;
+    color: var(--common-color);
+    background: var(--common-bg);
+    border: 1px solid var(--common-border);
+    border-radius: 4px;
 
     font-size: 28px;
   }
 
   &__title {
     max-width: 100%;
-    color: #e3ebf7;
+    color: var(--app-text);
     font-size: 14px;
     font-weight: 600;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
   }
 
   &__hint {
     color: var(--app-muted);
     font-size: 12px;
-    line-height: 1.6;
   }
 
   &__button {
     margin-top: 4px;
     padding: 8px 12px;
 
-    color: #b9d3ff;
-    background: #71a7ff12;
-    border: 1px solid #71a7ff25;
-    border-radius: 7px;
+    color: var(--common-color);
+    background: var(--common-bg);
+    border: 1px solid var(--common-border);
+    border-radius: 3px;
 
     font-size: 11px;
     font-weight: 600;
@@ -193,7 +165,7 @@
     gap: 12px;
     margin-bottom: 12px;
 
-    color: #c8d5e6;
+    color: var(--app-text);
     font-size: 12px;
     font-variant-numeric: tabular-nums;
   }
@@ -207,7 +179,6 @@
     margin: 10px 0 0;
     color: var(--app-muted);
     font-size: 11px;
-    line-height: 1.7;
   }
 }
 
@@ -238,13 +209,13 @@
   }
 
   &:disabled {
-    opacity: 0.4;
+    opacity: 0.6;
     cursor: not-allowed;
   }
 }
 
 .primary-button {
-  color: #091426;
+  color: var(--app-button-text);
   background: var(--app-accent);
 
   &:hover:not(:disabled) {
@@ -253,13 +224,14 @@
 }
 
 .secondary-button {
-  color: #bccbe0;
+  color: var(--app-muted);
   background: transparent;
-  border-color: #ffffff18;
+  border-color: var(--app-border);
 
   &:hover:not(:disabled) {
-    background: #ffffff08;
-    border-color: #ffffff30;
+    color: var(--app-text);
+    background: var(--navbar-link-hover-bg);
+    border-color: var(--field-border);
   }
 }
 

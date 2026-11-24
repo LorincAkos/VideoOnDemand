@@ -24,8 +24,7 @@ namespace TranscodeWorker.Services
             return [new VideoRendition($"{height}p", width, height, 900, 963, 1350)];
         }
 
-        public static async Task ConvertVideoAsync(string inputPath, string outputPath,
-            VideoSource source, List<VideoRendition> renditions, CancellationToken ct)
+        public static async Task ConvertVideoAsync(string inputPath, string outputPath, VideoSource source, List<VideoRendition> renditions, CancellationToken ct)
         {
             foreach (VideoRendition rendition in renditions)
             {

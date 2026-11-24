@@ -13,7 +13,6 @@ namespace VideoOnDemand.Controllers
         [HttpGet("{mediaAssetId}/{**path}")]
         public IActionResult GetHls(int mediaAssetId, string? path, CancellationToken ct)
         {
-
             HlsFileResult result = videoService.GetHlsFile(mediaAssetId, path, ct);
 
             if (!result.Success)

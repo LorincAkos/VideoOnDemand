@@ -15,8 +15,7 @@ namespace TranscodeWorker.Workers
 
         private readonly ConcurrentDictionary<int, Task> runningJobs = new();
 
-        protected override async Task ExecuteAsync(
-            CancellationToken stoppingToken)
+        protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             logger.LogInformation("Forced transcode worker started.");
 
@@ -40,14 +39,14 @@ namespace TranscodeWorker.Workers
             }
         }
 
-        private async Task StartAvailableJobsAsync(
-            CancellationToken ct)
+        private async Task StartAvailableJobsAsync(CancellationToken ct)
         {
             while (!ct.IsCancellationRequested && runningJobs.Count < MaxParallelJobs)
             {
                 await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
 
-                ITranscodeJobService transcodeJobService = scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
+                ITranscodeJobService transcodeJobService = 
+                    scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
 
                 int? claimedJobId = await transcodeJobService.ClaimNextForcedAsync(ct);
 
@@ -66,10 +65,7 @@ namespace TranscodeWorker.Workers
             }
         }
 
-        private async Task ExecuteTrackedJobAsync(
-            int jobId,
-            TaskCompletionSource completion,
-            CancellationToken ct)
+        private async Task ExecuteTrackedJobAsync(int jobId, TaskCompletionSource completion, CancellationToken ct)
         {
             try
             {

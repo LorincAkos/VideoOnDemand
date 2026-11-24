@@ -68,7 +68,6 @@ namespace Infrastructure.Persistence.Repositories
                     && progress.MediaAsset.Episode != null
                     && progress.MediaAsset.Episode.Season.SeriesId == seriesId)
                 .OrderByDescending(progress => progress.LastWatchedAt)
-                .ThenByDescending(progress => progress.Id)
                 .Select(progress => progress.MediaAsset.EpisodeId)
                 .FirstOrDefaultAsync(ct);
         }
@@ -119,7 +118,6 @@ namespace Infrastructure.Persistence.Repositories
                 .Include(w => w.Title.Series)
                 .Include(w => w.Title.Movie)
                 .OrderByDescending(watchState => watchState.UpdatedAt)
-                .ThenByDescending(watchState => watchState.Id)
                 .Skip(search.PageIndex * search.PageSize)
                 .Take(search.PageSize)
                 .ToListAsync(ct);

@@ -8,7 +8,9 @@ namespace Infrastructure.Persistence.Repositories
 {
     public class MovieRepository(AppDbContext context) : IMovieRepository
     {
-        public async Task<FilteredMediaResult<MovieEntity>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct)
+        public async Task<FilteredMediaResult<MovieEntity>> GetRangeAsync(
+            MovieSearchDto movieSearch,
+            CancellationToken ct)
         {
             IQueryable<MovieEntity> query = context.Movies
                 .AsNoTracking()

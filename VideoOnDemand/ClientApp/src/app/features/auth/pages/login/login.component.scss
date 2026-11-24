@@ -16,11 +16,6 @@
   }
 
   button,
-  input {
-    font: inherit;
-  }
-
-  button,
   input,
   a {
     &:focus-visible {
@@ -66,16 +61,7 @@
 
   background: var(--app-surface);
   border: 1px solid var(--app-surface-hover);
-  border-radius: 18px;
-  box-shadow: 0 24px 70px #00000025;
-
-  &__eyebrow {
-    color: var(--app-accent);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-  }
+  border-radius: 4px;
 
   &__header {
     margin-bottom: 26px;
@@ -84,14 +70,12 @@
       margin: 12px 0 10px;
       font-size: clamp(25px, 5vw, 30px);
       font-weight: 600;
-      letter-spacing: -0.04em;
     }
 
     p {
       margin: 0;
       color: var(--app-muted);
       font-size: 13px;
-      line-height: 1.7;
     }
   }
 
@@ -110,7 +94,7 @@
 
     button {
       padding: 3px;
-      color: #b9d3ff;
+      color: var(--common-color);
       background: transparent;
       border: 0;
       font-size: 12px;
@@ -128,7 +112,7 @@
 
   background: var(--field-bg);
   border: 1px solid var(--field-border);
-  border-radius: 10px;
+  border-radius: 4px;
 
   button {
     min-height: 39px;
@@ -137,7 +121,7 @@
     color: var(--app-muted);
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 3px;
 
     font-size: 12px;
     font-weight: 600;
@@ -171,12 +155,12 @@
     color: var(--app-text);
     background: var(--field-bg);
     border: 1px solid var(--field-border);
-    border-radius: 9px;
+    border-radius: 4px;
 
     font-size: 13px;
 
     &::placeholder {
-      color: #73849b;
+      color: var(--app-muted);
     }
 
     &:focus {
@@ -213,8 +197,7 @@
     border-radius: 6px;
 
     &:hover {
-      color: #b9d3ff;
-      background: #ffffff05;
+      color: var(--common-color);
     }
   }
 
@@ -236,7 +219,7 @@
   margin-top: 8px;
   padding: 12px 18px;
 
-  color: #091426;
+  color: var(--app-button-text);
   background: var(--app-accent);
   border: 1px solid transparent;
   border-radius: 9px;
@@ -253,13 +236,12 @@
   margin: 0 0 16px;
   padding: 12px;
 
-  color: #f2adad;
-  background: #f871710a;
-  border: 1px solid #f8717125;
+  color: var(--danger-color);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
   border-radius: 8px;
 
   font-size: 12px;
-  line-height: 1.7;
 }
 
 @media (max-width: 480px) {

@@ -197,11 +197,9 @@ namespace VideoOnDemand.Services
                     throw new InvalidOperationException("Some chunks are missing.");
                 }
 
-                //MediaAssetEntity mediaAsset = session.MediaAsset
-                //    ?? throw new KeyNotFoundException("Media asset not found.");
-
                 string folder = pathService.GetTempDirectory(uploadId);
                 string extension = Path.GetExtension(session.FileName);
+
                 string outputPath = pathService.GetRawPath(session.MediaAsset, extension);
                 string stagingPath = Path.Combine(pathService.GetTempDirectory(uploadId), "original.assembling");
 
@@ -211,22 +209,8 @@ namespace VideoOnDemand.Services
                 {
                     await AssembleVerifiedChunksAsync(session, folder, stagingPath, ct);
 
-                    if (File.Exists(outputPath))
-                    {
-                        // A previous attempt may have moved the file before saving completion.
-                        string stagedHash = await ComputeFileHashAsync(stagingPath, ct);
-                        string existingHash = await ComputeFileHashAsync(outputPath, ct);
+                    File.Move(stagingPath, outputPath, overwrite: true);
 
-                        if (stagedHash != existingHash)
-                        {
-                            throw new InvalidOperationException(
-                                "The existing output file differs from this upload.");
-                        }
-                    }
-                    else
-                    {
-                        File.Move(stagingPath, outputPath);
-                    }
                 }
                 finally
                 {

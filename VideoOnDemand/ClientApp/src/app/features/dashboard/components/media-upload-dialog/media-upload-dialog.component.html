@@ -1,12 +1,11 @@
 <div class="upload-dialog" [attr.aria-busy]="isUploading">
   <header class="upload-dialog__header">
-    <span class="upload-dialog__eyebrow">Media library</span>
     <h2 mat-dialog-title>Upload video</h2>
     <p>Select a video file to upload.</p>
   </header>
 
   <mat-dialog-content class="upload-dialog__content">
-    <label class="file-picker" [class.file-picker--disabled]="isUploading" [class.file-picker--selected]="selectedFile">
+    <label class="file-picker" [class.file-picker--disabled]="isUploading" >
       <input class="file-picker__input" type="file" accept="video/*" aria-label="Choose a video file"
         [disabled]="isUploading" (change)="onFileSelected($event)" />
 
