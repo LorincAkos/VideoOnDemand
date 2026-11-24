@@ -18,6 +18,7 @@ import { MatSelect, MatOption, MatSelectChange } from '@angular/material/select'
 import { FormsModule } from '@angular/forms';
 import { GenreService } from '../../../../core/api/genre.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
+import { MediaAssetService } from '../../../../core/api/media-asset.service';
 
 @Component({
   selector: 'app-series-list',
@@ -28,6 +29,7 @@ import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 export class SeriesListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   private readonly seriesService = inject(SeriesService)
+  private readonly mediaAssetService = inject(MediaAssetService)
   private readonly genreService = inject(GenreService)
 
   dataSource = new MatTableDataSource<SeriesListDto>();
@@ -65,7 +67,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   selectedGenreIds: number[] = [];
 
   uploadingEpisodeId: number | null = null;
-  deletingSeriesId: number | null = null;
 
   get selectedSeason() {
     return this.seriesDetails?.seasons[this.selectedSeasonIndex] ?? null;
@@ -160,12 +161,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   }
 
   uploadEpisode(seriesId: number, episode: EpisodeDto): void {
-    if (
-      this.uploadingEpisodeId !== null
-    ) {
-      return;
-    }
-
     this.uploadingEpisodeId = episode.id;
 
     this.dialogService.openMediaUpload(episode.mediaAssetId)
@@ -178,8 +173,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
           if (this.expandedSeriesId === seriesId) {
             this.loadSeriesDetails(seriesId);
           }
-
-
         },
         error: (err) => {
           console.error(err);
@@ -187,22 +180,36 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
       });
   }
 
-  onDeleteClick(id: number): void {
-    if (
-      this.uploadingEpisodeId !== null ||
-      this.deletingSeriesId !== null
-    ) {
-      return;
-    }
+  removeEpisodeFiles(seriesId: number, episode: EpisodeDto) {
+    this.dialogService.openDeleteConfirmation().subscribe({
+      next: result => {
+        if (result) {
+          this.mediaAssetService.deleteMediaAssetFiles(episode.mediaAssetId).subscribe({
+            next: () => {
+              this.notificationService.show('Files deleted succesfully.', 'success')
+              this.loadItems()
 
+              if (this.expandedSeriesId === seriesId) {
+                this.loadSeriesDetails(seriesId);
+              }
+            },
+            error: () =>
+              this.notificationService.show('Failed to delete files.', 'error'),
+          });
+        }
+      },
+      error: (error) => {
+        this.notificationService.show('The confirmation dialog could not be opened.', 'error');
+      },
+    })
+  }
+  onDeleteClick(id: number): void {
     this.dialogService.openDeleteConfirmation().subscribe({
       next: confirmed => {
         if (!confirmed) return;
 
-        this.deletingSeriesId = id;
 
         this.seriesService.deleteSeries(id)
-          .pipe(finalize(() => this.deletingSeriesId = null))
           .subscribe({
             next: () => {
               if (this.expandedSeriesId === id) {
@@ -251,14 +258,14 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   onGenreChange(event: MatSelectChange): void {
     this.selectedGenreIds = event.value
   }
-  
+
   onPageChange(event: PageEvent): void {
     this.pageIndex.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
     this.loadItems()
   }
 
-  search(){
+  search() {
     this.loadItems()
   }
 }

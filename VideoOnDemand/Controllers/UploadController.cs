@@ -7,19 +7,19 @@ using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]/[action]")]
     [ApiController]
     public class UploadController(IUploadService uploadService, TranscodeWorkerClient workerClient, ILogger<UploadController> logger) : ControllerBase
     {
         [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpPost]
-        public async Task<ActionResult<UploadSessionDto>> Create([FromBody] CreateUploadDto dto, CancellationToken cancellationToken)
+        public async Task<ActionResult<UploadSessionDto>> Add([FromBody] CreateUploadDto dto, CancellationToken cancellationToken)
         {
             try
             {
-                UploadSessionDto session = await uploadService.CreateAsync(dto, cancellationToken);
+                UploadSessionDto result = await uploadService.CreateAsync(dto, cancellationToken);
 
-                return Ok(session);
+                return Ok(result);
             }
             catch (ArgumentException ex)
             {
@@ -29,14 +29,26 @@ namespace VideoOnDemand.Controllers
 
         [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpGet("{uploadId:int}")]
-        public async Task<ActionResult<UploadSessionDto>> Get(int uploadId, CancellationToken cancellationToken)
+        public async Task<ActionResult> GetById(int uploadId, CancellationToken cancellationToken)
         {
-            UploadSessionDto? session = await uploadService.GetAsync(uploadId, cancellationToken);
+            UploadSessionDto? result = await uploadService.GetAsync(uploadId, cancellationToken);
 
-            if (session is null)
+            if (result is null)
                 return NotFound();
 
-            return Ok(session);
+            return Ok(result);
+        }
+
+        [Authorize(Roles = nameof(UserRole.Admin))]
+        [HttpGet("{mediaAssetId:int}")]
+        public async Task<ActionResult> GetByMediaAssetId(int mediaAssetId, CancellationToken cancellationToken)
+        {
+            UploadSessionDto? result = await uploadService.GetByMediaAssetIdAsync(mediaAssetId, cancellationToken);
+
+            if (result is null)
+                return NotFound();
+
+            return Ok(result);
         }
 
         [Authorize(Roles = nameof(UserRole.Admin))]
@@ -75,7 +87,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize(Roles = nameof(UserRole.Admin))]
-        [HttpPost("{uploadId:int}/complete")]
+        [HttpPost("{uploadId:int}")]
         public async Task<IActionResult> Complete(int uploadId, CancellationToken cancellationToken)
         {
             int mediaAssetId;

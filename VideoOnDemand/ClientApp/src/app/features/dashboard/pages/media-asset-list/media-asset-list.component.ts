@@ -23,7 +23,7 @@ import { TranscodeJobService } from '../../../../core/api/transcode-job.service'
 export class MediaAssetListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   private readonly mediaAssetService = inject(MediaAssetService)
-    private readonly transcodeJobService = inject(TranscodeJobService)
+  private readonly transcodeJobService = inject(TranscodeJobService)
 
   dataSource = new MatTableDataSource<MediaAssetListDto>();
   displayedColumns: string[] = [
@@ -154,11 +154,11 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
         if (result) {
           this.mediaAssetService.deleteMediaAssetFiles(id).subscribe({
             next: () => {
-              this.notificationService.show('Files deleted succesfully.','success')
+              this.notificationService.show('Files deleted succesfully.', 'success')
               this.loadMediaAssets()
             },
-            error: (err) => 
-              this.notificationService.show('Failed to delete files.','error'),
+            error: (err) =>
+              this.notificationService.show('Failed to delete files.', 'error'),
           });
         }
       },

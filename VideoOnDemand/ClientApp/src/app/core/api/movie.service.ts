@@ -21,6 +21,10 @@ export class MovieService {
     return this.http.get<MovieDto>(this.apiUrl + '/GetById/' + id);
   }
 
+  getMovieByMediaAssetId(id: number): Observable<MovieDto> {
+    return this.http.get<MovieDto>(this.apiUrl + '/GetByMediaAssetId/' + id);
+  }
+
   getMovieRange(movieSearch: MovieSearchDto): Observable<PagedResultDto<CatalogDto>> {
     return this.http.post<PagedResultDto<CatalogDto>>(
       this.apiUrl + '/GetRange',

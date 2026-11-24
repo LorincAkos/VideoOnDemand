@@ -2,8 +2,9 @@ import { HttpClient, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { switchMap } from 'rxjs';
 import { AuthService } from '../services/auth.service';
+import { environment } from '../../../environments/environment';
 
-const API_ORIGIN = 'https://localhost:7193';
+const API_ORIGIN = new URL(environment.apiUrl).origin;
 export const apiAuthInterceptor: HttpInterceptorFn = (req, next) => {
   const url = new URL(req.url, window.location.origin);
 

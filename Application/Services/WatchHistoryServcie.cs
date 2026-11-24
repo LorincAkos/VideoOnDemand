@@ -22,6 +22,13 @@ namespace Application.Services
 
             WatchState? state = await watchHistoryRepository.GetStateAsync(userId, titleId.Value, ct);
 
+            if(state is null)
+            {
+                return new MovieWatchStateDto
+                {
+                    State = WatchState.None
+                };
+            }
             return new MovieWatchStateDto
             {
                 State = state
@@ -52,13 +59,16 @@ namespace Application.Services
             };
         }
 
-        public async Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
+        public async Task<WatchProgressDto> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
             ProgressResult? result = await watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
 
             if (result is null)
             {
-                return null;
+                return new WatchProgressDto
+                {
+                    PositionInSeconds = 0,
+                } ;
             }
 
             return new WatchProgressDto

@@ -11,7 +11,7 @@
   }
   <section class="movie-player__panel" aria-label="Movie playback">
     @if (!loading && !errorMessage) {
-    @if (movieId; as id) {
+    @if (mediaId; as id) {
     <app-custom-video-player [id]="id" />
     }
     }

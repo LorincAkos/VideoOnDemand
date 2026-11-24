@@ -59,7 +59,7 @@ namespace Application.Services
 
             if (user is null
                 || string.IsNullOrEmpty(user.PasswordHash)
-                || !Enum.IsDefined(typeof(UserRole), user.Role))
+                || !Enum.IsDefined(user.Role))
             {
                 return null;
             }

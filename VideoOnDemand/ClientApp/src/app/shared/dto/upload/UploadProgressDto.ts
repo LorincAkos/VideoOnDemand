@@ -1,5 +1,5 @@
 export interface UploadProgressDto {
-  uploadId: string;
+  uploadId: number;
   uploadedChunks: number;
   totalChunks: number;
   percentage: number;

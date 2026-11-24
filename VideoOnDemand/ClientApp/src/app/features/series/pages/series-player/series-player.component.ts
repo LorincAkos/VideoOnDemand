@@ -7,6 +7,7 @@ import { SeasonDto } from '../../../../shared/dto/season/SeasonDto';
 import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { CustomVideoPlayerComponent } from '../../../../shared/components/custom-video-player/custom-video-player.component';
 import { SeriesService } from '../../../../core/api/series.service';
+import { MediaAssetStatus } from '../../../../shared/enums/MediaAssetStatus';
 interface EpisodeEntry {
   season: SeasonDto;
   episode: EpisodeDto;
@@ -29,6 +30,7 @@ export class SeriesPlayerComponent {
 
   loading = true;
   errorMessage: string | null = null;
+  MediaAssetStatus = MediaAssetStatus;
 
   private episodeEntries: EpisodeEntry[] = [];
 
@@ -111,7 +113,9 @@ export class SeriesPlayerComponent {
           };
 
           this.episodeEntries = this.series.seasons.flatMap(season =>
-            season.episodes.map(episode => ({ season, episode })),
+            season.episodes
+              .filter(episode => episode.mediaAssetStatus === MediaAssetStatus.Ready)
+              .map(episode => ({ season, episode })),
           );
 
           this.loading = false;
@@ -157,11 +161,13 @@ export class SeriesPlayerComponent {
 
     if (!entry) {
       this.errorMessage = 'This episode was not found in the series.';
+      this.selectedSeasonId = this.series.seasons.find(s => s.episodes.find(e => e.id == episodeId))?.id ?? null
       return;
     }
-
-    this.errorMessage = null;
-    this.selectedSeasonId = entry.season.id;
+    else{
+      this.errorMessage = null;
+      this.selectedSeasonId = entry.season.id;
+    }
   }
 
   selectSeason(event: Event): void {

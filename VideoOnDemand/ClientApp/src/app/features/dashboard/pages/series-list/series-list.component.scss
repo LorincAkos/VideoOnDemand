@@ -484,10 +484,18 @@
   border-color: var(--common-border);
   white-space: nowrap;
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: var(--app-button-text);
     background: var(--app-accent);
     border-color: var(--app-accent);
+  }
+  &--danger{
+      color: var(--danger-color);
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      &:hover{
+        background: red;
+      }
   }
 }
 

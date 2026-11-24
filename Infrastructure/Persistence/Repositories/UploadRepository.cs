@@ -24,6 +24,14 @@ namespace Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(u => u.Id == uploadId, ct);
         }
 
+
+        public async Task<UploadSessionEntity?> GetByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)
+        {
+            return await context.UploadSessions
+                .Include(u => u.Chunks)
+                .FirstOrDefaultAsync(u => u.MediaAssetId == mediaAssetId, ct);
+        }
+
         public async Task AddChunkAsync(UploadedChunkEntity chunk, CancellationToken ct)
         {
             context.UploadedChunks.Add(chunk);
@@ -47,6 +55,16 @@ namespace Infrastructure.Persistence.Repositories
 
             await context.SaveChangesAsync(ct);
 
+        }
+
+        public async Task RemoveByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)
+        {
+            UploadSessionEntity? entity = await context.UploadSessions.SingleOrDefaultAsync(s => s.MediaAssetId == mediaAssetId, ct);
+
+            if (entity is not null)
+            {
+                context.Remove(entity);
+            }
         }
     }
 }

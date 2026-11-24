@@ -289,12 +289,6 @@
     border-color: var(--warning-border);
   }
 
-  &--no-file {
-    color: var(--danger-color);
-    background: var(--danger-bg);
-    border-color: var(--danger-border);
-  }
-
   &--ready {
     color: var(--success-color);
     background: var(--success-bg);
@@ -384,7 +378,7 @@
       font-weight: 600;
     }
 
-    > div > span {
+    >div>span {
       color: var(--app-muted);
       font-size: 10px;
     }
@@ -503,7 +497,7 @@
   font-size: 13px;
   text-align: center;
 
-  > mat-icon {
+  >mat-icon {
     width: 30px;
     height: 30px;
     color: #6c829e;
@@ -536,6 +530,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .secondary-button,
   .media-admin__row,
   .log-card__error-chevron {

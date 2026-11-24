@@ -143,10 +143,7 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
             id,
             progress.positionInSeconds,
           );
-        },
-        error: error => {
-          console.warn('Could not load saved progress:', error);
-        },
+        }
       });
   }
 

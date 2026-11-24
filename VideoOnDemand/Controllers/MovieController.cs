@@ -25,6 +25,18 @@ namespace VideoOnDemand.Controllers
         }
 
         [AllowAnonymous]
+        [HttpGet("{mediaAssetId}")]
+        public async Task<ActionResult> GetByMediaAssetId(int mediaAssetId, CancellationToken ct)
+        {
+            MovieDto? result = await movieService.GetByMediaAssetIdAsync(mediaAssetId, ct);
+            if (result is null)
+            {
+                return NotFound();
+            }
+            return Ok(result);
+        }
+
+        [AllowAnonymous]
         [HttpPost]
         public async Task<ActionResult> GetRange(MovieSearchDto movieSearch, CancellationToken ct)
         {

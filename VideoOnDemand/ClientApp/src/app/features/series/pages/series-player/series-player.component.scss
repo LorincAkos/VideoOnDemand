@@ -19,6 +19,10 @@
 
   .material-symbols-outlined {
     font-size: 20px;
+    
+      &__danger {
+      color: #ee9b9b;
+    }
   }
 
   &__back {
@@ -324,6 +328,10 @@
     .episode-item__title {
       color: var(--app-text);
     }
+  }
+
+  &:disabled{
+    cursor: not-allowed;
   }
 
   &__number {

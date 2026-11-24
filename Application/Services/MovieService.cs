@@ -37,6 +37,27 @@ namespace Application.Services
             return null;
         }
 
+        public async Task<MovieDto?> GetByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)
+        {
+            MovieEntity? entity = await movieRepository.GetByMediaAssetIdAsync(mediaAssetId, ct);
+            if (entity is not null)
+            {
+                return new MovieDto
+                {
+                    Id = entity.Id,
+                    Title = entity.TitleEntity.Title,
+                    Description = entity.TitleEntity.Description,
+                    ImageUrl = entity.TitleEntity.ImageUrl,
+                    ReleaseDate = entity.TitleEntity.ReleaseDate,
+                    Highlight = entity.TitleEntity.Highlight,
+                    Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
+                    DurationInSeconds = entity.DurationInSeconds,
+                    MediaAssetId = entity.MediaAsset.Id,
+                };
+            }
+            return null;
+        }
+
         public async Task<PagedResultDto<CatalogDto>> GetRangeAsync(MovieSearchDto movieSearch, CancellationToken ct)
         {
             FilteredMediaResult<MovieEntity> result = await movieRepository.GetRangeAsync(movieSearch, ct);

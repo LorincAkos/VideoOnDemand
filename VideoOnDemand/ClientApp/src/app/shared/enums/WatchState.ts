@@ -1,5 +1,6 @@
 export enum WatchState {
-  PlanToWatch = 0,
-  Watching = 1,
-  Completed = 2,
+        None = 0,
+        PlanToWatch = 1,
+        Watching = 2,
+        Completed = 3,
 }

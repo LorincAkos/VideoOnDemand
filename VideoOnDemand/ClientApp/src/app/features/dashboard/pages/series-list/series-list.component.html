@@ -18,34 +18,23 @@
     <div class="series-admin__search">
       <span class="material-symbols-outlined">search</span>
 
-      <input
-        type="text"
-        placeholder="Search seriess..."
-        aria-label="Search seriess"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="updateSearch($event)"
-      />
+      <input type="text" placeholder="Search seriess..." aria-label="Search seriess" [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)" />
     </div>
 
-    <mat-form-field appearance="outline" class="series-admin__genre form-outline" >
-          <mat-label>Genres</mat-label>
+    <mat-form-field appearance="outline" class="series-admin__genre form-outline">
+      <mat-label>Genres</mat-label>
 
-          <mat-select
-            panelClass="editor-select-panel"
-            (selectionChange)="onGenreChange($event)"
-            multiple
-          >
-            @for (genre of genres; track $index) {
-              <mat-option [value]="genre.id">
-                {{ genre.name }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <mat-select panelClass="editor-select-panel" (selectionChange)="onGenreChange($event)" multiple>
+        @for (genre of genres; track $index) {
+        <mat-option [value]="genre.id">
+          {{ genre.name }}
+        </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-        <button class="series-admin__search-button"
-        aria-label="Search button"
-        (click)="search()">Search</button>
+    <button class="series-admin__search-button" aria-label="Search button" (click)="search()">Search</button>
   </div>
 
   @if (listError) {
@@ -60,15 +49,15 @@
   <div class="series-admin__table-card" [attr.aria-busy]="loadingList">
     <div class="series-admin__table-scroll">
       <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="series-admin__table table">
-        
+
         <ng-container matColumnDef="id">
           <th mat-header-cell *matHeaderCellDef>ID</th>
           <td mat-cell *matCellDef="let element">
-            
+
             <span class="series-admin__id">#{{ element.id }}</span>
           </td>
         </ng-container>
-        
+
         <ng-container matColumnDef="title">
           <th mat-header-cell *matHeaderCellDef>Series</th>
           <td mat-cell *matCellDef="let element">
@@ -149,7 +138,6 @@
           <td mat-cell *matCellDef="let element">
             <div class="series-admin__actions">
               <button type="button" class="icon-button icon-button--danger"
-                [disabled]="uploadingEpisodeId !== null || deletingSeriesId !== null"
                 [attr.aria-label]="'Delete ' + element.title" (click)="onDeleteClick(element.id)">
                 <mat-icon>delete</mat-icon>
               </button>
@@ -165,8 +153,9 @@
               [attr.aria-label]="element.title + ' episode media'">
               <header class="episode-panel__header">
                 <div>
-                  <span class="series-admin__eyebrow">Episode manager</span>
-                  <!-- <h2>{{ element.title }}</h2> -->
+                  <!-- <span class="series-admin__eyebrow">Episode manager</span>
+                  <h2>{{ element.title }}</h2> -->
+                  <h2>Episode manager</h2>
                 </div>
 
                 <button type="button" class="icon-button" aria-label="Close episode panel"
@@ -196,7 +185,7 @@
 
               <div class="episode-panel__episodes">
                 @for (episode of season.episodes; track episode.id) {
-                <article class="episode">
+                <div class="episode">
                   <span class="episode__number">
                     {{ episode.episodeNumber }}
                   </span>
@@ -208,7 +197,8 @@
                     </span>
                   </div>
 
-                  <span class="status" [class.status--success]="!(episode.mediaAssetStatus === mediaAssetStatus.NoFile)">
+                  <span class="status"
+                    [class.status--success]="!(episode.mediaAssetStatus === mediaAssetStatus.NoFile)">
                     <span class="status__dot"></span>
                     {{
                     !(episode.mediaAssetStatus === mediaAssetStatus.NoFile)
@@ -219,23 +209,25 @@
                     }}
                   </span>
 
-                  <button type="button" class="upload-button"
-                    [disabled]="uploadingEpisodeId !== null || episode.mediaAssetId == null" [attr.aria-label]="
-                              (!(episode.mediaAssetStatus === mediaAssetStatus.NoFile) ? 'Replace video for ' : 'Upload video for ')
-                              + episode.title
-                            " (click)="uploadEpisode(element.id, episode)">
+                  @if(episode.mediaAssetStatus === mediaAssetStatus.NoFile){
+                  <button type="button" class="upload-button" [attr.aria-label]="'Upload video for '+ episode.title"
+                    (click)="uploadEpisode(element.id, episode)">
                     <mat-icon>
-                      {{ !(episode.mediaAssetStatus === mediaAssetStatus.NoFile) ? 'sync' : 'upload' }}
+                      upload
                     </mat-icon>
                     {{
                     uploadingEpisodeId === episode.id
                     ? 'Uploading…'
-                    : !(episode.mediaAssetStatus === mediaAssetStatus.NoFile)
-                    ? 'Replace video'
                     : 'Upload video'
                     }}
                   </button>
-                </article>
+                  }@else {
+                    <button type="button" class="upload-button upload-button--danger" [attr.aria-label]="'Remove files for '+ episode.title"
+                    (click)="removeEpisodeFiles(element.id, episode)">
+                    Remove files
+                  </button>
+                  }
+                </div>
                 } @empty {
                 <div class="empty-state">
                   No episodes in this season yet.
@@ -286,10 +278,7 @@
       </table>
     </div>
 
-    <mat-paginator
-        [pageIndex]="pageIndex()"
-        [pageSize]="pageSize()"
-        [pageSizeOptions]="[8, 12, 24, 48]"
-        (page)="onPageChange($event)" showFirstLastButtons aria-label="Select series page"></mat-paginator>
+    <mat-paginator [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[8, 12, 24, 48]"
+      (page)="onPageChange($event)" showFirstLastButtons aria-label="Select series page"></mat-paginator>
   </div>
 </div>

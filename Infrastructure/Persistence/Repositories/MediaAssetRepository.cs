@@ -10,6 +10,8 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<MediaAssetEntity?> GetAsync(int id, CancellationToken ct)
         {
             return await context.MediaAssets
+                .Include(m => m.Movie)
+                .Include(m => m.Episode)
                 .FirstOrDefaultAsync(m => m.Id == id, ct);
         }
 

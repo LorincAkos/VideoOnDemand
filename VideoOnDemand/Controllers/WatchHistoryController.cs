@@ -25,11 +25,6 @@ namespace VideoOnDemand.Controllers
 
             MovieWatchStateDto? result = await watchHistoryService.GetMovieStateAsync(userId, movieId, ct);
 
-            if (result is null)
-            {
-                return NotFound(new { message = "Movie not found." });
-            }
-
             return Ok(result);
         }
 
@@ -59,12 +54,7 @@ namespace VideoOnDemand.Controllers
                 return Unauthorized();
             }
 
-            WatchProgressDto? result = await watchHistoryService.GetProgressAsync(userId, mediaAssetId, ct);
-
-            if (result is null)
-            {
-                return NotFound(new { message = "Media asset not found." });
-            }
+            WatchProgressDto result = await watchHistoryService.GetProgressAsync(userId, mediaAssetId, ct);
 
             return Ok(result);
         }

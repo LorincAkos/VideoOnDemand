@@ -1,5 +1,5 @@
 export interface UploadSessionDto {
-  uploadId: string;
+  uploadId: number;
   fileName: string;
   fileSize: number;
   chunkSize: number;

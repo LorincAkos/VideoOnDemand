@@ -40,6 +40,14 @@ namespace Infrastructure.Persistence.Repositories
                 .FirstOrDefaultAsync(m => m.Id == id, ct);
         }
 
+        public async Task<MovieEntity?> GetByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)
+        {
+            return await context.Movies
+                .Include(m => m.TitleEntity)
+                    .ThenInclude(t => t.Genres)
+                .Include(m => m.MediaAsset)
+                .FirstOrDefaultAsync(m => m.MediaAsset.Id == mediaAssetId, ct);
+        }
         public async Task SaveUpdateAsync(CancellationToken ct)
         {
             await context.SaveChangesAsync(ct);

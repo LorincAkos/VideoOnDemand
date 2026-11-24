@@ -1,6 +1,4 @@
 ﻿using Application.DTOs.MediaAsset;
-using Application.DTOs.Transcode;
-using Application.Enums;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
@@ -8,7 +6,7 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    internal class MediaAssetService(IMediaAssetRepository mediaAssetRepository, IMediaFileService mediaFileService) : IMediaAssetService
+    internal class MediaAssetService(IMediaAssetRepository mediaAssetRepository, IMediaFileService mediaFileService, IUploadRepository uploadRepository) : IMediaAssetService
     {
         public async Task<List<MediaAssetListDto>> GetListAsync(CancellationToken ct)
         {
@@ -39,6 +37,11 @@ namespace Application.Services
 
                 mediaAsset.Status = MediaAssetStatus.NoFile;
                 mediaAsset.IsDeleting = false;
+
+                mediaAsset.Movie?.DurationInSeconds = null;
+                mediaAsset.Episode?.DurationInSeconds = null;
+
+                await uploadRepository.RemoveByMediaAssetIdAsync(mediaAssetId, ct);
 
                 await mediaAssetRepository.UpdateAsync(ct);
 

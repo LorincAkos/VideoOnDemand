@@ -320,6 +320,35 @@ export class SeriesEditorComponent implements OnInit {
           );
       });
 
+    const seasonFormsById = new Map(
+      seasonForms
+        .filter((season) => season.id !== null)
+        .map((season) => [season.id, season] as const),
+    );
+
+    for (const originalSeason of this.series.seasons) {
+      const currentSeason = seasonFormsById.get(originalSeason.id);
+
+      if (!currentSeason) {
+        deleteRequests.push(
+          this.seriesService.deleteSeason(originalSeason.id),
+        );
+        continue;
+      }
+
+      const currentEpisodeIds = new Set(
+        currentSeason.episodes.map((episode) => episode.id),
+      );
+
+      for (const originalEpisode of originalSeason.episodes) {
+        if (!currentEpisodeIds.has(originalEpisode.id)) {
+          deleteRequests.push(
+            this.seriesService.deleteEpisode(originalEpisode.id),
+          );
+        }
+      }
+    }
+
     //Api call
     execute(deleteRequests)
       .pipe(

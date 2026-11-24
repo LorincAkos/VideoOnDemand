@@ -28,8 +28,7 @@ namespace VideoOnDemand.Controllers
 
             return PhysicalFile(
                 result.FullPath!,
-                result.ContentType!,
-                enableRangeProcessing: true
+                result.ContentType!
             );
         }
     }

@@ -52,7 +52,7 @@ namespace VideoOnDemand.Services
                 throw new KeyNotFoundException("Media asset not found.");
             }
 
-            UploadSessionEntity session = new()
+            UploadSessionEntity entity = new()
             {
                 FileName = Path.GetFileName(dto.FileName),
                 FileSize = dto.FileSize,
@@ -61,18 +61,24 @@ namespace VideoOnDemand.Services
                 MediaAssetId = dto.MediaAssetId,
             };
 
-            await uploadRepository.AddAsync(session, ct);
+            await uploadRepository.AddAsync(entity, ct);
 
-            return ToDto(session);
+            return ToDto(entity);
         }
 
         public async Task<UploadSessionDto?> GetAsync(int uploadId, CancellationToken ct)
         {
-            UploadSessionEntity? session = await uploadRepository.GetAsync(uploadId, ct);
+            UploadSessionEntity? entity = await uploadRepository.GetAsync(uploadId, ct);
 
-            return session is null ? null : ToDto(session);
+            return entity is null ? null : ToDto(entity);
         }
 
+        public async Task<UploadSessionDto?> GetByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)
+        {
+            UploadSessionEntity? entity = await uploadRepository.GetByMediaAssetIdAsync(mediaAssetId, ct);
+
+            return entity is null ? null : ToDto(entity);
+        }
         public async Task UploadChunkAsync(int uploadId, int index, Stream content, CancellationToken ct)
         {
             SemaphoreSlim uploadLock = GetLock(uploadId);
@@ -191,15 +197,15 @@ namespace VideoOnDemand.Services
                     throw new InvalidOperationException("Some chunks are missing.");
                 }
 
-                MediaAssetEntity mediaAsset = session.MediaAsset
-                    ?? throw new KeyNotFoundException("Media asset not found.");
+                //MediaAssetEntity mediaAsset = session.MediaAsset
+                //    ?? throw new KeyNotFoundException("Media asset not found.");
 
                 string folder = pathService.GetTempDirectory(uploadId);
                 string extension = Path.GetExtension(session.FileName);
-                string outputPath = pathService.GetRawPath(mediaAsset, extension);
+                string outputPath = pathService.GetRawPath(session.MediaAsset, extension);
                 string stagingPath = Path.Combine(pathService.GetTempDirectory(uploadId), "original.assembling");
 
-                Directory.CreateDirectory(pathService.GetRawDirectory(mediaAsset));
+                Directory.CreateDirectory(pathService.GetRawDirectory(session.MediaAsset));
 
                 try
                 {
@@ -262,14 +268,6 @@ namespace VideoOnDemand.Services
                     .OrderBy(x => x)]
             };
         }
-
-        //private static bool IsExtensionAllowed(string extension)
-        //{
-        //    string[] allowedExtensions =
-        //        [".mp4", ".mkv", ".mov", ".avi", ".webm"];
-
-        //    return allowedExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase);
-        //}
 
         private static async Task<string> WriteStagedChunkAsync(Stream content, string stagingPath, long expectedSize, CancellationToken ct)
         {

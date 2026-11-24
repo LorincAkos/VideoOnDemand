@@ -38,19 +38,20 @@ export class UploadService {
 
       return this.createSession(dto).pipe(
         switchMap((session) => {
-          localStorage.setItem('pendingUploadId', session.uploadId);
+          localStorage.setItem('pendingUploadId', session.uploadId.toString());
           return this.uploadChunks(file, session);
         }),
       );
     });
   }
 
-  resume(file: File, uploadId: string): Observable<UploadProgressDto> {
-    return this.getSession(uploadId).pipe(
+  resume(file: File, uploadId: number): Observable<UploadProgressDto> {
+    return this.getById(uploadId).pipe(
       switchMap((session) => {
         // The API should also validate that this file
         // matches the original upload session.
-
+        console.log(file.name)
+        console.log(session.fileName)
         if (
           session.fileName !== file.name ||
           session.fileSize !== file.size ||
@@ -80,11 +81,15 @@ export class UploadService {
   private createSession(
     dto: UploadSessionAddDto,
   ): Observable<UploadSessionDto> {
-    return this.http.post<UploadSessionDto>(this.apiUrl, dto);
+    return this.http.post<UploadSessionDto>(`${this.apiUrl}/Add`, dto);
   }
 
-  private getSession(uploadId: string): Observable<UploadSessionDto> {
-    return this.http.get<UploadSessionDto>(`${this.apiUrl}/${uploadId}`);
+  private getById(uploadId: number): Observable<UploadSessionDto> {
+    return this.http.get<UploadSessionDto>(`${this.apiUrl}/GetById/${uploadId}`);
+  }
+
+  public getByMediaAssetId(mediaAssetId: number): Observable<UploadSessionDto> {
+    return this.http.get<UploadSessionDto>(`${this.apiUrl}/GetByMediaAssetId/${mediaAssetId}`);
   }
 
   private uploadChunks(
@@ -125,7 +130,7 @@ export class UploadService {
         defer(() => of(progress('processing'))),
         this.completeUpload(session.uploadId).pipe(
           map((response) => {
-            if (localStorage.getItem('pendingUploadId') === session.uploadId) {
+            if (localStorage.getItem('pendingUploadId') === session.uploadId.toString()) {
               localStorage.removeItem('pendingUploadId');
             }
             return {
@@ -141,7 +146,7 @@ export class UploadService {
 
   private uploadChunk(
     file: File,
-    uploadId: string,
+    uploadId: number,
     index: number,
   ): Observable<void> {
     const start = index * this.chunkSize;
@@ -153,7 +158,7 @@ export class UploadService {
     formData.append('file', chunk, `${index}.part`);
 
     return this.http
-      .put<void>(`${this.apiUrl}/${uploadId}/chunks/${index}`, formData)
+      .put<void>(`${this.apiUrl}/UploadChunk/${uploadId}/chunks/${index}`, formData)
       .pipe(
         retry({
           count: this.maxRetries,
@@ -176,10 +181,10 @@ export class UploadService {
   }
 
   private completeUpload(
-    uploadId: string,
+    uploadId: number,
   ): Observable<UploadCompleteResponseDto> {
     return this.http.post<UploadCompleteResponseDto>(
-      `${this.apiUrl}/${uploadId}/complete`,
+      `${this.apiUrl}/Complete/${uploadId}`,
       {},
     );
   }

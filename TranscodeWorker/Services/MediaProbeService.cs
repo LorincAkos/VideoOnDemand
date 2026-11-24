@@ -87,7 +87,7 @@ namespace TranscodeWorker.Services
                 return duration;
             }
 
-            return 0;
+            return 0d;
         }
     }
 }

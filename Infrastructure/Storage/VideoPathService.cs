@@ -7,6 +7,7 @@ namespace Infrastructure.Storage
 {
     public class VideoPathService : IVideoPathService
     {
+        private sealed record Location(string Type, int Id);
         private readonly string rootPath;
         public VideoPathService(
          IConfiguration configuration,
@@ -30,10 +31,10 @@ namespace Infrastructure.Storage
 
         public string GetRawDirectory(MediaAssetEntity mediaAsset)
         {
-            var (type, id) = GetMediaLocation(mediaAsset);
+            Location location = GetMediaLocation(mediaAsset);
 
             return Path.Combine(
-                rootPath, "Raw", type, id.ToString());
+                rootPath, "Raw", location.Type, location.Id.ToString());
         }
 
         public string GetRawPath(MediaAssetEntity mediaAsset, string extension)
@@ -45,9 +46,9 @@ namespace Infrastructure.Storage
 
         public string GetHlsDirectory(MediaAssetEntity mediaAsset)
         {
-            (string? type, int id) = GetMediaLocation(mediaAsset);
+            Location location = GetMediaLocation(mediaAsset);
 
-            return Path.Combine(rootPath, "Hls", type, id.ToString());
+            return Path.Combine(rootPath, "Hls", location.Type, location.Id.ToString());
         }
 
         public string GetMasterPlaylistPath(MediaAssetEntity mediaAsset)
@@ -57,15 +58,13 @@ namespace Infrastructure.Storage
                 "master.m3u8");
         }
 
-        //private sealed record Abc()
-
-        private static (string Type, int Id) GetMediaLocation(MediaAssetEntity mediaAsset)
+        private static Location GetMediaLocation(MediaAssetEntity mediaAsset)
         {
             if (mediaAsset.MovieId is int movie)
-                return ("Movie", movie);
+                return new("Movie", movie);
 
             if (mediaAsset.EpisodeId is int episode)
-                return ("Episode", episode);
+                return new("Episode", episode);
 
             throw new InvalidOperationException(
                 "Media asset is not associated with a movie or episode.");

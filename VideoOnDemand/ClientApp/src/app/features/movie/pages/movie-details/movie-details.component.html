@@ -41,7 +41,7 @@
 
         <div class="movie-details__actions">
           @if (authService.isLoggedIn()) {
-            @if (watchState === null) {
+            @if (watchState === WatchState.None) {
               <button
                 type="button"
                 class="watchlist-button"

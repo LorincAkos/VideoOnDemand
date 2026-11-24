@@ -17,7 +17,7 @@ export class MoviePlayerComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly movieService = inject(MovieService)
 
-  movieId: number | null = null;
+  mediaId: number | null = null;
   movie: MovieDto | null = null;
 
   loading = true;
@@ -33,14 +33,14 @@ export class MoviePlayerComponent {
           this.errorMessage = null;
           this.movie = null;
         }),
-        switchMap(movieId => {
-          if (!Number.isInteger(movieId) || movieId <= 0) {
+        switchMap(mediaId => {
+          if (!Number.isInteger(mediaId) || mediaId <= 0) {
             throw new Error('Invalid movie ID.');
           }
 
-          this.movieId = movieId;
+          this.mediaId = mediaId;
 
-          return this.movieService.getMovieById(movieId);
+          return this.movieService.getMovieByMediaAssetId(mediaId);
         }),
         takeUntilDestroyed(this.destroyRef),
       )

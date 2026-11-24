@@ -9,7 +9,7 @@ namespace Application.Interfaces.Services
     {
         Task<MovieWatchStateDto?> GetMovieStateAsync(int userId, int movieId, CancellationToken ct);
         Task<SeriesWatchStateDto?> GetSeriesStateAsync(int userId, int seriesId, CancellationToken ct);
-        Task<WatchProgressDto?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct);
+        Task<WatchProgressDto> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct);
         Task<PagedResultDto<CatalogDto>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct);
         Task<bool> SetMovieStateAsync(int userId, int movieId, WatchState state, CancellationToken ct);
         Task<bool> SetSeriesStateAsync(int userId, int seriesId, WatchState state, CancellationToken ct);
