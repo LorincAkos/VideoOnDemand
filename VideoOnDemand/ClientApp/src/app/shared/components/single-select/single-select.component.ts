@@ -22,7 +22,6 @@ export class SingleSelectComponent implements OnInit {
   @Output() onSeasonChanged = new EventEmitter<number>();
 
   defaultValueId: number | null = null;
-  // displayedTitle = computed(() => this.defaultValueId ? this.seasons.find(s => s.id == this.defaultValueId)?.title : "No season available")
 
   ngOnInit(): void {
     this.defaultValueId = this.seasons.reduce((min,current ) => current.seasonNumber < min.seasonNumber ? current : min).id

@@ -10,18 +10,10 @@
     </div>
   }
   <section class="movie-player__panel" aria-label="Movie playback">
-    @if (!loading && !errorMessage) {
+    @if (!loading ) {
     @if (mediaId; as id) {
     <app-custom-video-player [id]="id" />
     }
     }
   </section>
-  @if (errorMessage) {
-  <div class="series-player__error" role="alert">
-    <span class="material-symbols-outlined" aria-hidden="true">
-      error_outline
-    </span>
-    <p>{{ errorMessage }}</p>
-  </div>
-  }
 </div>

@@ -103,12 +103,10 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
     this.activeId = null;
     this.videoPlayerService.destroy();
 
-    // Finish queued saves without accepting new ones.
     this.saves.complete();
   }
 
   private loadVideo(): void {
-    // Save the previous episode before changing the active ID.
     this.saveProgress();
 
     clearTimeout(this.controlsTimer);
@@ -277,7 +275,6 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
       return;
     }
 
-    // Cancel a pending seek save while the user seeks again.
     clearTimeout(this.seekTimer);
 
     video.currentTime = Math.max(

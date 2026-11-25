@@ -13,11 +13,11 @@ namespace VideoOnDemand.Controllers
     {
         [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpPost]
-        public async Task<ActionResult<UploadSessionDto>> Add([FromBody] CreateUploadDto dto, CancellationToken cancellationToken)
+        public async Task<ActionResult<UploadSessionDto>> Add([FromBody] CreateUploadDto dto, CancellationToken ct)
         {
             try
             {
-                UploadSessionDto result = await uploadService.CreateAsync(dto, cancellationToken);
+                UploadSessionDto result = await uploadService.CreateAsync(dto, ct);
 
                 return Ok(result);
             }
@@ -29,9 +29,9 @@ namespace VideoOnDemand.Controllers
 
         [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpGet("{uploadId:int}")]
-        public async Task<ActionResult> GetById(int uploadId, CancellationToken cancellationToken)
+        public async Task<ActionResult> GetById(int uploadId, CancellationToken ct)
         {
-            UploadSessionDto? result = await uploadService.GetAsync(uploadId, cancellationToken);
+            UploadSessionDto? result = await uploadService.GetAsync(uploadId, ct);
 
             if (result is null)
                 return NotFound();
@@ -41,12 +41,12 @@ namespace VideoOnDemand.Controllers
 
         [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpGet("{mediaAssetId:int}")]
-        public async Task<ActionResult> GetByMediaAssetId(int mediaAssetId, CancellationToken cancellationToken)
+        public async Task<ActionResult> GetByMediaAssetId(int mediaAssetId, CancellationToken ct)
         {
-            UploadSessionDto? result = await uploadService.GetByMediaAssetIdAsync(mediaAssetId, cancellationToken);
+            UploadSessionDto? result = await uploadService.GetByMediaAssetIdAsync(mediaAssetId, ct);
 
             if (result is null)
-                return NotFound();
+                return NoContent();
 
             return Ok(result);
         }
@@ -55,7 +55,7 @@ namespace VideoOnDemand.Controllers
         [HttpPut("{uploadId:int}/chunks/{index:int}")]
         [RequestSizeLimit(12 * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 12 * 1024 * 1024)]
-        public async Task<IActionResult> UploadChunk(int uploadId, int index, IFormFile file, CancellationToken cancellationToken)
+        public async Task<IActionResult> UploadChunk(int uploadId, int index, IFormFile file, CancellationToken ct)
         {
             if (file is null
                 || file.Length == 0
@@ -68,7 +68,7 @@ namespace VideoOnDemand.Controllers
             {
                 await using Stream stream = file.OpenReadStream();
 
-                await uploadService.UploadChunkAsync(uploadId, index, stream, cancellationToken);
+                await uploadService.UploadChunkAsync(uploadId, index, stream, ct);
 
                 return NoContent();
             }
@@ -88,12 +88,12 @@ namespace VideoOnDemand.Controllers
 
         [Authorize(Roles = nameof(UserRole.Admin))]
         [HttpPost("{uploadId:int}")]
-        public async Task<IActionResult> Complete(int uploadId, CancellationToken cancellationToken)
+        public async Task<IActionResult> Complete(int uploadId, CancellationToken ct)
         {
             int mediaAssetId;
             try
             {
-                mediaAssetId = await uploadService.CompleteAsync(uploadId, cancellationToken);
+                mediaAssetId = await uploadService.CompleteAsync(uploadId, ct);
 
             }
             catch (KeyNotFoundException)
@@ -127,6 +127,19 @@ namespace VideoOnDemand.Controllers
                 message = "File uploaded successfully.",
                 transcodingQueued = true
             });
+        }
+
+
+        [Authorize(Roles = nameof(UserRole.Admin))]
+        [HttpDelete("{uploadId:int}")]
+        public async Task<IActionResult> Delete(int uploadId, CancellationToken ct)
+        {
+            bool result = await uploadService.DeleteAsync(uploadId, ct);
+            if (result)
+            {
+                return NoContent();
+            }
+            return Conflict();
         }
     }
 }

@@ -33,7 +33,6 @@ namespace Application.Services
 
         public async Task<int?> ClaimNextScheduledAsync(CancellationToken ct)
         {
-            //NOTE: use factory callback for entity creation?
             return await transcodeJobRepository.ClaimNextScheduledAsync(ct);
         }
         public async Task<int?> GetProcessingJobMediaAssetIdAsync(int jobId, CancellationToken ct)
@@ -101,7 +100,6 @@ namespace Application.Services
 
         public async Task<int> RecoverInterruptedJobsAsync(CancellationToken ct)
         {
-            //NOTE: use factory callback for entity creation?
             return await transcodeJobRepository.RecoverInterruptedJobsAsync(ct);
         }
 

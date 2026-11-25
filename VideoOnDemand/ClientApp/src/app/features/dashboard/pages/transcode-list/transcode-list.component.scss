@@ -197,7 +197,7 @@
     border-color 160ms ease,
     color 160ms ease;
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: var(--app-button-text);
     background: var(--app-accent);
     border-color: var(--app-accent);

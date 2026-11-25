@@ -22,7 +22,7 @@ namespace Application.Services
 
             WatchState? state = await watchHistoryRepository.GetStateAsync(userId, titleId.Value, ct);
 
-            if(state is null)
+            if (state is null)
             {
                 return new MovieWatchStateDto
                 {
@@ -68,7 +68,7 @@ namespace Application.Services
                 return new WatchProgressDto
                 {
                     PositionInSeconds = 0,
-                } ;
+                };
             }
 
             return new WatchProgressDto
@@ -121,18 +121,7 @@ namespace Application.Services
             }
 
             DateTime updatedAt = DateTime.UtcNow;
-            if (!await watchHistoryRepository.SetStateAsync(userId, titleId, state, updatedAt, ct))
-            {
-                WatchStateEntity entity = new()
-                {
-                    UserId = userId,
-                    TitleId = titleId,
-                    State = state,
-                    UpdatedAt = updatedAt,
-                };
-
-                await watchHistoryRepository.AddStateAsync(entity, ct);
-            }
+            UpsertStateAsync(userId, movieId, state, updatedAt, ct);
 
             return true;
         }
@@ -149,6 +138,64 @@ namespace Application.Services
             }
 
             DateTime updatedAt = DateTime.UtcNow;
+            UpsertStateAsync(userId, seriesId, state, updatedAt, ct);
+
+            return true;
+        }
+
+        public async Task<bool> SaveProgressAsync(int userId, int mediaAssetId, WatchProgressUpdateDto dto, CancellationToken ct)
+        {
+            if (dto.PositionInSeconds is not int position || position < 0)
+            {
+                throw new ArgumentException("Invalid playback position.");
+            }
+
+            SaveProgressResult? result = await watchHistoryRepository.GetSaveProgressDataAsync(mediaAssetId, ct);
+
+            if (result is null || result.DurationInSeconds is null)
+            {
+                return false;
+            }
+
+            int calculatedPosition = Math.Clamp(
+                position,
+                0,
+                Math.Max(0, result.DurationInSeconds.Value));
+
+            DateTime now = DateTime.UtcNow;
+
+            if (!await watchHistoryRepository.SetWatchProgressAsync(userId, mediaAssetId, calculatedPosition, dto.Ended, now, ct))
+            {
+                WatchProgressEntity entity = new()
+                {
+                    UserId = userId,
+                    MediaAssetId = mediaAssetId,
+                    PositionInSeconds = calculatedPosition,
+                    IsCompleted = dto.Ended,
+                    LastWatchedAt = now,
+                };
+                await watchHistoryRepository.AddWatchProgressAsync(entity, ct);
+            }
+
+            WatchState state = result.IsMovie
+                ? await watchHistoryRepository.GetCurrentMovieStateAsync(userId, mediaAssetId, ct)
+                : await watchHistoryRepository.GetCurrentSeriesStateAsync(userId, result.TitleId, ct);
+
+            UpsertStateAsync(userId, result.TitleId, state, now, ct);
+
+            return true;
+        }
+
+        private static void ValidateState(WatchState state)
+        {
+            if (!Enum.IsDefined(state))
+            {
+                throw new ArgumentException("Invalid watch state.");
+            }
+        }
+
+        private async void UpsertStateAsync(int userId, int titleId, WatchState state, DateTime updatedAt, CancellationToken ct)
+        {
             if (!await watchHistoryRepository.SetStateAsync(userId, titleId, state, updatedAt, ct))
             {
                 WatchStateEntity entity = new()
@@ -160,26 +207,6 @@ namespace Application.Services
                 };
 
                 await watchHistoryRepository.AddStateAsync(entity, ct);
-            }
-
-            return true;
-        }
-
-        public Task<bool> SaveProgressAsync(int userId, int mediaAssetId, WatchProgressUpdateDto dto, CancellationToken ct)
-        {
-            if (dto.PositionInSeconds is not int position || position < 0)
-            {
-                throw new ArgumentException("Invalid playback position.");
-            }
-
-            return watchHistoryRepository.SaveProgressAsync(userId, mediaAssetId, position, dto.Ended, ct);
-        }
-
-        private static void ValidateState(WatchState state)
-        {
-            if (!Enum.IsDefined(state))
-            {
-                throw new ArgumentException("Invalid watch state.");
             }
         }
     }

@@ -27,7 +27,6 @@ namespace TranscodeWorker.Services
                 mediaAssetId);
             try
             {
-                //NOTE: interupted transcode jobs go back to the queue, so delete old segments
                 mediaFileService.DeleteHls(mediaAsset);
 
                 await hlsTranscodingService.ConvertAsync(mediaAsset, ct);

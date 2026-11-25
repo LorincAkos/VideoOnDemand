@@ -1,5 +1,6 @@
 
 using Application;
+using Application.Interfaces.Services;
 using Domain.Entities;
 using Infrastructure;
 using Infrastructure.Persistence;
@@ -39,7 +40,6 @@ namespace VideoOnDemand
                 });
             });
 
-            //builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
@@ -68,7 +68,7 @@ namespace VideoOnDemand
                 .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>
                 {
-                    options.Cookie.Name = "VoD.Auth";
+                    options.Cookie.Name = "CL.Auth";
                     options.Cookie.HttpOnly = true;
                     options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                     options.Cookie.SameSite = SameSiteMode.Lax;
@@ -85,7 +85,7 @@ namespace VideoOnDemand
             {
                 options.HeaderName = "X-CSRF-TOKEN";
 
-                options.Cookie.Name = "VoD.Csrf";
+                options.Cookie.Name = "CL.Csrf";
                 options.Cookie.HttpOnly = true;
                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
                 options.Cookie.SameSite = SameSiteMode.Lax;
@@ -149,13 +149,23 @@ namespace VideoOnDemand
                         """.ReplaceLineEndings(" "));
                 });
 
-                using var scope = app.Services.CreateScope();
+                await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
+                {
+                    AppDbContext context = scope.ServiceProvider
+                        .GetRequiredService<AppDbContext>();
 
-                var context = scope.ServiceProvider
-                    .GetRequiredService<AppDbContext>();
+                    IVideoPathService videoPathService = scope.ServiceProvider
+                        .GetRequiredService<IVideoPathService>();
 
+                    IPasswordHasher<UserEntity> passwordHasher = scope.ServiceProvider
+                        .GetRequiredService<IPasswordHasher<UserEntity>>();
 
-                await DataSeeder.SeedAsync(context);
+                    string? demoAdminPassword = app.Environment.IsDevelopment()
+                        ? app.Configuration["DemoAdmin:Password"]
+                        : null;
+
+                    await DataSeeder.SeedAsync(context, videoPathService, passwordHasher, demoAdminPassword);
+                }
             }
 
             app.UseHttpsRedirection();

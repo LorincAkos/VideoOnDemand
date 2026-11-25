@@ -75,8 +75,8 @@ body {
   &.notification-warning,
   &.notification-error {
     --mdc-snackbar-container-color: var(--app-surface);
-    --mdc-snackbar-supporting-text-color: #dce5f2;
-    --mdc-snackbar-container-shape: 12px;
+    --mdc-snackbar-supporting-text-color: var(--app-text);
+    --mdc-snackbar-container-shape: 4px;
 
     --mat-snack-bar-button-color: var(--notification-accent);
 
@@ -86,18 +86,13 @@ body {
       border: 2px solid var(--notification-accent);
       border-radius: 12px;
 
-      box-shadow: 0 12px 36px #00000040;
     }
 
     .mdc-snackbar__label {
       padding: 16px 18px;
 
-      font-family: inherit;
       font-size: 13px;
       font-weight: 400;
-      line-height: 1.7;
-      letter-spacing: normal;
-      overflow-wrap: anywhere;
     }
 
     .mat-mdc-snack-bar-actions {
@@ -116,11 +111,10 @@ body {
       color: var(--notification-accent);
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 7px;
+      border-radius: 4px;
 
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: normal;
 
       transition:
         background-color 160ms ease,
@@ -139,21 +133,21 @@ body {
   }
 
   &.notification-success {
-    --notification-accent: #7dddb2;
-    --notification-hover: #37c48b12;
-    --notification-border: #37c48b30;
+    --notification-accent: var(--success-color);
+    --notification-hover: var(--success-bg);
+    --notification-border: var(--success-border);
   }
 
   &.notification-warning {
-    --notification-accent: #ebc17d;
-    --notification-hover: #e6ad4a12;
-    --notification-border: #e6ad4a30;
+    --notification-accent: var(--warning-color);
+    --notification-hover: var(--warning-bg);
+    --notification-border: var(--warning-border);
   }
 
   &.notification-error {
-    --notification-accent: #f2adad;
-    --notification-hover: #f8717112;
-    --notification-border: #f8717130;
+    --notification-accent: var(--danger-color);
+    --notification-hover: var(--danger-bg);
+    --notification-border: var(--danger-border);
   }
 }
 
@@ -166,25 +160,22 @@ body {
 
 .editor-select-panel.mat-mdc-select-panel {
   --mat-option-label-text-color: var(--app-text);
-  --mat-option-selected-state-label-text-color: #b9d3ff;
-  --mat-option-hover-state-layer-color: #ffffff08;
+  --mat-option-selected-state-label-text-color: var(--common-color);
+  --mat-option-hover-state-layer-color: var(--common-bg);
   --mat-option-focus-state-layer-color: var(--app-accent) 14;
   --mat-option-selected-state-layer-color: var(--app-accent) 18;
 
   --mat-minimal-pseudo-checkbox-selected-checkmark-color: var(--app-accent);
   --mat-full-pseudo-checkbox-selected-icon-color: var(--app-accent);
-  --mat-full-pseudo-checkbox-selected-checkmark-color: #091426;
-  --mat-full-pseudo-checkbox-unselected-icon-color: #7e90a8;
 
   padding: 6px;
-  color: #dce5f2;
+  color: var(--app-text);
   background: var(--app-surface);
-  border: 1px solid #ffffff18;
-  border-radius: 10px;
-  box-shadow: 0 16px 44px #00000045;
+  border: 1px solid var(--field-border);
+  border-radius: 4px;
 
   scrollbar-width: thin;
-  scrollbar-color: #33425a transparent;
+  scrollbar-color: var(--field-border) transparent;
 
   .mat-mdc-option {
     min-height: 44px;
@@ -213,7 +204,7 @@ body {
 
   .mat-mdc-text-field-wrapper {
     background-color: var(--field-bg);
-    border-radius: 10px;
+    border-radius: 4px;
   }
 }
 

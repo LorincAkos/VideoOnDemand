@@ -150,7 +150,7 @@
 
   transition: background-color 160ms ease;
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--app-accent-hover);
   }
 }

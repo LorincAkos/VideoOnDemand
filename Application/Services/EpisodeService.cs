@@ -5,7 +5,11 @@ using Application.Interfaces.Services;
 
 namespace Application.Services
 {
-    public class EpisodeService(IEpisodeRepository episodeRepository, ISeasonRepository seasonRepository) : IEpisodeService
+    public class EpisodeService(
+        IEpisodeRepository episodeRepository,
+        ISeasonRepository seasonRepository,
+        IMediaFileService mediaFileService,
+        IMediaAssetRepository mediaAssetRepository) : IEpisodeService
     {
         public async Task<EpisodeDto?> GetByIdAsync(int id, CancellationToken ct)
         {
@@ -76,6 +80,30 @@ namespace Application.Services
         }
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
+            EpisodeEntity entity = await episodeRepository.GetByIdAsync(id,ct)
+                ?? throw new KeyNotFoundException();
+
+            if (entity.MediaAsset is not null)
+            {
+                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(entity.MediaAsset.Id, ct))
+                {
+                    return false;
+                }
+
+                try
+                {
+                    mediaFileService.DeleteAll(entity.MediaAsset);
+
+                    return await episodeRepository.DeleteAsync(entity.Id, ct);
+
+                }
+                catch
+                {
+                    await mediaAssetRepository.MarkDeletionFailedAsync(entity.MediaAsset.Id, ct);
+                    throw;
+                }
+            }
+
             return await episodeRepository.DeleteAsync(id, ct);
         }
     }

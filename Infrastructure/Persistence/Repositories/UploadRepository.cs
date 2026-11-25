@@ -66,5 +66,13 @@ namespace Infrastructure.Persistence.Repositories
                 context.Remove(entity);
             }
         }
+
+        public async Task<bool> Delete(int uplaodId, CancellationToken ct)
+        {
+            return await context.UploadSessions
+              .Where(u => u.Id == uplaodId)
+              .ExecuteDeleteAsync(ct) > 0;
+
+        }
     }
 }

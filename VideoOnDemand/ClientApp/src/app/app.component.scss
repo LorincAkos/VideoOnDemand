@@ -50,8 +50,6 @@
 
     .material-symbols-outlined {
       font-size: 26px;
-      line-height: 1;
-      font-variation-settings: 'FILL' 1;
     }
   }
 
@@ -59,11 +57,6 @@
     color: var(--app-text);
     font-size: 24px;
     font-weight: 700;
-    letter-spacing: -0.06em;
-
-    > span {
-      color: var(--app-accent);
-    }
   }
 
   &__menu {
@@ -108,7 +101,6 @@
 
     .material-symbols-outlined {
       font-size: 18px;
-      line-height: 1;
     }
 
     &:hover {
@@ -116,27 +108,9 @@
       background: var(--navbar-link-hover-bg);
     }
 
-    // &.active {
-    //   color: #b9d3ff;
-    //   background: #71a7ff12;
-    //   border-color: #71a7ff25;
-
-    //   .material-symbols-outlined {
-    //     color: var(--app-accent);
-    //   }
-    // }
-
-    // &--dashboard {
-    //   border-color: #ffffff18;
-
-    //   &:hover {
-    //     border-color: #71a7ff35;
-    //   }
-    // }
   }
 
   &__dashboard {
-    // margin-left: auto;
     padding-left: 16px;
   }
 }
@@ -155,7 +129,6 @@
 
     color:  var(--app-muted);
     font-size: 16px;
-    line-height: 1;
     pointer-events: none;
   }
 

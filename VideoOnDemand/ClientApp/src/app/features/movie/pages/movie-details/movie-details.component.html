@@ -7,174 +7,148 @@
   </button>
 
   @if (movie(); as selectedMovie) {
-    <header class="movie-details__header">
-      <h1>{{ selectedMovie.title }}</h1>
+  <header class="movie-details__header">
+    <h1>{{ selectedMovie.title }}</h1>
 
-      <div class="movie-details__metadata">
-        <span>{{ selectedMovie.releaseDate | date: "yyyy" }}</span>
+    <div class="movie-details__metadata">
+      <span>{{ selectedMovie.releaseDate | date: "yyyy" }}</span>
 
-        <span class="movie-details__separator" aria-hidden="true"></span>
+      <span class="movie-details__separator" aria-hidden="true"></span>
 
-        <span>
-          {{ formatDuration(selectedMovie.durationInSeconds) }}
-        </span>
-      </div>
-    </header>
-
-    <div class="movie-details__main">
-      <div class="movie-details__poster">
-        <img
-          [src]="selectedMovie.imageUrl || fallbackImage"
-          [alt]="selectedMovie.title"
-          (error)="onImageError($event)"
-        />
-      </div>
-
-      <div class="movie-details__side">
-        <div class="movie-details__genres">
-          @for (genre of selectedMovie.genres; track $index) {
-            <span class="movie-details__genre">
-              {{ genre }}
-            </span>
-          }
-        </div>
-
-        <div class="movie-details__actions">
-          @if (authService.isLoggedIn()) {
-            @if (watchState === WatchState.None) {
-              <button
-                type="button"
-                class="watchlist-button"
-                [disabled]="savingWatchState"
-                (click)="planToWatch(selectedMovie.id)"
-              >
-                <span class="material-symbols-outlined" aria-hidden="true">
-                  bookmark_add
-                </span>
-                Plan to watch
-              </button>
-            } @else {
-              <span
-                class="watch-state"
-                [class.watch-state--planned]="
-                  watchState === WatchState.PlanToWatch
-                "
-                [class.watch-state--watching]="
-                  watchState === WatchState.Watching
-                "
-                [class.watch-state--completed]="
-                  watchState === WatchState.Completed
-                "
-              >
-                {{
-                  watchState === WatchState.PlanToWatch
-                    ? "Planned"
-                    : watchState === WatchState.Watching
-                      ? "Watching"
-                      : "Completed"
-                }}
-              </span>
-            }
-            <button type="button" class="movie-details__play" (click)="play()">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                play_arrow
-              </span>
-              Play movie
-            </button>
-          } @else {
-            <button type="button" class="movie-details__play" (click)="login()">
-              <span class="material-symbols-outlined" aria-hidden="true">
-                login
-              </span>
-              Sign in to watch
-            </button>
-
-            <span class="movie-details__sign-in-hint">
-              Sign in to your account to start watching.
-            </span>
-          }
-          <section
-            class="movie-details__overview"
-            aria-labelledby="movie-overview-title"
-          >
-            <h2 id="movie-overview-title">Overview</h2>
-
-            <p class="movie-details__description">
-              {{ selectedMovie.description || "No description available." }}
-            </p>
-          </section>
-        </div>
-      </div>
-    </div>
-
-    <section
-      class="movie-details__details"
-      aria-labelledby="movie-details-title"
-    >
-      <div class="movie-details__details-heading">
-        <h2 id="movie-details-title">Movie details</h2>
-      </div>
-
-      <dl class="movie-details__info">
-        <div class="movie-details__info-row">
-          <dt>Release date</dt>
-          <dd>{{ selectedMovie.releaseDate | date: "longDate" }}</dd>
-        </div>
-
-        <div class="movie-details__info-row">
-          <dt>Duration</dt>
-          <dd>
-            {{ formatDuration(selectedMovie.durationInSeconds) }}
-          </dd>
-        </div>
-
-        <div class="movie-details__info-row">
-          <dt>Genres</dt>
-          <dd>
-            @for (
-              genre of selectedMovie.genres;
-              track $index;
-              let last = $last
-            ) {
-              {{ genre }}{{ last ? "" : ", " }}
-            } @empty {
-              Not specified
-            }
-          </dd>
-        </div>
-
-        <div class="movie-details__info-row">
-          <dt>Type</dt>
-          <dd>Movie</dd>
-        </div>
-      </dl>
-    </section>
-  } @else if (loading()) {
-    <div class="movie-details__state" role="status">
-      <span class="movie-details__loader" aria-hidden="true"></span>
-      <p>Loading movie...</p>
-    </div>
-  } @else if (error()) {
-    <div class="movie-details__state" role="alert">
-      <span class="movie-details__state-icon">
-        <span class="material-symbols-outlined" aria-hidden="true">
-          movie
-        </span>
+      <span>
+        {{ formatDuration(selectedMovie.durationInSeconds) }}
       </span>
-
-      <h2>Movie not found</h2>
-      <p>The requested movie could not be loaded.</p>
-
-      <button
-        type="button"
-        class="movie-details__secondary-button"
-        (click)="back()"
-      >
-        <span class="material-symbols-outlined" aria-hidden="true">
-          arrow_back
-        </span>
-        Back to movies
-      </button>
     </div>
+  </header>
+
+  <div class="movie-details__main">
+    <div class="movie-details__poster">
+      <img [src]="selectedMovie.imageUrl || fallbackImage" [alt]="selectedMovie.title" (error)="onImageError($event)" />
+    </div>
+
+    <div class="movie-details__side">
+      <div class="movie-details__genres">
+        @for (genre of selectedMovie.genres; track $index) {
+        <span class="movie-details__genre">
+          {{ genre }}
+        </span>
+        }
+      </div>
+
+      <div class="movie-details__actions">
+        @if (authService.isLoggedIn()) {
+        @if (watchState === WatchState.None) {
+        <button type="button" class="watchlist-button" [disabled]="savingWatchState"
+          (click)="planToWatch(selectedMovie.id)">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            bookmark_add
+          </span>
+          Plan to watch
+        </button>
+        } @else {
+        <span class="watch-state" [class.watch-state--planned]="
+                  watchState === WatchState.PlanToWatch
+                " [class.watch-state--watching]="
+                  watchState === WatchState.Watching
+                " [class.watch-state--completed]="
+                  watchState === WatchState.Completed
+                ">
+          {{
+          watchState === WatchState.PlanToWatch
+          ? "Planned"
+          : watchState === WatchState.Watching
+          ? "Watching"
+          : "Completed"
+          }}
+        </span>
+        }
+        <button type="button" class="movie-details__play" (click)="play()">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            play_arrow
+          </span>
+          Play movie
+        </button>
+        } @else {
+        <button type="button" class="movie-details__play" (click)="login()">
+          <span class="material-symbols-outlined" aria-hidden="true">
+            login
+          </span>
+          Sign in to watch
+        </button>
+
+        <span class="movie-details__sign-in-hint">
+          Sign in to your account to start watching.
+        </span>
+        }
+        <section class="movie-details__overview" aria-labelledby="movie-overview-title">
+          <h2 id="movie-overview-title">Overview</h2>
+
+          <p class="movie-details__description">
+            {{ selectedMovie.description || "No description available." }}
+          </p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <section class="movie-details__details" aria-labelledby="movie-details-title">
+    <div class="movie-details__details-heading">
+      <h2 id="movie-details-title">Movie details</h2>
+    </div>
+
+    <dl class="movie-details__info">
+      <div class="movie-details__info-row">
+        <dt>Release date</dt>
+        <dd>{{ selectedMovie.releaseDate | date: "longDate" }}</dd>
+      </div>
+
+      <div class="movie-details__info-row">
+        <dt>Duration</dt>
+        <dd>
+          {{ formatDuration(selectedMovie.durationInSeconds) }}
+        </dd>
+      </div>
+
+      <div class="movie-details__info-row">
+        <dt>Genres</dt>
+        <dd>
+          @for (
+          genre of selectedMovie.genres;
+          track $index;
+          let last = $last
+          ) {
+          {{ genre }}{{ last ? "" : ", " }}
+          } @empty {
+          Not specified
+          }
+        </dd>
+      </div>
+
+      <div class="movie-details__info-row">
+        <dt>Type</dt>
+        <dd>Movie</dd>
+      </div>
+    </dl>
+  </section>
+  } @else if (loading()) {
+  <div class="movie-details__state" role="status">
+    <span class="movie-details__loader" aria-hidden="true"></span>
+    <p>Loading movie...</p>
+  </div>
+  } @else if (error()) {
+  <div class="movie-details__state" role="alert">
+    <span class="movie-details__state-icon">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        movie
+      </span>
+    </span>
+
+    <h2>Movie not found</h2>
+    <p>The requested movie could not be loaded.</p>
+
+    <a routerLink="/movie" class="movie-details__state-link">
+      Browse Movies
+    </a>
+  </div>
   }
 </div>

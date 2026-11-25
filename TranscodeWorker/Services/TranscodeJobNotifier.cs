@@ -9,7 +9,6 @@ namespace TranscodeWorker.Services
         private readonly SemaphoreSlim semaphore = new(0, 1);
         public void Notify()
         {
-            // Multiple notifications can be combined into one wake-up.
             if (semaphore.CurrentCount == 0)
             {
                 try
@@ -18,17 +17,16 @@ namespace TranscodeWorker.Services
                 }
                 catch (SemaphoreFullException)
                 {
-                    // Another caller has already signalled.
+                    throw;
                 }
             }
         }
 
-        public async Task WaitAsync(CancellationToken cancellationToken)
+        public async Task WaitAsync(CancellationToken ct)
         {
-            // Wake on notification, or after 60 seconds.
             await semaphore.WaitAsync(
                 TimeSpan.FromSeconds(60),
-                cancellationToken);
+                ct);
         }
         public void Dispose()
         {

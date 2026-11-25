@@ -200,14 +200,6 @@
 
     transition: background-color 160ms ease;
 
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &::marker {
-      content: "";
-    }
-
     &:hover {
       background: #71a7ff06;
     }
@@ -388,7 +380,7 @@
   color: var(--app-button-text);
   background: var(--app-accent);
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--app-accent-hover);
   }
 }
@@ -398,7 +390,7 @@
   background: var(--common-bg);
   border-color: var(--common-border);
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--app-focus);
     border-color: var(--app-accent);
     color: var(--app-button-text);
@@ -418,7 +410,7 @@
   &--danger {
     color: #ee9b9b;
 
-    &:hover:not(:disabled) {
+    &:hover {
       color: var(--danger-color);
       background: var(--danger-bg);
       border-color: var(--danger-border);

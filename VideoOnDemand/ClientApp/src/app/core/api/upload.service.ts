@@ -48,8 +48,6 @@ export class UploadService {
   resume(file: File, uploadId: number): Observable<UploadProgressDto> {
     return this.getById(uploadId).pipe(
       switchMap((session) => {
-        // The API should also validate that this file
-        // matches the original upload session.
         console.log(file.name)
         console.log(session.fileName)
         if (
@@ -90,6 +88,10 @@ export class UploadService {
 
   public getByMediaAssetId(mediaAssetId: number): Observable<UploadSessionDto> {
     return this.http.get<UploadSessionDto>(`${this.apiUrl}/GetByMediaAssetId/${mediaAssetId}`);
+  }
+
+  public deleteUploadSession(uploadId:number): Observable<void>{
+    return this.http.delete<void>(this.apiUrl + '/Delete/' + uploadId);
   }
 
   private uploadChunks(
@@ -163,8 +165,6 @@ export class UploadService {
         retry({
           count: this.maxRetries,
           delay: (error, retryCount) => {
-            // Do not retry permanent client errors.
-            // Network failures have status 0.
             if (
               error.status >= 400 &&
               error.status < 500 &&

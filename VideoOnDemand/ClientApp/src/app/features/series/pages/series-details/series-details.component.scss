@@ -24,7 +24,6 @@
   .material-symbols-outlined {
     flex-shrink: 0;
     font-size: 22px;
-    line-height: 1;
 
     &__danger {
       color: #ee9b9b;
@@ -137,11 +136,10 @@
     color: var(--app-text);
     background: var(--field-bg);
     border: 1px solid var(--app-border);
-    border-radius: 7px;
+    border-radius: 3px;
 
     font-size: 12px;
     font-weight: 500;
-    line-height: 1.5;
   }
 
   .watchlist-button {
@@ -153,10 +151,10 @@
     min-height: 44px;
     padding: 11px 18px;
 
-    color: #b9d3ff;
-    background: #71a7ff0d;
-    border: 1px solid #71a7ff30;
-    border-radius: 9px;
+    color: var(--common-color);
+    background: var(--common-bg);
+    border: 1px solid var(--common-border);
+    border-radius: 4px;
 
     font-family: inherit;
     font-size: 12px;
@@ -170,13 +168,11 @@
 
     .material-symbols-outlined {
       font-size: 20px;
-      line-height: 1;
     }
 
     &:hover {
-      color: #dceaff;
-      background: #71a7ff1a;
-      border-color: #71a7ff60;
+      color: var(--app-accent);
+      background: var(--common-border);
     }
 
     &:focus-visible {
@@ -194,11 +190,10 @@
     color: #b9d3ff;
     background: #71a7ff0d;
     border: 1px solid #71a7ff25;
-    border-radius: 7px;
+    border-radius: 4px;
 
     font-size: 12px;
     font-weight: 500;
-    line-height: 1.5;
 
     &--planned {
       color: var(--warning-color);
@@ -217,16 +212,6 @@
       background: var(--success-bg);
       border-color: var(--success-border);
     }
-
-    &::before {
-      content: "";
-      width: 5px;
-      height: 5px;
-      flex-shrink: 0;
-
-      background: currentColor;
-      border-radius: 50%;
-    }
   }
 
   &__overview {
@@ -238,7 +223,6 @@
       color: var(--app--text);
       font-size: 15px;
       font-weight: 600;
-      letter-spacing: -0.01em;
     }
   }
 
@@ -271,7 +255,7 @@
     color: var(--app-button-text);
     background: var(--app-accent);
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: 4px;
 
     font-size: 13px;
     font-weight: 700;
@@ -293,9 +277,12 @@
   }
 
   &__availability {
-    color: var(--app-muted);
+    color: var(--common-color);
+    background-color: var(--common-bg);
+    border: 1px solid var(--common-border);
+    padding: 6px 12px;
+    border-radius: 4px;
     font-size: 12px;
-    line-height: 1.5;
   }
 
   &__details {
@@ -304,7 +291,7 @@
 
     background: #ffffff03;
     border: 1px solid var(--app-border);
-    border-radius: 14px;
+    border-radius: 4px;
   }
 
   &__info {
@@ -549,7 +536,7 @@
       font-size: 25px;
     }
 
-    &:hover:not(:disabled) {
+    &:hover {
       color: var(--app-button-text);
       background: var(--app-accent);
       border-color: var(--app-accent);
@@ -595,7 +582,7 @@
 
   &__empty {
     border: 1px dashed #ffffff18;
-    border-radius: 12px;
+    border-radius: 4px;
   }
 
   &__state {
@@ -664,7 +651,7 @@
 
     &__poster {
       width: 150px;
-      border-radius: 12px;
+      border-radius: 4px;
     }
 
     &__side {
@@ -705,7 +692,7 @@
       width: 32px;
       height: 36px;
       font-size: 15px;
-      border-radius: 8px;
+      border-radius: 4px;
     }
 
     &__episode-heading {

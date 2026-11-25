@@ -12,7 +12,8 @@ namespace VideoOnDemand.Services
     public class UploadService(
         IUploadRepository uploadRepository,
         IMediaAssetRepository mediaAssetRepository,
-        IVideoPathService pathService) : IUploadService
+        IVideoPathService pathService,
+        IMediaFileService mediaFileService) : IUploadService
     {
         private const int MaxChunkSize = 10 * 1024 * 1024;
         private static readonly HashSet<string> AllowedVideoExtensions =
@@ -182,6 +183,9 @@ namespace VideoOnDemand.Services
                 UploadSessionEntity session = await uploadRepository.GetAsync(uploadId, ct)
                     ?? throw new KeyNotFoundException("Upload session not found.");
 
+                MediaAssetEntity mediaAsset = await mediaAssetRepository.GetAsync(session.MediaAssetId, ct)
+                    ?? throw new KeyNotFoundException("MediaAsset not found.");
+
                 if (session.Status == UploadStatus.Completed)
                 {
                     return session.MediaAssetId;
@@ -200,10 +204,10 @@ namespace VideoOnDemand.Services
                 string folder = pathService.GetTempDirectory(uploadId);
                 string extension = Path.GetExtension(session.FileName);
 
-                string outputPath = pathService.GetRawPath(session.MediaAsset, extension);
+                string outputPath = pathService.GetRawPath(mediaAsset, extension);
                 string stagingPath = Path.Combine(pathService.GetTempDirectory(uploadId), "original.assembling");
 
-                Directory.CreateDirectory(pathService.GetRawDirectory(session.MediaAsset));
+                Directory.CreateDirectory(pathService.GetRawDirectory(mediaAsset));
 
                 try
                 {
@@ -219,7 +223,7 @@ namespace VideoOnDemand.Services
 
                 await uploadRepository.CompleteUploadAsync(uploadId, extension, ct);
 
-                TryDeleteUploadFolder(folder);
+                mediaFileService.DeleteTemp(folder);
 
                 return session.MediaAssetId;
             }
@@ -307,35 +311,18 @@ namespace VideoOnDemand.Services
                 await input.CopyToAsync(output, ct);
             }
 
-            if (output.Position != session.FileSize)
+            if (output.Length != session.FileSize)
             {
                 throw new InvalidOperationException("Assembled file has incorrect size.");
             }
         }
 
-        private static async Task<string> ComputeFileHashAsync(string path, CancellationToken ct)
+        public async Task<bool> DeleteAsync(int uploadId, CancellationToken ct)
         {
-            await using FileStream input = File.OpenRead(path);
-            return Convert.ToHexString(await SHA256.HashDataAsync(input, ct));
-        }
+            string folder = pathService.GetTempDirectory(uploadId);
+            mediaFileService.DeleteTemp(folder);
 
-        private static void TryDeleteUploadFolder(string folder)
-        {
-            try
-            {
-                if (Directory.Exists(folder))
-                {
-                    Directory.Delete(folder, recursive: true);
-                }
-            }
-            catch (IOException)
-            {
-                // Temporary files can be cleaned up later.
-            }
-            catch (UnauthorizedAccessException)
-            {
-                // Temporary files can be cleaned up later.
-            }
+            return await uploadRepository.Delete(uploadId, ct);
         }
     }
 }

@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
 import { HighlightType } from '../../../../shared/enums/HighlightType';
 import { DatePipe } from '@angular/common';
@@ -11,7 +11,7 @@ import { MovieService } from '../../../../core/api/movie.service';
 
 @Component({
   selector: 'app-movie-details',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './movie-details.component.html',
   styleUrl: './movie-details.component.scss'
 })
@@ -126,5 +126,8 @@ export class MovieDetailsComponent {
           console.error('Could not update watch state:', error);
         },
       });
+  }
+  test(){
+    console.log("ads")
   }
 }

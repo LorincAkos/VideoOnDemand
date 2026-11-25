@@ -9,5 +9,6 @@ namespace VideoOnDemand.Services.Interfaces
         Task<UploadSessionDto?> GetByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct);
         Task UploadChunkAsync(int uploadId, int index, Stream content, CancellationToken ct);
         Task<int> CompleteAsync(int uploadId, CancellationToken ct);
+        Task<bool> DeleteAsync(int uploadId, CancellationToken ct);
     }
 }

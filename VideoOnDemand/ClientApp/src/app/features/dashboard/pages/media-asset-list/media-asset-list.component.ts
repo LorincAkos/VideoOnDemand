@@ -66,7 +66,6 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
     this.mediaAssetService.getMediaAssetList().subscribe({
       next: (mediaAssets) => {
         this.dataSource.data = mediaAssets;
-        console.table(mediaAssets)
       },
     });
   }
@@ -133,9 +132,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
     this.dialogService.openMediaUpload(id).subscribe({
       next: (success) => {
         if (success) {
-          console.log('Uploaded successfully.')
-        } else {
-          console.log('Upload failed or cancelled');
+          this.loadMediaAssets();
         }
       },
       error: (error) => {
@@ -156,6 +153,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
             next: () => {
               this.notificationService.show('Files deleted succesfully.', 'success')
               this.loadMediaAssets()
+              this.logsByAsset.delete(id);
             },
             error: (err) =>
               this.notificationService.show('Failed to delete files.', 'error'),

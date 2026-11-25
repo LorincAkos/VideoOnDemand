@@ -56,16 +56,11 @@
     color: var(--app-text);
     font-size: 18px;
     font-weight: 600;
-    letter-spacing: -0.025em;
-    line-height: 1.4;
-    overflow-wrap: anywhere;
   }
 
   &--sub-text {
     color: var(--app-muted);
     font-size: 13px;
-    line-height: 1.8;
-    overflow-wrap: anywhere;
   }
 }
 

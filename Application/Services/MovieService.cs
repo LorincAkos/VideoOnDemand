@@ -135,29 +135,31 @@ namespace Application.Services
 
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            MovieEntity movie = await movieRepository.GetByIdAsync(id, ct)
+            MovieEntity entity = await movieRepository.GetByIdAsync(id, ct)
                 ?? throw new KeyNotFoundException();
 
-            if (movie.MediaAsset is not null)
+            if (entity.MediaAsset is not null)
             {
-                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(movie.MediaAsset.Id, ct))
+                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(entity.MediaAsset.Id, ct))
+                {
                     return false;
+                }
 
                 try
                 {
-                    mediaFileService.DeleteAll(movie.MediaAsset);
+                    mediaFileService.DeleteAll(entity.MediaAsset);
 
-                    return await movieRepository.DeleteAsync(movie.Id, ct);
+                    return await movieRepository.DeleteAsync(entity.Id, ct);
 
                 }
                 catch
                 {
-                    await mediaAssetRepository.MarkDeletionFailedAsync(movie.MediaAsset.Id, ct);
+                    await mediaAssetRepository.MarkDeletionFailedAsync(entity.MediaAsset.Id, ct);
                     throw;
                 }
             }
 
-            return await movieRepository.DeleteAsync(movie.Id, ct);
+            return await movieRepository.DeleteAsync(entity.Id, ct);
 
         }
     }

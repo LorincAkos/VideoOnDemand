@@ -24,18 +24,11 @@
                 @if (!loading ) {
                 @if (currentEpisode; as episode) {
                 <app-custom-video-player [id]="episode.mediaAssetId" />
+                }@else {
+                <app-custom-video-player [id]="0" />
                 }
                 }
             </section>
-
-            <!-- @if (errorMessage) {
-            <div class="series-player__error" role="alert">
-                <span class="material-symbols-outlined" aria-hidden="true">
-                    error_outline
-                </span>
-                <p>{{ errorMessage }}</p>
-            </div>
-            } -->
             <nav class="episode-navigation" aria-label="Episode navigation">
                 <button type="button" class="episode-navigation__button" [disabled]="!previousEntry || loading"
                     (click)="playPrevious()">
@@ -85,19 +78,16 @@
                 </label>
 
                 <div class="episode-browser__select">
-                    <select id="player-season" [value]="selectedSeasonId" [disabled]="!selectedSeries.seasons.length"
-                        (change)="selectSeason($event)">
-                        @for (season of selectedSeries.seasons; track season.id) {
-                        <option [value]="season.id">
-                            Season {{ season.seasonNumber }}
-                            {{ season.title ? ' — ' + season.title : '' }}
-                        </option>
-                        }
-                    </select>
-
-                    <span class="material-symbols-outlined" aria-hidden="true">
-                        expand_more
-                    </span>
+                    <mat-form-field appearance="outline">
+                        <mat-select id="player-season" [value]="selectedSeasonId" panelClass="editor-select-panel"
+                            [disabled]="!selectedSeries.seasons.length" (selectionChange)="selectSeason($event.value)">
+                            @for (season of selectedSeries.seasons; track season.id) {
+                            <mat-option [value]="season.id">
+                                Season {{ season.seasonNumber }}{{ season.title ? ' — ' + season.title : '' }}
+                            </mat-option>
+                            }
+                        </mat-select>
+                    </mat-form-field>
                 </div>
                 }
             </header>
@@ -108,8 +98,7 @@
                     <button type="button" class="episode-item" [class.episode-item--active]="episode.id === episodeId"
                         [attr.aria-current]="episode.id === episodeId ? 'true' : null"
                         [attr.aria-label]="'Play episode ' + episode.episodeNumber + ': ' + episode.title"
-                        [disabled]="episode.mediaAssetStatus !== MediaAssetStatus.Ready"
-                        (click)="playEpisode(episode)">
+                        [disabled]="episode.mediaAssetStatus !== MediaAssetStatus.Ready" (click)="playEpisode(episode)">
                         <span class="episode-item__number">
                             @if (episode.id === episodeId) {
                             <span class="material-symbols-outlined" aria-hidden="true">
@@ -129,9 +118,9 @@
                                 Episode {{ episode.episodeNumber }}
                                 <span aria-hidden="true">-</span>
                                 @if(episode.mediaAssetStatus === MediaAssetStatus.Ready){
-                                    {{ formatDuration(episode.durationInSeconds!) }}
+                                {{ formatDuration(episode.durationInSeconds!) }}
                                 }@else {
-                                    Unavailable
+                                Unavailable
                                 }
                             </span>
 
@@ -143,11 +132,11 @@
                         </span>
 
                         @if (episode.mediaAssetStatus === MediaAssetStatus.Ready) {
-                            <span class="material-symbols-outlined episode-item__arrow" aria-hidden="true">
-                                chevron_right
-                            </span>
+                        <span class="material-symbols-outlined episode-item__arrow" aria-hidden="true">
+                            chevron_right
+                        </span>
                         }@else {
-                            <span class="material-symbols-outlined material-symbols-outlined__danger">block</span>
+                        <span class="material-symbols-outlined material-symbols-outlined__danger">block</span>
                         }
                     </button>
                 </li>

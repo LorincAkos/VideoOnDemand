@@ -280,7 +280,7 @@
   color: var(--app-button-text);
   background: var(--app-accent);
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--app-accent-hover);
   }
 }
@@ -291,7 +291,7 @@
   background: transparent;
   border-color: var(--app-border);
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: var(--app-text);
     background: var(--navbar-link-hover-bg);
     border-color: var(--field-border);
@@ -310,7 +310,7 @@
   &--danger {
     color: #ee9b9b;
 
-    &:hover:not(:disabled) {
+    &:hover {
       color: var(--danger-color);
       background: var(--danger-bg);
       border-color: var(--danger-border);
@@ -358,6 +358,12 @@
     color: var(--warning-color);
     background: var(--warning-bg);
     border-color: var(--warning-border);
+  }
+
+  &--danger {
+    color: var(--danger-color);
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
   }
 }
 

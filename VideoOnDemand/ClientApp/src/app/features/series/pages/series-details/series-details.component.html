@@ -46,7 +46,7 @@
           </span>
           }
           @else if (authService.isLoggedIn()) {
-          @if (seriesWatchState?.state === null) {
+          @if (seriesWatchState?.state === WatchState.None) {
           <button type="button" class="watchlist-button" [disabled]="savingWatchState"
             (click)="planToWatch(selectedSeries.id)">
             <span class="material-symbols-outlined" aria-hidden="true">
@@ -68,7 +68,7 @@
           </span>
           }
 
-          @if (seriesWatchState?.state !== WatchState.Completed && getContinueEpisodeId(); as continueEpisode ) {
+          @if (seriesWatchState?.state === WatchState.Watching && getContinueEpisodeId(); as continueEpisode ) {
 
           <button type="button" class="series-details__play" [disabled]="!firstPlayableEpisode()"
             (click)="play(continueEpisode)">

@@ -10,5 +10,6 @@ namespace Application.Interfaces.Repositories
         Task AddChunkAsync(UploadedChunkEntity chunk, CancellationToken ct);
         Task CompleteUploadAsync(int uploadId, string extension, CancellationToken ct);
         Task RemoveByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct);
+        Task<bool> Delete(int uplaodId, CancellationToken ct);
     }
 }

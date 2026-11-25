@@ -6,7 +6,11 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    internal class MediaAssetService(IMediaAssetRepository mediaAssetRepository, IMediaFileService mediaFileService, IUploadRepository uploadRepository) : IMediaAssetService
+    internal class MediaAssetService(
+        IMediaAssetRepository mediaAssetRepository,
+        IMediaFileService mediaFileService, 
+        IUploadRepository uploadRepository, 
+        ITranscodeJobRepository transcodeJobRepository) : IMediaAssetService
     {
         public async Task<List<MediaAssetListDto>> GetListAsync(CancellationToken ct)
         {
@@ -42,6 +46,7 @@ namespace Application.Services
                 mediaAsset.Episode?.DurationInSeconds = null;
 
                 await uploadRepository.RemoveByMediaAssetIdAsync(mediaAssetId, ct);
+                await transcodeJobRepository.RemoveByMediaAssetIdAsync(mediaAssetId, ct);
 
                 await mediaAssetRepository.UpdateAsync(ct);
 

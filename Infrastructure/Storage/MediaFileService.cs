@@ -5,6 +5,12 @@ namespace Infrastructure.Storage
 {
     public class MediaFileService(IVideoPathService videoPathService) : IMediaFileService
     {
+        public void DeleteTemp(string path)
+        {
+            if (Directory.Exists(path))
+                Directory.Delete(path, recursive: true);
+        }
+
         public void DeleteRaw(MediaAssetEntity mediaAsset)
         {
             string path = videoPathService.GetRawDirectory(mediaAsset);

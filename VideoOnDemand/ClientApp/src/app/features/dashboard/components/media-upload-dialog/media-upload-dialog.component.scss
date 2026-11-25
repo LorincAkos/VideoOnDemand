@@ -1,7 +1,4 @@
 :host {
-  // --mdc-linear-progress-active-indicator-color: var(--app-accent);
-  // --mdc-linear-progress-track-color: greenyellow;
-
   display: block;
   color: var(--app-text);
 }
@@ -22,7 +19,6 @@
       padding: 0;
 
       color: var(--app-text);
-      font-family: inherit;
       font-size: 24px;
       font-weight: 600;
 
@@ -36,6 +32,23 @@
       color: var(--app-muted);
       font-size: 13px;
     }
+  }
+
+  &__resume {
+    padding: 0px 24px;
+
+    p {
+      margin: 10px 0px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    span {
+      margin: 0;
+      color: var(--app-muted);
+      font-size: 13px;
+    }
+
   }
 
   &__content {
@@ -58,8 +71,6 @@
     p {
       margin: 0;
       font-size: 12px;
-      line-height: 1.7;
-      overflow-wrap: anywhere;
     }
   }
 
@@ -93,8 +104,8 @@
     background-color 160ms ease,
     border-color 160ms ease;
 
-  &:hover:not(.file-picker--disabled) {
-    background: var(--app-accent-hover);
+  &:hover {
+    background: var(--common-border);
   }
 
   &:focus-within {
@@ -174,16 +185,11 @@
     overflow: hidden;
     border-radius: 4px;
   }
-
-  p {
-    margin: 10px 0 0;
-    color: var(--app-muted);
-    font-size: 11px;
-  }
 }
 
 .primary-button,
-.secondary-button {
+.secondary-button,
+.delete-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -192,7 +198,7 @@
   padding: 10px 16px;
 
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 4px;
 
   font-family: inherit;
   font-size: 12px;
@@ -218,7 +224,7 @@
   color: var(--app-button-text);
   background: var(--app-accent);
 
-  &:hover:not(:disabled) {
+  &:hover {
     background: var(--app-accent-hover);
   }
 }
@@ -228,10 +234,22 @@
   background: transparent;
   border-color: var(--app-border);
 
-  &:hover:not(:disabled) {
+  &:hover {
     color: var(--app-text);
     background: var(--navbar-link-hover-bg);
     border-color: var(--field-border);
+  }
+}
+
+.delete-button {margin-top: 10px;
+  color: var(--app-muted);
+  background: transparent;
+  border-color: var(--app-border);
+
+  &:hover {
+    color: var(--danger-color);
+    background: var(--danger-bg);
+    border-color: var(--danger-border);
   }
 }
 
@@ -252,6 +270,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .file-picker,
   .primary-button,
   .secondary-button {

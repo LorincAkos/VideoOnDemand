@@ -31,10 +31,8 @@ namespace Infrastructure.Storage
 
         public string GetRawDirectory(MediaAssetEntity mediaAsset)
         {
-            Location location = GetMediaLocation(mediaAsset);
-
             return Path.Combine(
-                rootPath, "Raw", location.Type, location.Id.ToString());
+                rootPath, "Raw", GetMediaRelativePath(mediaAsset));
         }
 
         public string GetRawPath(MediaAssetEntity mediaAsset, string extension)
@@ -46,9 +44,7 @@ namespace Infrastructure.Storage
 
         public string GetHlsDirectory(MediaAssetEntity mediaAsset)
         {
-            Location location = GetMediaLocation(mediaAsset);
-
-            return Path.Combine(rootPath, "Hls", location.Type, location.Id.ToString());
+            return Path.Combine(rootPath, "Hls", GetMediaRelativePath(mediaAsset));
         }
 
         public string GetMasterPlaylistPath(MediaAssetEntity mediaAsset)
@@ -58,13 +54,29 @@ namespace Infrastructure.Storage
                 "master.m3u8");
         }
 
-        private static Location GetMediaLocation(MediaAssetEntity mediaAsset)
+        private static string GetMediaRelativePath(MediaAssetEntity mediaAsset)
         {
-            if (mediaAsset.MovieId is int movie)
-                return new("Movie", movie);
+            if (mediaAsset.MovieId is int movieId)
+            {
+                return Path.Combine(nameof(MovieEntity), movieId.ToString());
+            }
 
-            if (mediaAsset.EpisodeId is int episode)
-                return new("Episode", episode);
+            if (mediaAsset.EpisodeId is int episodeId)
+            {
+                EpisodeEntity episode = mediaAsset.Episode
+                    ?? throw new InvalidOperationException(
+                        "The episode must be loaded to resolve its video path.");
+
+                SeasonEntity season = episode.Season
+                    ?? throw new InvalidOperationException(
+                        "The season must be loaded to resolve the episode's video path.");
+
+                return Path.Combine(
+                    nameof(SeriesEntity),
+                    season.SeriesId.ToString(),
+                    episode.SeasonId.ToString(),
+                    episodeId.ToString());
+            }
 
             throw new InvalidOperationException(
                 "Media asset is not associated with a movie or episode.");

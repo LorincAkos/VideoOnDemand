@@ -16,6 +16,10 @@ namespace Application.Interfaces.Repositories
         Task<FilteredMediaResult<WatchStateEntity>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct);
         Task<bool> SetStateAsync(int userId, int titleId, WatchState state, DateTime updatedAt, CancellationToken ct);
         Task AddStateAsync(WatchStateEntity entity, CancellationToken ct);
-        Task<bool> SaveProgressAsync(int userId, int mediaAssetId, int positionInSeconds, bool ended, CancellationToken ct);
+        Task<SaveProgressResult?> GetSaveProgressDataAsync(int mediaAssetId, CancellationToken ct);
+        Task<bool> SetWatchProgressAsync(int userId, int mediaAssetId, int position, bool ended, DateTime now, CancellationToken ct);
+        Task AddWatchProgressAsync(WatchProgressEntity entity, CancellationToken ct);
+        Task<WatchState> GetCurrentMovieStateAsync(int userId, int mediaAssetId, CancellationToken ct);
+        Task<WatchState> GetCurrentSeriesStateAsync(int userId, int titleId, CancellationToken ct);
     }
 }

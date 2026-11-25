@@ -11,6 +11,7 @@ namespace Infrastructure.Persistence.Repositories
         public async Task<EpisodeEntity?> GetByIdAsync(int id, CancellationToken ct)
         {
             return await context.Episodes
+                .Include(e => e.MediaAsset)
                 .Where(e => e.Id == id)
                 .FirstOrDefaultAsync(ct);
         }

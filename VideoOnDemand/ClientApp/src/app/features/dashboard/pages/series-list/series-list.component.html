@@ -97,7 +97,7 @@
               Missing files
             </span>
             } @else {
-            <span class="status">
+            <span class="status status--danger">
               No files
             </span>
             }
@@ -198,13 +198,12 @@
                   </div>
 
                   <span class="status"
+                    [class.status--danger]="(episode.mediaAssetStatus === mediaAssetStatus.NoFile)"
                     [class.status--success]="!(episode.mediaAssetStatus === mediaAssetStatus.NoFile)">
-                    <span class="status__dot"></span>
+                    
                     {{
                     !(episode.mediaAssetStatus === mediaAssetStatus.NoFile)
                     ? 'Uploaded'
-                    : episode.mediaAssetId == null
-                    ? 'Media asset missing'
                     : 'No file'
                     }}
                   </span>

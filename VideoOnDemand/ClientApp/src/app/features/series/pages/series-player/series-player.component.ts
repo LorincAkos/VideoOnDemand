@@ -8,13 +8,15 @@ import { SeriesDto } from '../../../../shared/dto/series/SeriesDto';
 import { CustomVideoPlayerComponent } from '../../../../shared/components/custom-video-player/custom-video-player.component';
 import { SeriesService } from '../../../../core/api/series.service';
 import { MediaAssetStatus } from '../../../../shared/enums/MediaAssetStatus';
+import { MatFormField } from '@angular/material/form-field';
+import { MatSelect, MatOption } from '@angular/material/select';
 interface EpisodeEntry {
   season: SeasonDto;
   episode: EpisodeDto;
 }
 @Component({
   selector: 'app-series-player',
-  imports: [CustomVideoPlayerComponent],
+  imports: [CustomVideoPlayerComponent, MatFormField, MatSelect, MatOption],
   templateUrl: './series-player.component.html',
   styleUrl: './series-player.component.scss'
 })
@@ -170,9 +172,8 @@ export class SeriesPlayerComponent {
     }
   }
 
-  selectSeason(event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    this.selectedSeasonId = Number(select.value);
+  selectSeason(seasonId: number): void {
+    this.selectedSeasonId = Number(seasonId);
   }
 
   playEpisode(episode: EpisodeDto): void {
@@ -220,6 +221,6 @@ export class SeriesPlayerComponent {
         .padStart(2, '0')}`;
     }
 
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
+    return `00:${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
   }
 }

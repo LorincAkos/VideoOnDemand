@@ -105,6 +105,7 @@ namespace Application.Services
         }
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
+            //NOTE: go through every episode because mediaasset should be flaged as deleting and then delete them, use foreach maybe
             return await seasonRepository.DeleteAsync(id, ct);
         }
     }

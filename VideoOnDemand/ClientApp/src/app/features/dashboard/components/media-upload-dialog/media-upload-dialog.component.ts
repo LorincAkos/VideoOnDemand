@@ -38,10 +38,13 @@ export class MediaUploadDialogComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    this.checkAvailableSession()
+  }
+
+  checkAvailableSession() {
     this.uploadService.getByMediaAssetId(this.mediaAssetId).subscribe({
       next: (uploadSession) => {
         this.uploadSession = uploadSession
-        console.log(uploadSession)
       },
     })
   }
@@ -130,6 +133,7 @@ export class MediaUploadDialogComponent implements OnInit {
       },
       error: (error) => {
         this.isUploading = false;
+        this.errorMessage = error
         console.error('Upload failed:', error);
         this.notificationService.show('File upload failed.', 'error');
       },
@@ -142,5 +146,26 @@ export class MediaUploadDialogComponent implements OnInit {
     }
 
     this.dialogRef.close();
+  }
+
+  deleteUploadedFileSegments(id: number) {
+    this.uploadService.deleteUploadSession(id).subscribe({
+      next: () => {
+        this.uploadSession = null;
+        this.checkAvailableSession();
+        this.notificationService.show(
+          'File deleted successfully.',
+          'success',
+        );
+
+      },
+      error: () => {
+        this.notificationService.show(
+              'An error occurred during the delete.',
+              'error',
+            );
+      }
+    })
+
   }
 }

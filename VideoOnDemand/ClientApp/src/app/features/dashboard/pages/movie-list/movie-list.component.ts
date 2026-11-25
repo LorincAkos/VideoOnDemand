@@ -116,6 +116,7 @@ export class MovieListComponent implements OnInit, AfterViewInit {
         } else {
           console.log('Upload failed or cancelled');
         }
+        this.loadItems();
       },
       error: (error) => {
         console.error('Dialog observable error:', error);

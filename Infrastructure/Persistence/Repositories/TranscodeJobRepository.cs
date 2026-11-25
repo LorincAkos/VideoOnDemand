@@ -252,5 +252,13 @@ namespace Infrastructure.Persistence.Repositories
 
             return interruptedJobs.Count;
         }
+
+        public async Task RemoveByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)
+        {
+            List<TranscodeJobEntity> entities = await context.TranscodeJobs.Where(s => s.MediaAssetId == mediaAssetId).ToListAsync(ct);
+
+            context.TranscodeJobs.RemoveRange(entities);
+
+        }
     }
 }

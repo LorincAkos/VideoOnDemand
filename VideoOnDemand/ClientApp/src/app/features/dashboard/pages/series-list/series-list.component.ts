@@ -129,7 +129,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
 
     this.seriesService.getSeriesById(id).subscribe({
       next: series => {
-        // Ignore responses for a panel that has already been closed or changed.
         if (this.expandedSeriesId !== id) return;
 
         this.seriesDetails = {
@@ -167,7 +166,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
       .pipe(finalize(() => this.uploadingEpisodeId = null))
       .subscribe({
         next: success => {
-          // Refresh even after cancellation: the server may have changed.
           this.loadItems();
 
           if (this.expandedSeriesId === seriesId) {

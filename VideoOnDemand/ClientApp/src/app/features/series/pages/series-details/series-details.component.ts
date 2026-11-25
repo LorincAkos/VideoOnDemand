@@ -57,7 +57,7 @@ export class SeriesDetailsComponent implements OnInit {
     for (const season of this.seasons()) {
       const episode = [...season.episodes].sort(
         (a, b) => a.episodeNumber - b.episodeNumber
-      ).find(e => e);
+      ).find(e => e.mediaAssetStatus === this.mediaAssetStatus.Ready);
 
       if (episode) {
         return episode;

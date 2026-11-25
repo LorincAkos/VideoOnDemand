@@ -72,7 +72,7 @@ export class SeriesEditorComponent implements OnInit {
   seriesForm: SeriesForm = this.fb.nonNullable.group({
     title: ['', Validators.required],
     description: ['', Validators.required],
-    imageUrl: ['', Validators.required],
+    imageUrl: [''],
     releaseDate: [new Date(), Validators.required],
     highlight: [HighlightType.None, Validators.required],
     genreNames: this.fb.nonNullable.control<string[]>([]),
