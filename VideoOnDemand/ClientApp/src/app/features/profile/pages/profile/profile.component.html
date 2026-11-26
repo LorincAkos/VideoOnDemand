@@ -3,10 +3,10 @@
     <h1>Profile</h1>
   </header>
 
-  <section class="profile-card" aria-labelledby="profile-name">
+  <section class="profile-card">
     <div class="profile-card__identity">
       <span class="profile-card__avatar">
-        <span class="material-symbols-outlined" aria-hidden="true">
+        <span class="material-symbols-outlined" >
           person
         </span>
       </span>
@@ -27,7 +27,7 @@
       [disabled]="isLoggingOut"
       (click)="logout()"
     >
-      <span class="material-symbols-outlined" aria-hidden="true"> logout </span>
+      <span class="material-symbols-outlined" > logout </span>
 
       {{ isLoggingOut ? "Signing out..." : "Sign out" }}
     </button>
@@ -70,14 +70,11 @@
         <button
           type="button"
           class="history-panel__toggle"
-          [id]="'watch-heading-' + list.state"
-          [attr.aria-expanded]="selectedState === list.state"
-          [attr.aria-controls]="'watch-content-' + list.state"
           (click)="toggleList(list.state)"
         >
           <span class="history-panel__heading">
             <span class="history-panel__icon">
-              <span class="material-symbols-outlined" aria-hidden="true">
+              <span class="material-symbols-outlined" >
                 {{ list.icon }}
               </span>
             </span>
@@ -103,7 +100,7 @@
 
             <span
               class="material-symbols-outlined history-panel__chevron"
-              aria-hidden="true"
+              
             >
               expand_more
             </span>
@@ -112,10 +109,8 @@
       </h2>
 
       <div
-        [id]="'watch-content-' + list.state"
         [hidden]="selectedState !== list.state"
         role="region"
-        [attr.aria-labelledby]="'watch-heading-' + list.state"
       >
         @if (selectedState === list.state) {
           <ul class="history-list">
@@ -147,7 +142,6 @@
             [disabled]="totalCount === 0"
             (page)="onPageChange($event)"
             showFirstLastButtons
-            [attr.aria-label]="'Select ' + list.title + ' page'"
           ></mat-paginator>
         }
       </div>

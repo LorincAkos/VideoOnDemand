@@ -14,9 +14,9 @@ namespace Infrastructure.Persistence.Repositories
         {
             IQueryable<MovieEntity> query = context.Movies
                 .AsNoTracking()
-                .Where(m => (string.IsNullOrWhiteSpace(movieSearch.Title) 
+                .Where(m => (string.IsNullOrWhiteSpace(movieSearch.Title)
                                 || EF.Functions.Like(m.TitleEntity.Title, $"%{movieSearch.Title}%"))
-                            && (movieSearch.GenreIds.Count == 0 
+                            && (movieSearch.GenreIds.Count == 0
                                 || m.TitleEntity.Genres.Any(g => movieSearch.GenreIds.Contains(g.Id))));
 
             int totalCount = await query.CountAsync(ct);

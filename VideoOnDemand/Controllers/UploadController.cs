@@ -1,8 +1,8 @@
-﻿using Domain.Enums;
+﻿using Application.DTOs.Upload;
+using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using VideoOnDemand.Clients;
-using VideoOnDemand.Models.DTOs.Upload;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers
@@ -28,7 +28,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize(Roles = nameof(UserRole.Admin))]
-        [HttpGet("{uploadId:int}")]
+        [HttpGet("{uploadId}")]
         public async Task<ActionResult> GetById(int uploadId, CancellationToken ct)
         {
             UploadSessionDto? result = await uploadService.GetAsync(uploadId, ct);
@@ -40,7 +40,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize(Roles = nameof(UserRole.Admin))]
-        [HttpGet("{mediaAssetId:int}")]
+        [HttpGet("{mediaAssetId}")]
         public async Task<ActionResult> GetByMediaAssetId(int mediaAssetId, CancellationToken ct)
         {
             UploadSessionDto? result = await uploadService.GetByMediaAssetIdAsync(mediaAssetId, ct);
@@ -52,7 +52,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize(Roles = nameof(UserRole.Admin))]
-        [HttpPut("{uploadId:int}/chunks/{index:int}")]
+        [HttpPut("{uploadId}/chunks/{index}")]
         [RequestSizeLimit(12 * 1024 * 1024)]
         [RequestFormLimits(MultipartBodyLengthLimit = 12 * 1024 * 1024)]
         public async Task<IActionResult> UploadChunk(int uploadId, int index, IFormFile file, CancellationToken ct)
@@ -87,7 +87,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize(Roles = nameof(UserRole.Admin))]
-        [HttpPost("{uploadId:int}")]
+        [HttpPost("{uploadId}")]
         public async Task<IActionResult> Complete(int uploadId, CancellationToken ct)
         {
             int mediaAssetId;
@@ -131,7 +131,7 @@ namespace VideoOnDemand.Controllers
 
 
         [Authorize(Roles = nameof(UserRole.Admin))]
-        [HttpDelete("{uploadId:int}")]
+        [HttpDelete("{uploadId}")]
         public async Task<IActionResult> Delete(int uploadId, CancellationToken ct)
         {
             bool result = await uploadService.DeleteAsync(uploadId, ct);

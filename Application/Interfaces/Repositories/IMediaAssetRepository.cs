@@ -1,5 +1,4 @@
-﻿using Application.DTOs.MediaAsset;
-using Domain.Entities;
+﻿using Domain.Entities;
 
 namespace Application.Interfaces.Repositories
 {
@@ -9,7 +8,7 @@ namespace Application.Interfaces.Repositories
         Task<List<MediaAssetEntity>> GetRangeAsync(CancellationToken ct);
         Task UpdateAsync(CancellationToken ct);
         Task<List<MediaAssetEntity>> GetWaitingTranscodesAsync(CancellationToken ct);
-        Task<bool> TryMarkAsDeletingAsync(int id, CancellationToken ct);
+        Task<bool> TryMarkAsDeletingAsync(List<int> ids, CancellationToken ct);
         Task MarkDeletionFailedAsync(int id, CancellationToken ct);
         Task<bool> ExistsAsync(int id, CancellationToken ct);
     }

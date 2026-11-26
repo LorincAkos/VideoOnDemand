@@ -1,5 +1,4 @@
 ﻿using Application.DTOs.Page;
-using Domain.Enums;
 
 namespace Application.DTOs.Series
 {

@@ -25,9 +25,9 @@
 
   .material-symbols-outlined {
     font-size: 20px;
-    
-      &__danger {
-      color: #ee9b9b;
+
+    &__danger {
+      color: var(--app-accent);
     }
   }
 
@@ -88,9 +88,9 @@
     margin-top: 20px;
     padding: 16px;
 
-    color: #f2adad;
-    background: #f871710a;
-    border: 1px solid #f8717125;
+    color: var(--danger-color);
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
     border-radius: 10px;
 
     p {
@@ -193,8 +193,6 @@
 .episode-browser {
   min-width: 0;
   overflow: hidden;
-
-  background: #ffffff02;
   border: 1px solid var(--field-border);
   border-radius: 4px;
 
@@ -243,7 +241,7 @@
 
     list-style: none;
     scrollbar-width: thin;
-    scrollbar-color: #33425a transparent;
+    scrollbar-color: var(--app-accent-hover) transparent;
   }
 
   &__empty {
@@ -283,8 +281,8 @@
     border-color: var(--common-border);
 
     &:hover {
-    background: var(--common-bg);
-    border-color: var(--common-border);
+      background: var(--common-bg);
+      border-color: var(--common-border);
     }
 
     .episode-item__number {
@@ -297,7 +295,7 @@
     }
   }
 
-  &:disabled{
+  &:disabled {
     cursor: not-allowed;
   }
 
@@ -417,13 +415,5 @@
     p {
       font-size: 13px;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .episode-navigation__button,
-  .episode-item {
-    transition: none;
   }
 }

@@ -1,4 +1,4 @@
-<div class="upload-dialog" [attr.aria-busy]="isUploading">
+<div class="upload-dialog">
   <header class="upload-dialog__header">
     <h2 mat-dialog-title>Upload video</h2>
     <p>Select a video file to upload.</p>
@@ -10,8 +10,7 @@
     <div>
       <span>{{uploadSession.fileName}}</span>
     </div>
-    <button type="button" class="delete-button" 
-    (click)="deleteUploadedFileSegments(uploadSession.uploadId)">
+    <button type="button" class="delete-button" (click)="deleteUploadedFileSegments(uploadSession.uploadId)">
       Delete file
     </button>
   </div>
@@ -19,10 +18,10 @@
 
   <mat-dialog-content class="upload-dialog__content">
     <label class="file-picker" [class.file-picker--disabled]="isUploading">
-      <input class="file-picker__input" type="file" accept="video/*" aria-label="Choose a video file"
-        [disabled]="isUploading" (change)="onFileSelected($event)" />
+      <input class="file-picker__input" type="file" accept="video/*" [disabled]="isUploading"
+        (change)="onFileSelected($event)" />
 
-      <span class="material-symbols-outlined file-picker__icon" aria-hidden="true">
+      <span class="material-symbols-outlined file-picker__icon">
         {{ selectedFile ? 'video_file' : 'upload_file' }}
       </span>
 
@@ -41,7 +40,7 @@
 
     @if (errorMessage) {
     <div class="upload-dialog__error" role="alert">
-      <span class="material-symbols-outlined" aria-hidden="true">
+      <span class="material-symbols-outlined">
         error_outline
       </span>
       <p>{{ errorMessage }}</p>
@@ -58,8 +57,7 @@
         }
       </div>
 
-      <mat-progress-bar aria-label="Video upload progress" [mode]="progressBarMode"
-        [value]="uploadProgress"></mat-progress-bar>
+      <mat-progress-bar [mode]="progressBarMode" [value]="uploadProgress"></mat-progress-bar>
 
     </div>
     }
@@ -72,7 +70,7 @@
 
     @if (uploadSession) {
     <button type="button" class="primary-button" [disabled]="!selectedFile || isUploading" (click)="resumeUpload()">
-      <span class="material-symbols-outlined" aria-hidden="true">
+      <span class="material-symbols-outlined">
         upload
       </span>
       {{ isUploading ? 'Uploading...' : 'Resume upload' }}
@@ -80,7 +78,7 @@
     }
     @else {
     <button type="button" class="primary-button" [disabled]="!selectedFile || isUploading" (click)="upload()">
-      <span class="material-symbols-outlined" aria-hidden="true">
+      <span class="material-symbols-outlined">
         upload
       </span>
       {{ isUploading ? 'Uploading...' : 'Upload video' }}

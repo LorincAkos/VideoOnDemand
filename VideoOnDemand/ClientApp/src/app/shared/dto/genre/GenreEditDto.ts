@@ -1,3 +1,3 @@
-export interface GenreEditDto{
-    name:string;
+export interface GenreEditDto {
+    name: string;
 }

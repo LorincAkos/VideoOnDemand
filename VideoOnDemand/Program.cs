@@ -7,13 +7,9 @@ using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System;
 using System.Threading.RateLimiting;
 using VideoOnDemand.Authentication;
 using VideoOnDemand.Clients;
-using VideoOnDemand.Repositories;
-using VideoOnDemand.Repositories.Interfaces;
 using VideoOnDemand.Services;
 using VideoOnDemand.Services.Interfaces;
 
@@ -55,8 +51,6 @@ namespace VideoOnDemand
             builder.Services.AddApplication();
             builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 
-
-            builder.Services.AddScoped<IVideoRepository, VideoRepository>();
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IUploadService, UploadService>();
 
@@ -149,23 +143,21 @@ namespace VideoOnDemand
                         """.ReplaceLineEndings(" "));
                 });
 
-                await using (AsyncServiceScope scope = app.Services.CreateAsyncScope())
-                {
-                    AppDbContext context = scope.ServiceProvider
-                        .GetRequiredService<AppDbContext>();
+                await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
+                AppDbContext context = scope.ServiceProvider
+                    .GetRequiredService<AppDbContext>();
 
-                    IVideoPathService videoPathService = scope.ServiceProvider
-                        .GetRequiredService<IVideoPathService>();
+                IVideoPathService videoPathService = scope.ServiceProvider
+                    .GetRequiredService<IVideoPathService>();
 
-                    IPasswordHasher<UserEntity> passwordHasher = scope.ServiceProvider
-                        .GetRequiredService<IPasswordHasher<UserEntity>>();
+                IPasswordHasher<UserEntity> passwordHasher = scope.ServiceProvider
+                    .GetRequiredService<IPasswordHasher<UserEntity>>();
 
-                    string? demoAdminPassword = app.Environment.IsDevelopment()
-                        ? app.Configuration["DemoAdmin:Password"]
-                        : null;
+                string? demoAdminPassword = app.Environment.IsDevelopment()
+                    ? app.Configuration["DemoAdmin:Password"]
+                    : null;
 
-                    await DataSeeder.SeedAsync(context, videoPathService, passwordHasher, demoAdminPassword);
-                }
+                await DataSeeder.SeedAsync(context, videoPathService, passwordHasher, demoAdminPassword);
             }
 
             app.UseHttpsRedirection();

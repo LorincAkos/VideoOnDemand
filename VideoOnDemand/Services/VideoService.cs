@@ -1,27 +1,18 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Application.Constants;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
-using VideoOnDemand.Models.DTOs;
-using VideoOnDemand.Repositories.Interfaces;
+using VideoOnDemand.Models;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Services
 {
-    public class VideoService(IVideoRepository videoRepository,IMediaAssetRepository mediaAssetRepository,IVideoPathService videoPathService) : IVideoService
+    public class VideoService(IMediaFileService mediaFileService, IMediaAssetRepository mediaAssetRepository, IVideoPathService videoPathService) : IVideoService
     {
         public HlsFileResult GetHlsFile(int mediaAssetId, string? path, CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(path))
-                path = "master.m3u8";
-
-            //if (!videoRepository.IsValidPath(path))
-            //{
-            //    return new()
-            //    {
-            //        Success = false,
-            //        Error = "Invalid path"
-            //    };
-            //}
+                path = HlsConstants.MasterPlaylistFileName;
 
             MediaAssetEntity? mediaAsset = mediaAssetRepository.GetAsync(mediaAssetId, ct).Result;
             if (mediaAsset is null)
@@ -33,9 +24,9 @@ namespace VideoOnDemand.Services
                 };
             }
 
-            string fullPath = Path.Combine(videoPathService.GetHlsDirectory(mediaAsset),path);
+            string fullPath = Path.Combine(videoPathService.GetHlsDirectory(mediaAsset), path);
 
-            if (!videoRepository.IsFileExist(fullPath))
+            if (!mediaFileService.IsFileExist(fullPath))
             {
                 return new()
                 {
@@ -43,7 +34,6 @@ namespace VideoOnDemand.Services
                     Error = "Not found"
                 };
             }
-
 
             return new()
             {

@@ -9,6 +9,7 @@ import {
   Observable,
   shareReplay,
 } from 'rxjs';
+import { environment } from '../../../environments/environment';
 
 export interface AuthUser {
   id: number;
@@ -27,7 +28,7 @@ export interface AuthCredentials {
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly backendUrl = 'https://localhost:7193/api/';
+  private readonly backendUrl = `${environment.apiUrl}/Auth`;
 
   private readonly http = inject(HttpClient);
   private readonly currentUser = signal<AuthUser | null>(null);
@@ -41,7 +42,7 @@ export class AuthService {
 
   getCsrfToken(): Observable<string> {
     this.csrfToken$ ??= this.http
-      .get<{ token: string }>(this.backendUrl + 'Auth/Csrf')
+      .get<{ token: string }>(this.backendUrl + '/Csrf')
       .pipe(
         map(({ token }) => token),
         shareReplay({ bufferSize: 1, refCount: false }),
@@ -56,7 +57,7 @@ export class AuthService {
   }
 
   restoreSession() {
-    return this.http.get<AuthUser>(this.backendUrl + 'Auth/Me').pipe(
+    return this.http.get<AuthUser>(this.backendUrl + '/Me').pipe(
       tap((user) => this.currentUser.set(user)),
       catchError((error: HttpErrorResponse) => {
         this.currentUser.set(null);
@@ -72,19 +73,19 @@ export class AuthService {
 
   login(credentials: AuthCredentials) {
     return this.http
-      .post<AuthUser>(this.backendUrl + 'Auth/Login', credentials)
+      .post<AuthUser>(this.backendUrl + '/Login', credentials)
       .pipe(tap((user) => this.setSessionUser(user)));
   }
 
   register(credentials: AuthCredentials) {
     return this.http
-      .post<AuthUser>(this.backendUrl + 'Auth/Register', credentials)
+      .post<AuthUser>(this.backendUrl + '/Register', credentials)
       .pipe(tap((user) => this.setSessionUser(user)));
   }
 
   logout() {
     return this.http
-      .post<void>(this.backendUrl + 'Auth/Logout', {})
+      .post<void>(this.backendUrl + '/Logout', {})
       .pipe(tap(() => this.setSessionUser(null)));
   }
 }

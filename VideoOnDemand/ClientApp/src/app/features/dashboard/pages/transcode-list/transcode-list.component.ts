@@ -11,6 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { timer, exhaustMap, catchError, EMPTY } from 'rxjs';
 import { MediaAssetService } from '../../../../core/api/media-asset.service';
 import { TranscodeJobService } from '../../../../core/api/transcode-job.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-transcode-list',
@@ -20,8 +21,11 @@ import { TranscodeJobService } from '../../../../core/api/transcode-job.service'
 })
 export class TranscodeListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
-  private readonly mediaAssetService = inject(MediaAssetService)
-  private readonly transcodeJobService = inject(TranscodeJobService)
+  private readonly mediaAssetService = inject(MediaAssetService);
+  private readonly transcodeJobService = inject(TranscodeJobService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly notificationService = inject(NotificationService);
+  private readonly router = inject(Router);
 
   dataSource = new MatTableDataSource<TranscodeQueueDto>();
   displayedColumns: string[] = [
@@ -35,12 +39,6 @@ export class TranscodeListComponent implements OnInit, AfterViewInit {
 
   transcodeQueueStatus = TranscodeQueueStatus;
   titleType = TitleType;
-  private readonly destroyRef = inject(DestroyRef);
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-    private readonly dialogService: DialogService,
-  ) { }
 
   ngOnInit(): void {
     timer(0, 5000)
@@ -68,9 +66,18 @@ export class TranscodeListComponent implements OnInit, AfterViewInit {
     this.mediaAssetService.forceTranscode(mediaAssetId).subscribe({
       next: (result) => {
         console.log(result);
+        this.notificationService.show(
+          'Succesfully queued the transcoding job.',
+          'success',
+        );
       },
       error: (err) => {
-        console.log(err.status)
+        console.log(err.status);
+
+        this.notificationService.show(
+          'Failed to queue the transcoding job.',
+          'error',
+        );
       },
     })
   }

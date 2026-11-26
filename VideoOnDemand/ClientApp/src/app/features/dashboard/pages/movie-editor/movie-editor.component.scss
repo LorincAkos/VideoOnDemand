@@ -17,7 +17,6 @@
   mat-icon {
     width: 20px;
     height: 20px;
-    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -78,7 +77,6 @@
 
 .editor-panel {
   min-width: 0;
-  background: #ffffff02;
   border: 1px solid var(--app-border);
   border-radius: 4px;
 
@@ -106,7 +104,6 @@
     place-items: center;
     width: 42px;
     height: 42px;
-    flex-shrink: 0;
 
     color: var(--common-color);
     background: var(--common-bg);
@@ -187,11 +184,5 @@
   .form-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .primary-button {
-    transition: none;
   }
 }

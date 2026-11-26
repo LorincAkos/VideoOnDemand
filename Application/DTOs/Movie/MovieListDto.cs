@@ -9,6 +9,6 @@ namespace Application.DTOs.Movie
         public DateOnly ReleaseDate { get; set; }
         public List<string> Genres { get; set; } = [];
         public int MediaAssetId { get; set; }
-        public MediaFileStatus MediaFile{ get; set; }
+        public MediaFileStatus MediaFile { get; set; }
     }
 }

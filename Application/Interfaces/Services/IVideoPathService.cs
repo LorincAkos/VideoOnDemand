@@ -4,10 +4,14 @@ namespace Application.Interfaces.Services
 {
     public interface IVideoPathService
     {
-        public string GetTempDirectory(int uploadId);
-        public string GetRawDirectory(MediaAssetEntity mediaAsset);
-        public string GetRawPath(MediaAssetEntity mediaAsset,string extension);
-        public string GetHlsDirectory(MediaAssetEntity mediaAsset);
-        public string GetMasterPlaylistPath(MediaAssetEntity mediaAsset);
+        string GetTempDirectory(int uploadId);
+        string GetRawDirectory(MediaAssetEntity mediaAsset);
+        string GetRawPath(MediaAssetEntity mediaAsset, string extension);
+        string GetHlsDirectory(MediaAssetEntity mediaAsset);
+        string GetMasterPlaylistPath(MediaAssetEntity mediaAsset);
+        string GetHlsSeasonFolderPath(SeasonEntity season);
+        string GetRawSeasonFolderPath(SeasonEntity season);
+        string GetHlsSeriesFolderPath(SeriesEntity series);
+        string GetRawSeriesFolderPath(SeriesEntity series);
     }
 }

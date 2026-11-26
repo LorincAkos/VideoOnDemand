@@ -31,6 +31,9 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   private readonly seriesService = inject(SeriesService)
   private readonly mediaAssetService = inject(MediaAssetService)
   private readonly genreService = inject(GenreService)
+  private readonly notificationService = inject(NotificationService);
+  private readonly router = inject(Router);
+  private readonly dialogService = inject(DialogService);
 
   dataSource = new MatTableDataSource<SeriesListDto>();
 
@@ -71,12 +74,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   get selectedSeason() {
     return this.seriesDetails?.seasons[this.selectedSeasonIndex] ?? null;
   }
-
-  constructor(
-    private readonly router: Router,
-    private readonly dialogService: DialogService,
-    private readonly notificationService: NotificationService,
-  ) { }
 
   ngOnInit(): void {
     this.genreService.getGenreRange().subscribe({
@@ -215,6 +212,7 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
                 this.seriesDetails = null;
               }
 
+              this.notificationService.show('Series removed successfully.', 'success');
               this.loadItems();
             },
             error: () => {

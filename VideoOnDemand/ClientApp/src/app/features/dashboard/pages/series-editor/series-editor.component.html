@@ -9,7 +9,7 @@
 
   <!-- SERIES INFORMATION -->
 
-  <section class="editor-panel" aria-labelledby="series-information-title">
+  <section class="editor-panel">
     <header class="editor-panel__header">
       <div class="editor-panel__heading">
         <span class="editor-panel__icon">
@@ -78,7 +78,7 @@
 
   <!-- SEASONS -->
 
-  <section class="seasons-section" aria-labelledby="seasons-title">
+  <section class="seasons-section">
     <header class="seasons-section__header">
       <div>
         <span class="series-editor__eyebrow">Series structure</span>
@@ -132,8 +132,7 @@
           <div class="season-panel__toolbar">
             <span>Season details</span>
 
-            <button type="button" class="icon-button icon-button--danger"
-              [attr.aria-label]="'Remove season ' + (seasonIndex + 1)" (click)="removeSeason(seasonIndex)">
+            <button type="button" class="icon-button icon-button--danger" (click)="removeSeason(seasonIndex)">
               <mat-icon>delete</mat-icon>
             </button>
           </div>
@@ -170,9 +169,7 @@
                 track episode;
                 let episodeIndex = $index
                 ) {
-                <section class="episode" [formGroupName]="episodeIndex" [attr.aria-labelledby]="
-                      'episode-heading-' + seasonIndex + '-' + episodeIndex
-                    ">
+                <section class="episode" [formGroupName]="episodeIndex">
                   <header class="episode__header">
                     <div class="episode__heading">
                       <span class="episode__number">
@@ -186,10 +183,8 @@
                       </h5>
                     </div>
 
-                    <button type="button" class="icon-button icon-button--danger" [attr.aria-label]="
-                          'Remove episode ' + (episodeIndex + 1)
-                          + ' from season ' + (seasonIndex + 1)
-                        " (click)="removeEpisode(seasonIndex, episodeIndex)">
+                    <button type="button" class="icon-button icon-button--danger"
+                      (click)="removeEpisode(seasonIndex, episodeIndex)">
                       <mat-icon>delete</mat-icon>
                     </button>
                   </header>

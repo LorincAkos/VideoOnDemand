@@ -3,11 +3,9 @@
   min-height: 100%;
 
   color: var(--app-text);
-  font-family: inherit;
 }
 
 .series-details {
-  box-sizing: border-box;
   max-width: 1160px;
   margin: 0 auto;
   padding: 36px 40px 80px;
@@ -22,11 +20,10 @@
   }
 
   .material-symbols-outlined {
-    flex-shrink: 0;
     font-size: 22px;
 
     &__danger {
-      color: #ee9b9b;
+      color: var(--alert);
     }
   }
 
@@ -81,10 +78,9 @@
   &__separator {
     width: 3px;
     height: 3px;
-    flex-shrink: 0;
 
     border-radius: 50%;
-    background: #607087;
+    background: var(--app-muted);
   }
 
   &__main {
@@ -187,9 +183,9 @@
     gap: 8px;
     padding: 8px 12px;
 
-    color: #b9d3ff;
-    background: #71a7ff0d;
-    border: 1px solid #71a7ff25;
+    color: var(--common-color);
+    background: var(--common-bg);
+    border: 1px solid var(--common-border);
     border-radius: 4px;
 
     font-size: 12px;
@@ -289,7 +285,6 @@
     margin-bottom: 44px;
     padding: 22px 24px;
 
-    background: #ffffff03;
     border: 1px solid var(--app-border);
     border-radius: 4px;
   }
@@ -354,7 +349,7 @@
 
     border-bottom: 1px solid var(--app-border);
     scrollbar-width: thin;
-    scrollbar-color: #33425a transparent;
+    scrollbar-color: var(--app-accent-hover) transparent;
 
     &:empty {
       display: none;
@@ -362,7 +357,6 @@
   }
 
   &__season-tab {
-    flex-shrink: 0;
     min-height: 40px;
     padding: 9px 18px;
 
@@ -382,7 +376,7 @@
 
     &:hover {
       color: var(--app--text);
-      background: #ffffff06;
+      background: var(--app-border);
     }
 
     &--active {
@@ -392,7 +386,7 @@
 
       &:hover {
         color: var(--app-text);
-        background: #71a7ff20;
+        background: var(--common-border);
       }
     }
   }
@@ -412,7 +406,6 @@
     }
 
     >span {
-      flex-shrink: 0;
 
       color: var(--app-text);
       font-size: 12px;
@@ -503,7 +496,6 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    flex-shrink: 0;
 
     color: var(--app-muted);
     font-size: 11px;
@@ -533,7 +525,7 @@
       border-color 160ms ease;
 
     .material-symbols-outlined {
-      font-size: 25px;
+      font-size: 26px;
     }
 
     &:hover {
@@ -561,7 +553,7 @@
     text-align: center;
 
     >.material-symbols-outlined {
-      color: #6c829e;
+      color: var(--common-color);
       font-size: 34px;
     }
 
@@ -581,7 +573,7 @@
   }
 
   &__empty {
-    border: 1px dashed #ffffff18;
+    border: 1px dashed var(--common-border);
     border-radius: 4px;
   }
 
@@ -601,7 +593,7 @@
     width: 28px;
     height: 28px;
 
-    border: 2px solid #71a7ff20;
+    border: 2px solid var(--app-muted);
     border-top-color: var(--app-accent);
     border-radius: 50%;
 
@@ -708,18 +700,6 @@
 
     &__episode-content p {
       font-size: 12px;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .series-details {
-
-    *,
-    *::before,
-    *::after {
-      animation: none !important;
-      transition: none !important;
     }
   }
 }

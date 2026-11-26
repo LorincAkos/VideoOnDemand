@@ -83,30 +83,31 @@
   }
 
   .material-symbols-outlined {
-    font-size: 19px;
+    font-size: 20px;
   }
 }
 
 .cancel-button {
-    color: var(--app-muted);
-    background: transparent;
-    border-color: var(--app-border);
+  color: var(--app-muted);
+  background: transparent;
+  border-color: var(--app-border);
 
   &:hover {
-      color: var(--app-text);
-      background: var(--navbar-link-hover-bg);
-      border-color: var(--field-border);
+    color: var(--app-text);
+    background: var(--navbar-link-hover-bg);
+    border-color: var(--field-border);
   }
 }
 
 .delete-button {
-  color: #ffffff;
-  background: #bd3e4b;
-  border-color: #bd3e4b;
+  color: var(--danger-color);
+  background: var(--danger-border);
+  border-color: var(--danger-border);
 
   &:hover {
-    background: #d04a58;
-    border-color: #d04a58;
+    color: var(--app-button-text);
+    background: var(--danger-color);
+    border-color: var(--danger-border);
   }
 }
 
@@ -123,12 +124,5 @@
     &__actions {
       padding: 16px 18px;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .cancel-button,
-  .delete-button {
-    transition: none;
   }
 }

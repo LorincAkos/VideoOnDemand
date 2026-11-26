@@ -18,7 +18,7 @@
     <div class="series-admin__search">
       <span class="material-symbols-outlined">search</span>
 
-      <input type="text" placeholder="Search seriess..." aria-label="Search seriess" [ngModel]="searchTerm()"
+      <input type="text" placeholder="Search seriess..." [ngModel]="searchTerm()"
         (ngModelChange)="updateSearch($event)" />
     </div>
 
@@ -34,7 +34,7 @@
       </mat-select>
     </mat-form-field>
 
-    <button class="series-admin__search-button" aria-label="Search button" (click)="search()">Search</button>
+    <button class="series-admin__search-button" (click)="search()">Search</button>
   </div>
 
   @if (listError) {
@@ -46,7 +46,7 @@
   </div>
   }
 
-  <div class="series-admin__table-card" [attr.aria-busy]="loadingList">
+  <div class="series-admin__table-card">
     <div class="series-admin__table-scroll">
       <table mat-table [dataSource]="dataSource" multiTemplateDataRows class="series-admin__table table">
 
@@ -109,9 +109,7 @@
           <td mat-cell *matCellDef="let element">
             <div class="series-admin__actions">
               <button type="button" class="secondary-button"
-                [class.secondary-button--active]="expandedSeriesId === element.id"
-                [attr.aria-expanded]="expandedSeriesId === element.id"
-                [attr.aria-controls]="'episode-panel-' + element.id" (click)="toggleEpisodes(element.id)">
+                [class.secondary-button--active]="expandedSeriesId === element.id" (click)="toggleEpisodes(element.id)">
                 Manage episodes
                 <mat-icon>
                   {{ expandedSeriesId === element.id ? 'expand_less' : 'expand_more' }}
@@ -125,8 +123,7 @@
           <th mat-header-cell *matHeaderCellDef>Edit</th>
           <td mat-cell *matCellDef="let element">
             <div class="series-admin__actions">
-              <button type="button" class="icon-button" [attr.aria-label]="'Edit ' + element.title"
-                (click)="onEditClick(element.id)">
+              <button type="button" class="icon-button" (click)="onEditClick(element.id)">
                 <mat-icon>edit</mat-icon>
               </button>
             </div>
@@ -137,8 +134,7 @@
           <th mat-header-cell *matHeaderCellDef>Delete</th>
           <td mat-cell *matCellDef="let element">
             <div class="series-admin__actions">
-              <button type="button" class="icon-button icon-button--danger"
-                [attr.aria-label]="'Delete ' + element.title" (click)="onDeleteClick(element.id)">
+              <button type="button" class="icon-button icon-button--danger" (click)="onDeleteClick(element.id)">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>
@@ -149,26 +145,22 @@
           <td mat-cell *matCellDef="let element" [attr.colspan]="displayedColumns.length"
             class="series-admin__detail-cell">
             @if (expandedSeriesId === element.id) {
-            <section class="episode-panel" [id]="'episode-panel-' + element.id"
-              [attr.aria-label]="element.title + ' episode media'">
+            <section class="episode-panel" [id]="'episode-panel-' + element.id">
               <header class="episode-panel__header">
                 <div>
-                  <!-- <span class="series-admin__eyebrow">Episode manager</span>
-                  <h2>{{ element.title }}</h2> -->
                   <h2>Episode manager</h2>
                 </div>
 
-                <button type="button" class="icon-button" aria-label="Close episode panel"
-                  (click)="toggleEpisodes(element.id)">
+                <button type="button" class="icon-button" (click)="toggleEpisodes(element.id)">
                   <mat-icon>close</mat-icon>
                 </button>
               </header>
 
               @if (seriesDetails; as details) {
-              <div class="episode-panel__seasons" role="group" aria-label="Season">
+              <div class="episode-panel__seasons" role="group">
                 @for (season of details.seasons; track season.id; let i = $index) {
                 <button type="button" class="season-button" [class.season-button--active]="selectedSeasonIndex === i"
-                  [attr.aria-pressed]="selectedSeasonIndex === i" (click)="selectSeason(i)">
+                  (click)="selectSeason(i)">
                   Season {{ season.seasonNumber }}
                 </button>
                 }
@@ -197,10 +189,9 @@
                     </span>
                   </div>
 
-                  <span class="status"
-                    [class.status--danger]="(episode.mediaAssetStatus === mediaAssetStatus.NoFile)"
+                  <span class="status" [class.status--danger]="(episode.mediaAssetStatus === mediaAssetStatus.NoFile)"
                     [class.status--success]="!(episode.mediaAssetStatus === mediaAssetStatus.NoFile)">
-                    
+
                     {{
                     !(episode.mediaAssetStatus === mediaAssetStatus.NoFile)
                     ? 'Uploaded'
@@ -209,8 +200,7 @@
                   </span>
 
                   @if(episode.mediaAssetStatus === mediaAssetStatus.NoFile){
-                  <button type="button" class="upload-button" [attr.aria-label]="'Upload video for '+ episode.title"
-                    (click)="uploadEpisode(element.id, episode)">
+                  <button type="button" class="upload-button" (click)="uploadEpisode(element.id, episode)">
                     <mat-icon>
                       upload
                     </mat-icon>
@@ -221,7 +211,7 @@
                     }}
                   </button>
                   }@else {
-                    <button type="button" class="upload-button upload-button--danger" [attr.aria-label]="'Remove files for '+ episode.title"
+                  <button type="button" class="upload-button upload-button--danger"
                     (click)="removeEpisodeFiles(element.id, episode)">
                     Remove files
                   </button>
@@ -278,6 +268,6 @@
     </div>
 
     <mat-paginator [pageIndex]="pageIndex()" [pageSize]="pageSize()" [pageSizeOptions]="[8, 12, 24, 48]"
-      (page)="onPageChange($event)" showFirstLastButtons aria-label="Select series page"></mat-paginator>
+      (page)="onPageChange($event)" showFirstLastButtons></mat-paginator>
   </div>
 </div>

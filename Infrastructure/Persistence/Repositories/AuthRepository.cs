@@ -55,7 +55,7 @@ namespace Infrastructure.Persistence.Repositories
         {
             await context.Users
                 .Where(user => user.Id == userId)
-                .ExecuteUpdateAsync(setters => 
+                .ExecuteUpdateAsync(setters =>
                     setters.SetProperty(user => user.PasswordHash, passwordHash), ct);
         }
     }

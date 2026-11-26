@@ -1,5 +1,7 @@
 ﻿using Application.Interfaces.Services;
+using Microsoft.Extensions.Options;
 using System.Collections.Concurrent;
+using TranscodeWorker.Options;
 using TranscodeWorker.Services;
 using TranscodeWorker.Services.Interfaces;
 
@@ -8,10 +10,11 @@ namespace TranscodeWorker.Workers
     public sealed class ForcedTranscodeWorker(
     IServiceScopeFactory scopeFactory,
     TranscodeJobNotifier notifier,
-    ILogger<ForcedTranscodeWorker> logger)
+    ILogger<ForcedTranscodeWorker> logger,
+    IOptions<TranscodeOptions> options)
     : BackgroundService
     {
-        private const int MaxParallelJobs = 2;
+        private readonly int maxParallelForcedJobs = options.Value.MaxParallelForcedJobs;
 
         private readonly ConcurrentDictionary<int, Task> runningJobs = new();
 
@@ -41,11 +44,11 @@ namespace TranscodeWorker.Workers
 
         private async Task StartAvailableJobsAsync(CancellationToken ct)
         {
-            while (!ct.IsCancellationRequested && runningJobs.Count < MaxParallelJobs)
+            while (!ct.IsCancellationRequested && runningJobs.Count < maxParallelForcedJobs)
             {
                 await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
 
-                ITranscodeJobService transcodeJobService = 
+                ITranscodeJobService transcodeJobService =
                     scope.ServiceProvider.GetRequiredService<ITranscodeJobService>();
 
                 int? claimedJobId = await transcodeJobService.ClaimNextForcedAsync(ct);

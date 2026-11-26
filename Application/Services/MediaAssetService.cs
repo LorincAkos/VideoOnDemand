@@ -8,8 +8,8 @@ namespace Application.Services
 {
     internal class MediaAssetService(
         IMediaAssetRepository mediaAssetRepository,
-        IMediaFileService mediaFileService, 
-        IUploadRepository uploadRepository, 
+        IMediaFileService mediaFileService,
+        IUploadRepository uploadRepository,
         ITranscodeJobRepository transcodeJobRepository) : IMediaAssetService
     {
         public async Task<List<MediaAssetListDto>> GetListAsync(CancellationToken ct)
@@ -29,7 +29,7 @@ namespace Application.Services
 
         public async Task<bool> DeleteFilesAsync(int mediaAssetId, CancellationToken ct)
         {
-            if (!await mediaAssetRepository.TryMarkAsDeletingAsync(mediaAssetId, ct))
+            if (!await mediaAssetRepository.TryMarkAsDeletingAsync([mediaAssetId], ct))
                 return false;
 
             try
@@ -54,13 +54,13 @@ namespace Application.Services
             }
             catch
             {
-                await mediaAssetRepository.MarkDeletionFailedAsync(mediaAssetId, ct);
+                await mediaAssetRepository.MarkDeletionFailedAsync(mediaAssetId, CancellationToken.None);
                 throw;
             }
         }
 
         private static string GetTitle(MediaAssetEntity entity)
-        { 
+        {
             return entity.Movie == null
                 ? entity.Episode == null
                 ? "Title fetch error"

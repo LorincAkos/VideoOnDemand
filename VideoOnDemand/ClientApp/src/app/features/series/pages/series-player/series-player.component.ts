@@ -23,6 +23,8 @@ interface EpisodeEntry {
 export class SeriesPlayerComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly seriesService = inject(SeriesService)
+  private readonly route = inject(ActivatedRoute)
+  private readonly router = inject(Router)
 
   seriesId: number | null = null;
   episodeId: number | null = null;
@@ -71,11 +73,6 @@ export class SeriesPlayerComponent {
       entry => entry.episode.id === this.episodeId,
     );
   }
-
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-  ) { }
 
   ngOnInit(): void {
     this.route.paramMap
@@ -166,7 +163,7 @@ export class SeriesPlayerComponent {
       this.selectedSeasonId = this.series.seasons.find(s => s.episodes.find(e => e.id == episodeId))?.id ?? null
       return;
     }
-    else{
+    else {
       this.errorMessage = null;
       this.selectedSeasonId = entry.season.id;
     }
@@ -205,7 +202,11 @@ export class SeriesPlayerComponent {
     }
   }
 
-  backToSeries(): void {
+  back(): void {
+    if(this.series){
+      this.router.navigate(['series/' + this.series.id + '/details']);
+      return
+    }
     this.router.navigate(['/series']);
   }
 

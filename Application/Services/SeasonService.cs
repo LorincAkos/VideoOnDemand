@@ -6,7 +6,11 @@ using Domain.Entities;
 
 namespace Application.Services
 {
-    public class SeasonService(ISeasonRepository seasonRepository, ISeriesRepository seriesRepository) : ISeasonService
+    public class SeasonService(
+        ISeasonRepository seasonRepository,
+        ISeriesRepository seriesRepository,
+        IMediaAssetRepository mediaAssetRepository,
+        IMediaFileService mediaFileService) : ISeasonService
     {
 
         public async Task<SeasonDto?> GetByIdAsync(int id, CancellationToken ct)
@@ -105,8 +109,46 @@ namespace Application.Services
         }
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            //NOTE: go through every episode because mediaasset should be flaged as deleting and then delete them, use foreach maybe
-            return await seasonRepository.DeleteAsync(id, ct);
+            SeasonEntity entity = await seasonRepository.GetByIdAsync(id, ct)
+                ?? throw new KeyNotFoundException();
+
+            List<MediaAssetEntity> mediaAssets = [.. entity.Episodes
+                .Where(episode => episode.MediaAsset is not null)
+                .Select(episode => episode.MediaAsset)];
+
+            List<int> mediaAssetIds = [.. mediaAssets.Select(asset => asset.Id)];
+
+            if (!await mediaAssetRepository.TryMarkAsDeletingAsync(mediaAssetIds, ct))
+            {
+                return false;
+            }
+
+            try
+            {
+                foreach (MediaAssetEntity mediaAsset in mediaAssets)
+                {
+                    mediaFileService.DeleteAll(mediaAsset);
+                }
+
+                if (!await seasonRepository.DeleteAsync(id, ct))
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to delete season {id}.");
+                }
+
+                mediaFileService.DeleteSeasonFolder(entity);
+                return true;
+            }
+            catch
+            {
+                foreach (int mediaAssetId in mediaAssetIds)
+                {
+                    await mediaAssetRepository.MarkDeletionFailedAsync(
+                        mediaAssetId, CancellationToken.None);
+                }
+
+                throw;
+            }
         }
     }
 }

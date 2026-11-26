@@ -43,7 +43,6 @@
 
   &__table-card {
     overflow: hidden;
-    background: #ffffff02;
     border: 1px solid var(--app-border);
     border-radius: 4px;
   }
@@ -59,7 +58,6 @@
 
     th {
       padding: 18px 20px;
-      background: #ffffff03;
       font-size: 12px;
       font-weight: 600;
     }
@@ -82,6 +80,7 @@
     .mat-column-forced {
       width: 150px;
     }
+
     .mat-column-title {
       min-width: 200px;
     }
@@ -97,7 +96,7 @@
 
     &:hover,
     &:focus-within {
-      background: #71a7ff05;
+      background: var(--common-bg);
     }
   }
 
@@ -116,7 +115,7 @@
   }
 
   &__no-action {
-    color: #637085;
+    color: var(--app-muted);
   }
 
   mat-paginator {
@@ -157,9 +156,9 @@
   width: fit-content;
   padding: 6px 9px;
 
-  color: #b9d3ff;
-  background: #71a7ff0d;
-  border: 1px solid #71a7ff20;
+  color: var(--common-color);
+  background: var(--common-bg);
+  border: 1px solid var(--common-bg);
   border-radius: 3px;
 
   font-size: 11px;
@@ -214,8 +213,8 @@
   font-size: 13px;
   text-align: center;
 
-  > .material-symbols-outlined {
-    color: #6c829e;
+  >.material-symbols-outlined {
+    color: var(--common-color);
     font-size: 32px;
   }
 
@@ -227,12 +226,5 @@
 @media (max-width: 650px) {
   .queue-admin {
     padding: 24px 16px 44px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .force-button,
-  .queue-admin__row {
-    transition: none;
   }
 }

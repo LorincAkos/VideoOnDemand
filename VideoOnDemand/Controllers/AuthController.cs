@@ -10,12 +10,12 @@ using System.Security.Claims;
 
 namespace VideoOnDemand.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/[controller]/[action]")]
     [ApiController]
     public class AuthController(IAuthService authService) : ControllerBase
     {
         [AllowAnonymous]
-        [HttpGet("Csrf")]
+        [HttpGet]
         public IActionResult Csrf([FromServices] IAntiforgery antiforgery)
         {
             AntiforgeryTokenSet tokens = antiforgery.GetAndStoreTokens(HttpContext);
@@ -30,7 +30,7 @@ namespace VideoOnDemand.Controllers
 
         [AllowAnonymous]
         [EnableRateLimiting("auth")]
-        [HttpPost("Register")]
+        [HttpPost]
         public async Task<ActionResult> Register(RegisterDto dto, CancellationToken ct)
         {
             AuthUserDto? user = await authService.RegisterAsync(dto, ct);
@@ -50,7 +50,7 @@ namespace VideoOnDemand.Controllers
 
         [AllowAnonymous]
         [EnableRateLimiting("auth")]
-        [HttpPost("Login")]
+        [HttpPost]
         public async Task<ActionResult> Login(LoginDto dto, CancellationToken ct)
         {
             AuthUserDto? user = await authService.LoginAsync(dto, ct);
@@ -69,7 +69,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize]
-        [HttpGet("Me")]
+        [HttpGet]
         public async Task<ActionResult<AuthUserDto>> Me(
             CancellationToken ct)
         {
@@ -93,7 +93,7 @@ namespace VideoOnDemand.Controllers
         }
 
         [Authorize]
-        [HttpPost("Logout")]
+        [HttpPost]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);

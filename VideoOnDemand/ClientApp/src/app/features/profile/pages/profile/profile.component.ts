@@ -14,7 +14,7 @@ import { CatalogDto } from '../../../../shared/dto/catalog/CatalogDto';
     RouterLink,
     MatPaginatorModule,
     ItemCardComponent
-],
+  ],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })
@@ -37,7 +37,7 @@ export class ProfileComponent implements OnInit {
   ngOnInit(): void {
   }
 
- toggleList(state: WatchState): void {
+  toggleList(state: WatchState): void {
     this.items = [];
     this.totalCount = 0;
     this.errorMessage = '';
@@ -50,8 +50,8 @@ export class ProfileComponent implements OnInit {
     this.selectedState = state;
     this.loadItems();
   }
-  loadItems(){
-    if (this.selectedState !== null) { 
+  loadItems() {
+    if (this.selectedState !== null) {
       this.watchHistoryService.getRange({
         state: this.selectedState,
         pageIndex: this.pageIndex,
@@ -60,7 +60,7 @@ export class ProfileComponent implements OnInit {
         next: result => {
           this.items = result.items;
           this.totalCount = result.totalCount;
-          
+
         },
       });
     }

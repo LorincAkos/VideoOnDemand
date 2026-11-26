@@ -18,7 +18,7 @@ import { MovieService } from '../../../../core/api/movie.service';
     MatLabel,
     MatOption,
     MatSelect
-],
+  ],
   templateUrl: './movie-summary.component.html',
   styleUrl: './movie-summary.component.scss'
 })
@@ -83,7 +83,7 @@ export class MovieSummaryComponent implements OnInit {
     this.loadItems()
   }
 
-  search(){
+  search() {
     this.loadItems()
   }
 }

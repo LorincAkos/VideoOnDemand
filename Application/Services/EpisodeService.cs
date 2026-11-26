@@ -44,7 +44,7 @@ namespace Application.Services
         }
         public async Task<bool> AddAsync(int seasonId, EpisodeAddDto dto, CancellationToken ct)
         {
-            if (!await seasonRepository.ExistAsync(seasonId,ct))
+            if (!await seasonRepository.ExistAsync(seasonId, ct))
             {
                 return false;
             }
@@ -80,12 +80,12 @@ namespace Application.Services
         }
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            EpisodeEntity entity = await episodeRepository.GetByIdAsync(id,ct)
+            EpisodeEntity entity = await episodeRepository.GetByIdAsync(id, ct)
                 ?? throw new KeyNotFoundException();
 
             if (entity.MediaAsset is not null)
             {
-                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(entity.MediaAsset.Id, ct))
+                if (!await mediaAssetRepository.TryMarkAsDeletingAsync([entity.MediaAsset.Id], ct))
                 {
                     return false;
                 }
@@ -99,7 +99,7 @@ namespace Application.Services
                 }
                 catch
                 {
-                    await mediaAssetRepository.MarkDeletionFailedAsync(entity.MediaAsset.Id, ct);
+                    await mediaAssetRepository.MarkDeletionFailedAsync(entity.MediaAsset.Id, CancellationToken.None);
                     throw;
                 }
             }

@@ -1,4 +1,3 @@
-
 <div class="movie-list">
   <header class="movie-list__header">
     <div>
@@ -10,71 +9,54 @@
     <div class="movie-list__search">
       <span class="material-symbols-outlined">search</span>
 
-      <input
-        type="text"
-        placeholder="Search movies..."
-        aria-label="Search movies"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="updateSearch($event)"
-      />
+      <input type="text" placeholder="Search movies..." [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)" />
     </div>
 
-     <mat-form-field appearance="outline" class="movie-list__genre form-outline" >
-          <mat-label>Genres</mat-label>
+    <mat-form-field appearance="outline" class="movie-list__genre form-outline">
+      <mat-label>Genres</mat-label>
 
-          <mat-select
-            panelClass="editor-select-panel"
-            (selectionChange)="onGenreChange($event)"
-            multiple
-          >
-            @for (genre of genres; track $index) {
-              <mat-option [value]="genre.id">
-                {{ genre.name }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <mat-select panelClass="editor-select-panel" (selectionChange)="onGenreChange($event)" multiple>
+        @for (genre of genres; track $index) {
+        <mat-option [value]="genre.id">
+          {{ genre.name }}
+        </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-        <button class="movie-list__search-button"
-        aria-label="Search button"
-        (click)="search()">Search</button>
+    <button class="movie-list__search-button" (click)="search()">Search</button>
   </div>
 
   @if (loading()) {
-    <div class="movie-list__state">
-      <p>Loading movies...</p>
-    </div>
+  <div class="movie-list__state">
+    <p>Loading movies...</p>
+  </div>
   } @else if (error()) {
-    <div class="movie-list__state">
-      <h2>Unable to load movies</h2>
-      <p>Please try again later.</p>
-    </div>
+  <div class="movie-list__state">
+    <h2>Unable to load movies</h2>
+    <p>Please try again later.</p>
+  </div>
   } @else {
-    <div class="movie-list__results">
-      <span>{{ totalCount() }} movies found</span>
-    </div>
+  <div class="movie-list__results">
+    <span>{{ totalCount() }} movies found</span>
+  </div>
 
-    <div class="movie-list__grid">
-      @for (movie of movies(); track movie.id) {
-        <app-item-card [item]="movie" />
-      } @empty {
-        <div class="movie-list__empty">
-          <span class="material-symbols-outlined">movie_off</span>
-          <h2>No movies found</h2>
-          <p>Try changing your search or genre filter.</p>
-        </div>
-      }
+  <div class="movie-list__grid">
+    @for (movie of movies(); track movie.id) {
+    <app-item-card [item]="movie" />
+    } @empty {
+    <div class="movie-list__empty">
+      <span class="material-symbols-outlined">movie_off</span>
+      <h2>No movies found</h2>
+      <p>Try changing your search or genre filter.</p>
     </div>
-
-    @if (totalCount() > 0) {
-      <mat-paginator
-        [length]="totalCount()"
-        [pageIndex]="pageIndex()"
-        [pageSize]="pageSize()"
-        [pageSizeOptions]="[8, 12, 24, 48]"
-        (page)="onPageChange($event)"
-        aria-label="Select movie page"
-      />
     }
+  </div>
+
+  @if (totalCount() > 0) {
+  <mat-paginator [length]="totalCount()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+    [pageSizeOptions]="[8, 12, 24, 48]" (page)="onPageChange($event)" />
+  }
   }
 </div>

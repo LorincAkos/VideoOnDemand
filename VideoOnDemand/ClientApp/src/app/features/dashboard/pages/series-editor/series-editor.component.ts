@@ -38,6 +38,7 @@ import {
 } from './series-form.utils';
 import { GenreService } from '../../../../core/api/genre.service';
 import { SeriesService } from '../../../../core/api/series.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-series-editor',
@@ -57,8 +58,12 @@ import { SeriesService } from '../../../../core/api/series.service';
 })
 export class SeriesEditorComponent implements OnInit {
   private fb = inject(FormBuilder);
-  private readonly genreService = inject(GenreService)
-  private readonly seriesService = inject(SeriesService)
+  private readonly genreService = inject(GenreService);
+  private readonly seriesService = inject(SeriesService);
+  private readonly notificationService = inject(NotificationService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
   readonly HighlightType = HighlightType;
   highlightTypes = Object.values(HighlightType).filter(
     (value) => typeof value === 'number',
@@ -79,10 +84,6 @@ export class SeriesEditorComponent implements OnInit {
     seasons: this.fb.array<SeasonForm>([]),
   });
 
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-  ) { }
   ngOnInit(): void {
     this.genreService.getGenreRange().subscribe({
       next: (genres) => {
@@ -241,10 +242,11 @@ export class SeriesEditorComponent implements OnInit {
 
       this.seriesService.addSeries(dto).subscribe({
         next: () => {
-          console.log('Successful add');
+          this.notificationService.show('Series saved successfully.', 'success');
+          this.router.navigate(["/dashboard/series-list"]);
         },
         error: (err) => {
-          console.error('Failed to add series:', err);
+          this.notificationService.show('Failed to save series.', 'error');
         },
       });
       return;
@@ -356,8 +358,13 @@ export class SeriesEditorComponent implements OnInit {
         concatMap(() => execute(addRequests)),
       )
       .subscribe({
-        next: () => console.log('Update saved successfully.'),
-        error: (err) => console.log('Update failed: ' + err),
+        next: () => {
+          this.notificationService.show('Series saved successfully.', 'success');
+          this.router.navigate(["/dashboard/series-list"]);
+        },
+        error: (err) => {
+          this.notificationService.show('Failed to save series.', 'error');
+        }
       });
   }
 

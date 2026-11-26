@@ -1,8 +1,4 @@
-<form
-  class="movie-editor"
-  [formGroup]="movieForm"
-  (ngSubmit)="submit()"
->
+<form class="movie-editor" [formGroup]="movieForm" (ngSubmit)="submit()">
 
   <a (click)="back()" class="movie-editor__back">
     <span class="material-symbols-outlined">arrow_back</span>
@@ -12,7 +8,7 @@
     <h1>Movie editor</h1>
   </header>
 
-  <section class="editor-panel" aria-labelledby="movie-information-title">
+  <section class="editor-panel">
     <header class="editor-panel__header">
       <div class="editor-panel__heading">
         <span class="editor-panel__icon">
@@ -40,34 +36,21 @@
         <mat-form-field appearance="outline" class="form-outline datepicker-icon">
           <mat-label>Release date</mat-label>
 
-          <input
-            matInput
-            [matDatepicker]="picker"
-            formControlName="releaseDate"
-          />
+          <input matInput [matDatepicker]="picker" formControlName="releaseDate" />
 
-          <mat-datepicker-toggle
-            matIconSuffix
-            [for]="picker"
-          ></mat-datepicker-toggle>
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
 
-          <mat-datepicker
-            #picker
-            panelClass="editor-calendar"
-          ></mat-datepicker>
+          <mat-datepicker #picker panelClass="editor-calendar"></mat-datepicker>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Highlight type</mat-label>
 
-          <mat-select
-            formControlName="highlight"
-            panelClass="editor-select-panel"
-          >
+          <mat-select formControlName="highlight" panelClass="editor-select-panel">
             @for (type of highlightTypes; track type) {
-              <mat-option [value]="type">
-                {{ HighlightType[type] }}
-              </mat-option>
+            <mat-option [value]="type">
+              {{ HighlightType[type] }}
+            </mat-option>
             }
           </mat-select>
         </mat-form-field>
@@ -75,15 +58,11 @@
         <mat-form-field appearance="outline" class="form-outline">
           <mat-label>Genres</mat-label>
 
-          <mat-select
-            formControlName="genreNames"
-            panelClass="editor-select-panel"
-            multiple
-          >
+          <mat-select formControlName="genreNames" panelClass="editor-select-panel" multiple>
             @for (genre of genreList; track $index) {
-              <mat-option [value]="genre.name">
-                {{ genre.name }}
-              </mat-option>
+            <mat-option [value]="genre.name">
+              {{ genre.name }}
+            </mat-option>
             }
           </mat-select>
         </mat-form-field>
@@ -93,11 +72,7 @@
       <mat-form-field appearance="outline" class="full-width" class="form-outline">
         <mat-label>Description</mat-label>
 
-        <textarea
-          matInput
-          rows="5"
-          formControlName="description"
-        ></textarea>
+        <textarea matInput rows="5" formControlName="description"></textarea>
       </mat-form-field>
     </div>
   </section>

@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using Application.Constants;
+using System.Text;
 using TranscodeWorker.Models;
 
 namespace TranscodeWorker.Services
@@ -14,7 +15,7 @@ namespace TranscodeWorker.Services
 
             Directory.CreateDirectory(outputPath);
             string temp = Path.Combine(outputPath, $"master-{Guid.NewGuid():N}.tmp");
-            string destination = Path.Combine(outputPath, "master.m3u8");
+            string destination = Path.Combine(outputPath, HlsConstants.MasterPlaylistFileName);
             try
             {
                 await File.WriteAllTextAsync(temp, playList, new UTF8Encoding(false), ct);
@@ -62,7 +63,7 @@ namespace TranscodeWorker.Services
                     $"RESOLUTION={rendition.Width}x{rendition.Height}," +
                     $"CODECS=\"{codecs}\"{audioAttribute}");
 
-                sb.AppendLine($"video/{rendition.Name}/index.m3u8");
+                sb.AppendLine($"video/{rendition.Name}/{HlsConstants.VariantPlaylistFileName}");
             }
 
             return sb.ToString();

@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace TranscodeWorker.Services.Interfaces
+﻿namespace TranscodeWorker.Services.Interfaces
 {
     internal interface ITranscodeService
     {

@@ -1,6 +1,6 @@
 <div class="movie-details">
   <button type="button" class="movie-details__back" (click)="back()">
-    <span class="material-symbols-outlined" aria-hidden="true">
+    <span class="material-symbols-outlined">
       arrow_back
     </span>
     Back to movies
@@ -13,7 +13,7 @@
     <div class="movie-details__metadata">
       <span>{{ selectedMovie.releaseDate | date: "yyyy" }}</span>
 
-      <span class="movie-details__separator" aria-hidden="true"></span>
+      <span class="movie-details__separator"></span>
 
       <span>
         {{ formatDuration(selectedMovie.durationInSeconds) }}
@@ -40,7 +40,7 @@
         @if (watchState === WatchState.None) {
         <button type="button" class="watchlist-button" [disabled]="savingWatchState"
           (click)="planToWatch(selectedMovie.id)">
-          <span class="material-symbols-outlined" aria-hidden="true">
+          <span class="material-symbols-outlined">
             bookmark_add
           </span>
           Plan to watch
@@ -63,24 +63,20 @@
         </span>
         }
         <button type="button" class="movie-details__play" (click)="play()">
-          <span class="material-symbols-outlined" aria-hidden="true">
+          <span class="material-symbols-outlined">
             play_arrow
           </span>
           Play movie
         </button>
         } @else {
         <button type="button" class="movie-details__play" (click)="login()">
-          <span class="material-symbols-outlined" aria-hidden="true">
+          <span class="material-symbols-outlined">
             login
           </span>
           Sign in to watch
         </button>
-
-        <span class="movie-details__sign-in-hint">
-          Sign in to your account to start watching.
-        </span>
         }
-        <section class="movie-details__overview" aria-labelledby="movie-overview-title">
+        <section class="movie-details__overview">
           <h2 id="movie-overview-title">Overview</h2>
 
           <p class="movie-details__description">
@@ -91,7 +87,7 @@
     </div>
   </div>
 
-  <section class="movie-details__details" aria-labelledby="movie-details-title">
+  <section class="movie-details__details">
     <div class="movie-details__details-heading">
       <h2 id="movie-details-title">Movie details</h2>
     </div>
@@ -132,13 +128,13 @@
   </section>
   } @else if (loading()) {
   <div class="movie-details__state" role="status">
-    <span class="movie-details__loader" aria-hidden="true"></span>
+    <span class="movie-details__loader"></span>
     <p>Loading movie...</p>
   </div>
   } @else if (error()) {
   <div class="movie-details__state" role="alert">
     <span class="movie-details__state-icon">
-      <span class="material-symbols-outlined" aria-hidden="true">
+      <span class="material-symbols-outlined">
         movie
       </span>
     </span>

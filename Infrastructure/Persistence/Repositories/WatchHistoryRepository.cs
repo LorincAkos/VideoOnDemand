@@ -4,7 +4,6 @@ using Application.Models.QueryResults;
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Infrastructure.Persistence.Repositories
 {
@@ -74,31 +73,26 @@ namespace Infrastructure.Persistence.Repositories
 
         public async Task<ProgressResult?> GetProgressAsync(int userId, int mediaAssetId, CancellationToken ct)
         {
-            var data = await context.MediaAssets
+            ProgressResult? data = await context.MediaAssets
             .AsNoTracking()
             .Where(asset =>
                 asset.Id == mediaAssetId &&
                 !asset.IsDeleting &&
                 (asset.Movie != null || asset.Episode != null))
-            .Select(asset => new
-            {
-                Duration = asset.Movie != null
-                    ? asset.Movie.DurationInSeconds
-                    : asset.Episode!.DurationInSeconds,
-
-                Position = asset.WatchProgress
+            .Select(asset => new ProgressResult
+            (
+                Position: asset.WatchProgress
                     .Where(progress => progress.UserId == userId)
                     .Select(progress => progress.PositionInSeconds)
-                    .SingleOrDefault()
-            })
+                    .SingleOrDefault(),
+
+                Duration: asset.Movie != null
+                    ? asset.Movie.DurationInSeconds
+                    : asset.Episode!.DurationInSeconds
+            ))
             .SingleOrDefaultAsync(ct);
 
-            if (data is null || data.Duration is null)
-            {
-                return null;
-            }
-
-            return new(data.Position, data.Duration.Value);
+            return data;
         }
 
         public async Task<FilteredMediaResult<WatchStateEntity>> GetRangeAsync(int userId, WatchListSearchDto search, CancellationToken ct)
@@ -136,6 +130,7 @@ namespace Infrastructure.Persistence.Repositories
                 .SetProperty(s => s.UpdatedAt, updatedAt),
                 ct) > 0;
         }
+
         public async Task AddStateAsync(WatchStateEntity entity, CancellationToken ct)
         {
             context.WatchStates.Add(entity);
@@ -172,7 +167,7 @@ namespace Infrastructure.Persistence.Repositories
                 .Where(p => p.UserId == userId
                     && p.MediaAssetId == mediaAssetId)
                 .ExecuteUpdateAsync(setter => setter
-                    .SetProperty(p => p.PositionInSeconds, position)    
+                    .SetProperty(p => p.PositionInSeconds, position)
                     .SetProperty(p => p.IsCompleted, ended)
                     .SetProperty(p => p.LastWatchedAt, now),
                     ct) > 0;

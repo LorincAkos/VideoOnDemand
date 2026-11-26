@@ -1,4 +1,3 @@
-
 <div class="series-list">
   <header class="series-list__header">
     <div>
@@ -10,71 +9,53 @@
     <div class="series-list__search">
       <span class="material-symbols-outlined">search</span>
 
-      <input
-        type="text"
-        placeholder="Search seriess..."
-        aria-label="Search seriess"
-        [ngModel]="searchTerm()"
-        (ngModelChange)="updateSearch($event)"
-      />
+      <input type="text" placeholder="Search seriess..." [ngModel]="searchTerm()"
+        (ngModelChange)="updateSearch($event)" />
     </div>
 
-    <mat-form-field appearance="outline" class="series-list__genre form-outline" >
-          <mat-label>Genres</mat-label>
+    <mat-form-field appearance="outline" class="series-list__genre form-outline">
+      <mat-label>Genres</mat-label>
 
-          <mat-select
-            panelClass="editor-select-panel"
-            (selectionChange)="onGenreChange($event)"
-            multiple
-          >
-            @for (genre of genres; track $index) {
-              <mat-option [value]="genre.id">
-                {{ genre.name }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+      <mat-select panelClass="editor-select-panel" (selectionChange)="onGenreChange($event)" multiple>
+        @for (genre of genres; track $index) {
+        <mat-option [value]="genre.id">
+          {{ genre.name }}
+        </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-        <button class="series-list__search-button"
-        aria-label="Search button"
-        (click)="search()">Search</button>
+    <button class="series-list__search-button" (click)="search()">Search</button>
   </div>
 
   @if (loading()) {
-    <div class="series-list__state">
-      <p>Loading seriess...</p>
-    </div>
+  <div class="series-list__state">
+    <p>Loading seriess...</p>
+  </div>
   } @else if (error()) {
-    <div class="series-list__state">
-      <h2>Unable to load seriess</h2>
-      <p>Please try again later.</p>
-    </div>
+  <div class="series-list__state">
+    <h2>Unable to load seriess</h2>
+    <p>Please try again later.</p>
+  </div>
   } @else {
-    <div class="series-list__results">
-      <span>{{ totalCount() }} seriess found</span>
-    </div>
+  <div class="series-list__results">
+    <span>{{ totalCount() }} seriess found</span>
+  </div>
 
-    <div class="series-list__grid">
-      @for (series of series(); track series.id) {
-        <app-item-card [item]="series" />
-      } @empty {
-        <div class="series-list__empty">
-          <span class="material-symbols-outlined">series_off</span>
-          <h2>No seriess found</h2>
-          <p>Try changing your search or genre filter.</p>
-        </div>
-      }
+  <div class="series-list__grid">
+    @for (series of series(); track series.id) {
+    <app-item-card [item]="series" />
+    } @empty {
+    <div class="series-list__empty">
+      <h2>No seriess found</h2>
+      <p>Try changing your search or genre filter.</p>
     </div>
-
-    @if (totalCount() > 0) {
-      <mat-paginator
-        [length]="totalCount()"
-        [pageIndex]="pageIndex()"
-        [pageSize]="pageSize()"
-        [pageSizeOptions]="[8, 12, 24, 48]"
-        (page)="onPageChange($event)"
-        aria-label="Select series page"
-      />
     }
+  </div>
+
+  @if (totalCount() > 0) {
+  <mat-paginator [length]="totalCount()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
+    [pageSizeOptions]="[8, 12, 24, 48]" (page)="onPageChange($event)" />
+  }
   }
 </div>

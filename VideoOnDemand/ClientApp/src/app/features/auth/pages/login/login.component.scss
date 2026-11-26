@@ -167,7 +167,7 @@
     }
 
     &.ng-touched.ng-invalid {
-      border-color: #ed9696;
+      border-color: var(--alert);
     }
   }
 
@@ -202,7 +202,7 @@
 
   &__error {
     min-height: 18px;
-    color: #f2adad;
+    color: var(--alert);
     font-size: 11px;
   }
 }

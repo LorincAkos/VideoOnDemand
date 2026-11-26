@@ -1,4 +1,4 @@
-﻿namespace VideoOnDemand.Models.DTOs.Upload
+﻿namespace Application.DTOs.Upload
 {
     public class CreateUploadDto
     {

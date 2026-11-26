@@ -20,11 +20,11 @@ import { PagedResultDto } from '../../shared/dto/common/PagedResultDto';
   providedIn: 'root'
 })
 export class SeriesService {
- 
-private readonly http = inject(HttpClient);
-private readonly apiUrl = environment.apiUrl;
-  
-//SERIES
+
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = environment.apiUrl;
+
+  //SERIES
   getSeriesById(id: number): Observable<SeriesDto> {
     return this.http.get<SeriesDto>(this.apiUrl + '/Series/GetById/' + id);
   }

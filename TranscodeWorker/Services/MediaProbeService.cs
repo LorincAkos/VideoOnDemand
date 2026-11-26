@@ -1,18 +1,19 @@
 ﻿using System.Globalization;
 using System.Text.Json;
 using TranscodeWorker.Models;
+using TranscodeWorker.Options;
 
 namespace TranscodeWorker.Services
 {
     public class MediaProbeService
     {
-        public static async Task<MediaMetadata> ProbeAsync(string inputPath, CancellationToken ct)
+        public static async Task<MediaMetadata> ProbeAsync(string inputPath, FfmpegOptions settings, CancellationToken ct)
         {
             if (!File.Exists(inputPath))
                 throw new FileNotFoundException("Input media file not found.", inputPath);
 
             string json = await FfmpegProcessRunner.RunAsync(
-                "ffprobe",
+                settings.ProbeExecutable,
                 [
                     "-v",
                     "error",

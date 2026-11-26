@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toDate } from '../../utils/utils';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DatePipe } from '@angular/common';
@@ -12,20 +12,17 @@ import { CatalogDto } from '../../dto/catalog/CatalogDto';
   styleUrl: './item-card.component.scss'
 })
 export class ItemCardComponent {
-
+  
+  private readonly router = inject(Router)
   item = input.required<CatalogDto>();
   readonly fallbackImage = 'assets/images/media-placeholder.jpg';
 
   releaseDate = computed(() => {
     return toDate(this.item().releaseDate)
   })
-  constructor(private router: Router,
-    private readonly route: ActivatedRoute,) { }
+  
   showDetails(id: number | undefined) {
-    if (!id) {
-      //404 error
-      return;
-    }
+    
     if (this.item().type === TitleType.Movie) {
       this.router.navigate(['movie/details/' + id]);
       return

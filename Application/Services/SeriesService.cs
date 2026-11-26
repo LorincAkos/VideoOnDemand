@@ -14,7 +14,9 @@ namespace Application.Services
 {
     public class SeriesService(
         ISeriesRepository seriesRepository,
-        IGenreRepository genreRepository) : ISeriesService
+        IGenreRepository genreRepository,
+        IMediaAssetRepository mediaAssetRepository,
+        IMediaFileService mediaFileService) : ISeriesService
     {
         public async Task<SeriesDto?> GetAsync(int id, CancellationToken ct)
         {
@@ -142,7 +144,46 @@ namespace Application.Services
         }
         public async Task<bool> DeleteAsync(int id, CancellationToken ct)
         {
-            return await seriesRepository.DeleteAsync(id, ct);
+            SeriesEntity entity = await seriesRepository.GetAsync(id, ct)
+                ?? throw new KeyNotFoundException();
+
+            List<MediaAssetEntity> mediaAssets = [.. entity.Seasons
+                .SelectMany(season => season.Episodes)
+                .Select(episode => episode.MediaAsset)];
+
+            List<int> mediaAssetIds = [.. mediaAssets.Select(asset => asset.Id)];
+
+            if (!await mediaAssetRepository.TryMarkAsDeletingAsync(mediaAssetIds, ct))
+            {
+                return false;
+            }
+
+            try
+            {
+                foreach (MediaAssetEntity mediaAsset in mediaAssets)
+                {
+                    mediaFileService.DeleteAll(mediaAsset);
+                }
+
+                if (!await seriesRepository.DeleteAsync(id, ct))
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to delete series {id}.");
+                }
+
+                mediaFileService.DeleteSeriesFolder(entity);
+                return true;
+            }
+            catch
+            {
+                foreach (int mediaAssetId in mediaAssetIds)
+                {
+                    await mediaAssetRepository.MarkDeletionFailedAsync(
+                        mediaAssetId, CancellationToken.None);
+                }
+
+                throw;
+            }
         }
     }
 }

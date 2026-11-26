@@ -20,6 +20,11 @@ import { SeriesService } from '../../../../core/api/series.service';
 })
 export class SeriesDetailsComponent implements OnInit {
   private readonly seriesService = inject(SeriesService)
+  private readonly route = inject(ActivatedRoute)
+  private readonly watchHistoryService = inject(WatchHistoryService)
+  readonly router = inject(Router)
+  readonly authService = inject(AuthService)
+
   readonly series = signal<SeriesDto | null>(null);
   readonly loading = signal(true);
   readonly error = signal(false);
@@ -67,13 +72,6 @@ export class SeriesDetailsComponent implements OnInit {
     return null;
   });
 
-  constructor(
-    readonly router: Router,
-    private readonly route: ActivatedRoute,
-    readonly authService: AuthService,
-    private readonly watchHistoryService: WatchHistoryService,
-  ) { }
-
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('seriesId'));
 
@@ -113,8 +111,8 @@ export class SeriesDetailsComponent implements OnInit {
     }
   }
 
-  formatDuration(seconds: number|undefined): string {
-    if(seconds === undefined) return 'Unknown'
+  formatDuration(seconds: number | undefined): string {
+    if (seconds === undefined) return 'Unknown'
 
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
@@ -196,20 +194,20 @@ export class SeriesDetailsComponent implements OnInit {
   }
 
   planToWatch(seriesId: number): void {
-      if (this.savingWatchState) return;
-  
-      this.savingWatchState = true;
-  
-      this.watchHistoryService
-        .setSeriesState(seriesId, WatchState.PlanToWatch)
-        .pipe(finalize(() => this.savingWatchState = false))
-        .subscribe({
-          next: () => {
-            this.seriesWatchState!.state = WatchState.PlanToWatch;
-          },
-          error: error => {
-            console.error('Could not update watch state:', error);
-          },
-        });
-    }
+    if (this.savingWatchState) return;
+
+    this.savingWatchState = true;
+
+    this.watchHistoryService
+      .setSeriesState(seriesId, WatchState.PlanToWatch)
+      .pipe(finalize(() => this.savingWatchState = false))
+      .subscribe({
+        next: () => {
+          this.seriesWatchState!.state = WatchState.PlanToWatch;
+        },
+        error: error => {
+          console.error('Could not update watch state:', error);
+        },
+      });
+  }
 }

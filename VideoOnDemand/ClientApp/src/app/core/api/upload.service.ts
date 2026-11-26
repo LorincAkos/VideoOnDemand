@@ -90,7 +90,7 @@ export class UploadService {
     return this.http.get<UploadSessionDto>(`${this.apiUrl}/GetByMediaAssetId/${mediaAssetId}`);
   }
 
-  public deleteUploadSession(uploadId:number): Observable<void>{
+  public deleteUploadSession(uploadId: number): Observable<void> {
     return this.http.delete<void>(this.apiUrl + '/Delete/' + uploadId);
   }
 

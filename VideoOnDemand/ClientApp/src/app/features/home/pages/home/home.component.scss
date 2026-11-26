@@ -20,7 +20,6 @@
   }
 
   .material-symbols-outlined {
-    flex-shrink: 0;
     font-size: 22px;
   }
 }
@@ -122,28 +121,20 @@
   max-width: 450px;
   height: 350px;
   justify-self: center;
-
-  &__glow {
-    position: absolute;
-    inset: 15px;
-    background: radial-gradient(ellipse,
-        #437bd528,
-        transparent 70%);
-    filter: blur(24px);
-  }
+  align-items: start;
 
   &__orbit {
     position: absolute;
     width: 160px;
     height: 160px;
-    border: 1px solid #a9caff18;
+    border: 1px solid var(--common-bg);
     border-radius: 50%;
 
     &::before,
     &::after {
       position: absolute;
       content: '';
-      border: 1px solid #a9caff12;
+      border: 1px solid var(--common-bg);
       border-radius: 50%;
     }
 
@@ -163,15 +154,13 @@
     width: 58px;
     height: 58px;
 
-    color: #d6e6ff;
-    background: #b4d0ff16;
-    border: 1px solid #b4d0ff35;
+    color: var(--common-color);
+    background: var(--common-bg);
+    border: 1px solid var(--common-border);
     border-radius: 50%;
-    box-shadow: 0 0 40px #71a7ff15;
 
     .material-symbols-outlined {
       font-size: 34px;
-      font-variation-settings: 'FILL' 1;
     }
   }
 }
@@ -181,10 +170,9 @@
   width: 260px;
   padding: 16px;
 
-  background: #121c2b;
-  border: 1px solid #ffffff18;
+  background: var(--app-surface);
+  border: 1px solid var(--field-border);
   border-radius: 16px;
-  box-shadow: 0 24px 60px #00000035;
 
   &--back {
     top: 8px;
@@ -206,7 +194,7 @@
   }
 
   &__label {
-    color: #a7bad5;
+    color: var(--app-muted);
     font-size: 9px;
     font-weight: 600;
     text-transform: uppercase;
@@ -219,7 +207,7 @@
     i {
       width: 3px;
       height: 3px;
-      background: #6d829f;
+      background: var(--app-muted);
       border-radius: 50%;
     }
   }
@@ -231,20 +219,19 @@
     height: 150px;
     overflow: hidden;
     margin-top: 13px;
-    border: 1px solid #ffffff08;
     border-radius: 9px;
 
     &--movie {
       background:
-        radial-gradient(circle at 50% 50%, #335c9655, transparent 75%),
-        linear-gradient(135deg, #172e4c, #101b2b);
+        radial-gradient(circle at 50% 50%, var(--common-border), transparent 75%),
+        linear-gradient(135deg, var(--common-border), var(--common-bg));
     }
 
     &--series {
-      background: linear-gradient(135deg, #203b48, #14232d);
+      background: linear-gradient(135deg, var(--success-border), var(--success-bg));
 
       >.material-symbols-outlined {
-        color: #82b6b54a;
+        color: var(--success-border);
         font-size: 70px;
       }
     }
@@ -257,7 +244,7 @@
 
     span {
       height: 6px;
-      background: #8ca3c022;
+      background: var(--app-muted);
       border-radius: 4px;
 
       &:first-child {
@@ -266,7 +253,7 @@
 
       &:last-child {
         width: 42%;
-        background: #8ca3c012;
+        background: var(--field-border);
       }
     }
   }
@@ -274,7 +261,7 @@
   &__progress {
     height: 3px;
     margin-top: 20px;
-    background: #ffffff0a;
+    background: var(--field-border);
     border-radius: 3px;
 
     span {
@@ -339,19 +326,19 @@
 
   &--movies {
     background:
-      radial-gradient(ellipse at 100% 0%, #71a7ff10, transparent 65%),
+      radial-gradient(ellipse at 100% 0%, var(--common-bg), transparent 65%),
       var(--app-surface);
   }
 
   &--series {
     background:
-      radial-gradient(ellipse at 100% 0%, #7fc9bd0c, transparent 65%),
+      radial-gradient(ellipse at 100% 0%, var(--common-bg), transparent 65%),
       var(--app-surface);
   }
 
   &:hover {
     transform: translateY(-3px);
-    border-color: #71a7ff40;
+    border-color: var(--common-border);
 
     .library-card__link .material-symbols-outlined {
       transform: translateX(4px);
@@ -377,7 +364,7 @@
     border-radius: 11px;
 
     .material-symbols-outlined {
-      font-size: 25px;
+      font-size: 24px;
     }
   }
 
@@ -412,7 +399,7 @@
     font-weight: 600;
 
     .material-symbols-outlined {
-      font-size: 17px;
+      font-size: 18px;
       transition: transform 180ms ease;
     }
   }
@@ -495,16 +482,5 @@
   .library-card {
     min-height: 270px;
     padding: 24px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home {
-
-    *,
-    *::before,
-    *::after {
-      transition: none !important;
-    }
   }
 }

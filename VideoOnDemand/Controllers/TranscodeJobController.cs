@@ -3,7 +3,6 @@ using Application.DTOs.Transcode;
 using Application.Interfaces.Services;
 using Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace VideoOnDemand.Controllers

@@ -8,7 +8,7 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
   styleUrl: './delete-dialog.component.scss'
 })
 export class DeleteDialogComponent {
-private readonly dialogRef =
+  private readonly dialogRef =
     inject<MatDialogRef<DeleteDialogComponent, boolean>>(MatDialogRef);
 
   onDeleteClick(): void {

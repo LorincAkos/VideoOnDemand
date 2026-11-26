@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DashboardCardComponent } from '../../components/dashboard-card/dashboard-card.component';
 import { TitleType } from '../../../../shared/enums/TitleType';
@@ -10,11 +10,8 @@ import { TitleType } from '../../../../shared/enums/TitleType';
   styleUrl: './dashboard-summary.component.scss',
 })
 export class DashboardSummaryComponent {
+    private readonly router = inject(Router);
   titleType = TitleType;
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-  ) {}
 
   onMediaCreateClick() {
     this.router.navigate(['/dashboard/media-creator'], {});

@@ -50,6 +50,8 @@ html {
   --warning-color: light-dark(#c47b15, #ebc17d);
   --warning-bg: light-dark(#b779100d, #e6ad4a0d);
   --warning-border: light-dark(#b77a1044, #e6ad4a20);
+
+  --alert: #e76565;
 }
 
 html[data-theme="light"] {
@@ -66,7 +68,7 @@ body {
   min-height: 100vh;
   color: var(--app-text);
   background:
-    radial-gradient(ellipse at 90% 0%, #3e6ebe1a, transparent 45%),
+    radial-gradient(ellipse at 90% 0%, var(--common-bg), transparent 45%),
     var(--app-bg);
 }
 
@@ -151,11 +153,6 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .mat-mdc-snack-bar-container .mat-mdc-snack-bar-action {
-    transition: none;
-  }
-}
 /* SELECT DROPDOWNS */
 
 .editor-select-panel.mat-mdc-select-panel {
@@ -188,12 +185,9 @@ body {
   --mdc-outlined-text-field-container-shape: 4px;
   --mdc-outlined-text-field-input-text-color: var(--app-text);
   --mdc-outlined-text-field-label-text-color: var(--app-muted);
-  --mdc-outlined-text-field-outline-color: light-dark(#7b8ba1, #ffffff24);
-  --mdc-outlined-text-field-hover-outline-color: light-dark(#53647a, #ffffff45);
-  --mdc-outlined-text-field-hover-label-text-color: light-dark(
-    #182436,
-    #c8d5e6
-  );
+  --mdc-outlined-text-field-outline-color: var(--field-border);
+  --mdc-outlined-text-field-hover-outline-color: var(--common-color);
+  --mdc-outlined-text-field-hover-label-text-color: var(var(--app-accent))
   --mdc-outlined-text-field-focus-outline-color: var(--app-accent);
   --mdc-outlined-text-field-focus-label-text-color: var(--app-accent);
   --mdc-outlined-text-field-caret-color: var(--app-accent);
@@ -224,7 +218,6 @@ body {
 
   --mat-datepicker-calendar-body-label-text-color: var(--app-muted);
   --mat-datepicker-calendar-date-text-color: var(--app-muted);
-  --mat-datepicker-calendar-date-disabled-state-text-color: #637085;
 
   --mat-datepicker-calendar-date-hover-state-background-color: var(--app-accent)
     18;
@@ -234,26 +227,23 @@ body {
   --mat-datepicker-calendar-date-selected-state-background-color: var(
     --app-accent
   );
-  --mat-datepicker-calendar-date-selected-state-text-color: #091426;
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--app-text);
 
   --mat-datepicker-calendar-date-today-outline-color: var(--app-accent);
-  --mat-datepicker-calendar-date-today-selected-state-outline-color: #091426;
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--app-text);
 }
 
 /* These rules must be outside the block above. */
 .mat-calendar.editor-calendar {
   background-color: var(--app-surface);
-  color: #dce5f2;
   border-radius: 14px;
 }
 
 .mat-datepicker-content:has(.editor-calendar) {
   background-color: var(--app-surface);
-  color: #dce5f2;
 
-  border: 1px solid #ffffff18;
+  border: 1px solid var(--app-border);
   border-radius: 14px;
-  box-shadow: 0 16px 44px #00000045;
 }
 
 .media-upload-dialog {
@@ -263,7 +253,7 @@ body {
 
 .media-upload-dialog .mat-mdc-dialog-surface {
   background-color: var(--app-surface);
-  border: 1px solid #ffffff18;
+  border: 1px solid var(--app-border);
   border-radius: 16px;
 }
 
@@ -274,7 +264,7 @@ body {
 
 .delete-confirmation-dialog .mat-mdc-dialog-surface {
   background-color: var(--app-surface);
-  border: 1px solid #ffffff18;
+  border: 1px solid var(--app-border);
   border-radius: 16px;
 }
 
@@ -285,7 +275,7 @@ body {
 
 .genre-editor-dialog .mat-mdc-dialog-surface {
   background-color: var(--app-surface);
-  border: 1px solid #ffffff18;
+  border: 1px solid var(--app-border);
   border-radius: 16px;
 }
 

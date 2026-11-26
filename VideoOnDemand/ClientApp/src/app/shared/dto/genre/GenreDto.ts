@@ -1,4 +1,4 @@
-export interface GenreDto{
-    id:number;
-    name:string;
+export interface GenreDto {
+    id: number;
+    name: string;
 }

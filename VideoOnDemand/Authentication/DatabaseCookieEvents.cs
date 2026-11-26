@@ -1,4 +1,4 @@
-﻿using Domain.Enums;
+﻿using Domain.Entities;
 using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -12,7 +12,7 @@ namespace VideoOnDemand.Authentication
         public override async Task ValidatePrincipal(
         CookieValidatePrincipalContext cookieContext)
         {
-            var idClaim = cookieContext.Principal?
+            string? idClaim = cookieContext.Principal?
                 .FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (!int.TryParse(idClaim, out var userId))
@@ -21,18 +21,18 @@ namespace VideoOnDemand.Authentication
                 return;
             }
 
-            var user = await context.Users
+            UserEntity? user = await context.Users
                 .AsNoTracking()
                 .SingleOrDefaultAsync(
                     user => user.Id == userId,
                     cookieContext.HttpContext.RequestAborted);
 
-            var cookieRole = cookieContext.Principal?
+            string? cookieRole = cookieContext.Principal?
                 .FindFirstValue(ClaimTypes.Role);
 
             if (
                 user is null ||
-                !Enum.IsDefined(typeof(UserRole), user.Role) ||
+                !Enum.IsDefined(user.Role) ||
                 cookieRole != user.Role.ToString())
             {
                 await RejectAsync(cookieContext);

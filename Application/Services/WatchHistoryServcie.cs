@@ -63,7 +63,7 @@ namespace Application.Services
         {
             ProgressResult? result = await watchHistoryRepository.GetProgressAsync(userId, mediaAssetId, ct);
 
-            if (result is null)
+            if (result is null || result.Duration is null)
             {
                 return new WatchProgressDto
                 {
@@ -76,7 +76,7 @@ namespace Application.Services
                 PositionInSeconds = Math.Clamp(
                     result.Position,
                     0,
-                    Math.Max(0, result.Duration))
+                    Math.Max(0, result.Duration!.Value))
             };
         }
 
@@ -121,7 +121,7 @@ namespace Application.Services
             }
 
             DateTime updatedAt = DateTime.UtcNow;
-            UpsertStateAsync(userId, movieId, state, updatedAt, ct);
+            UpsertStateAsync(userId, titleId, state, updatedAt, ct);
 
             return true;
         }
@@ -138,7 +138,7 @@ namespace Application.Services
             }
 
             DateTime updatedAt = DateTime.UtcNow;
-            UpsertStateAsync(userId, seriesId, state, updatedAt, ct);
+            UpsertStateAsync(userId, titleId, state, updatedAt, ct);
 
             return true;
         }

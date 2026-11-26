@@ -1,5 +1,5 @@
 <div class="auth-page">
-  <section class="auth-card" aria-labelledby="auth-title">
+  <section class="auth-card">
     <header class="auth-card__header">
 
       <h1 id="auth-title">
@@ -15,25 +15,23 @@
       </p>
     </header>
 
-    <div class="auth-tabs" role="group" aria-label="Account options">
-      <button type="button" [class.active]="!isRegister" [attr.aria-pressed]="!isRegister" [disabled]="isSubmitting"
-        (click)="setMode('login')">
+    <div class="auth-tabs" role="group">
+      <button type="button" [class.active]="!isRegister" [disabled]="isSubmitting" (click)="setMode('login')">
         Sign in
       </button>
 
-      <button type="button" [class.active]="isRegister" [attr.aria-pressed]="isRegister" [disabled]="isSubmitting"
-        (click)="setMode('register')">
+      <button type="button" [class.active]="isRegister" [disabled]="isSubmitting" (click)="setMode('register')">
         Register
       </button>
     </div>
 
-    <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="isSubmitting">
+    <form [formGroup]="form" (ngSubmit)="submit()">
       @if (isRegister) {
       <div class="field">
         <label for="confirm-password">Display name</label>
 
         <input id="display-name" type='text' formControlName="displayName" autocomplete="displayName"
-          [readOnly]="isSubmitting" aria-describedby="displayName-error" />
+          [readOnly]="isSubmitting" />
 
         <span id="confirmation-error" class="field__error">
           @if (form.controls.displayName.touched && form.controls.displayName.invalid) {
@@ -46,7 +44,7 @@
         <label for="email">Email address</label>
 
         <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="you@example.com"
-          [readOnly]="isSubmitting" aria-describedby="email-error" />
+          [readOnly]="isSubmitting" />
 
         <span id="email-error" class="field__error">
           @if (form.controls.email.touched && form.controls.email.invalid) {
@@ -62,12 +60,10 @@
           <input id="password" [type]="showPassword ? 'text' : 'password'" formControlName="password"
             [attr.autocomplete]="
               isRegister ? 'new-password' : 'current-password'
-            " [readOnly]="isSubmitting" aria-describedby="password-error" />
+            " [readOnly]="isSubmitting" />
 
-          <button type="button" class="field__visibility" [attr.aria-label]="
-              showPassword ? 'Hide password' : 'Show password'
-            " [attr.aria-pressed]="showPassword" (click)="showPassword = !showPassword">
-            <span class="material-symbols-outlined" aria-hidden="true">
+          <button type="button" class="field__visibility" (click)="showPassword = !showPassword">
+            <span class="material-symbols-outlined">
               {{ showPassword ? 'visibility_off' : 'visibility' }}
             </span>
           </button>
@@ -92,7 +88,7 @@
         <label for="confirm-password">Confirm password</label>
 
         <input id="confirm-password" [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword"
-          autocomplete="new-password" [readOnly]="isSubmitting" aria-describedby="confirmation-error" />
+          autocomplete="new-password" [readOnly]="isSubmitting" />
 
         <span id="confirmation-error" class="field__error">
           @if (
@@ -118,7 +114,7 @@
         : 'Sign in'
         }}
 
-        <span class="material-symbols-outlined" aria-hidden="true">
+        <span class="material-symbols-outlined">
           arrow_forward
         </span>
       </button>
@@ -134,7 +130,7 @@
   </section>
 
   <a routerLink="/home" class="auth-page__back">
-    <span class="material-symbols-outlined" aria-hidden="true">
+    <span class="material-symbols-outlined">
       arrow_back
     </span>
     Back to browsing

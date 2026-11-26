@@ -1,7 +1,6 @@
 ﻿using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
-using Infrastructure.Storage;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -97,57 +96,32 @@ namespace Infrastructure.Persistence
                 SeriesId = series.Id,
             };
 
-            EpisodeEntity[] episodes = [
-                new() {
-                    Id= 1,
-                    EpisodeNumber = 1,
-                    Description = "Pre-transcoded demonstration episode.",
-                    Title = "Demo Epsidoe One",
-                    DurationInSeconds = 15,
-                    Season = season,
-                    SeasonId = season.Id,
-                },
-                new() {
-                    Id = 2,
-                    EpisodeNumber = 2,
-                    Description = "Pre-transcoded demonstration episode.",
-                    Title = "Demo Epsidoe Two",
-                    DurationInSeconds = 15,
-                    Season = season,
-                    SeasonId = season.Id,
-                },
-            ];
-
-            foreach (EpisodeEntity episode in episodes)
+            EpisodeEntity episode = new()
             {
-                MediaAssetEntity mediaAsset = new()
-                {
-                    EpisodeId = episode.Id,
-                    Episode = episode,
-                    OriginalExtension = ".mp4",
-                    Status = MediaAssetStatus.Ready
-                };
+                Id = 1,
+                EpisodeNumber = 1,
+                Description = "Pre-transcoded demonstration episode.",
+                Title = "Demo Epsidoe One",
+                DurationInSeconds = 15,
+                Season = season,
+                SeasonId = season.Id,
+            };
 
-                if (File.Exists(videoPathService.GetMasterPlaylistPath(mediaAsset)))
-                {
-                    context.MediaAssets.Add(mediaAsset);
-                }
+
+            MediaAssetEntity mediaAsset = new()
+            {
+                EpisodeId = episode.Id,
+                Episode = episode,
+                OriginalExtension = ".mp4",
+                Status = MediaAssetStatus.Ready
+            };
+
+            if (File.Exists(videoPathService.GetMasterPlaylistPath(mediaAsset)))
+            {
+                context.MediaAssets.Add(mediaAsset);
             }
         }
 
-        private static void CreateAdminUser(AppDbContext context, string demoAdminPasswordhash)
-        {
-            UserEntity user = new()
-            {
-                DisplayName = "Admin",
-                Email = "admin@email.com",
-                NormalizedEmail = "ADMIN@EMAIL.COM",
-                PasswordHash = demoAdminPasswordhash,
-                Role = UserRole.Admin,
-            };
-
-            context.Users.Add(user);
-        }
 
         private static async Task CreateDemoAdminAsync(AppDbContext context, IPasswordHasher<UserEntity> passwordHasher, string password)
         {

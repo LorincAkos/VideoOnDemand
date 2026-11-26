@@ -39,7 +39,7 @@ namespace TranscodeWorker.Services
             }
             catch (Exception ex)
             {
-                logger.LogError(ex,"Transcode job {JobId} failed.", jobId);
+                logger.LogError(ex, "Transcode job {JobId} failed.", jobId);
                 TryDeleteHls(mediaAsset, jobId);
                 await transcodeJobService.FailAsync(jobId, ex.Message, ct);
 

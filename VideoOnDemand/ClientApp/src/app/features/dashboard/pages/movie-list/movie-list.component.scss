@@ -17,7 +17,6 @@
   mat-icon {
     width: 20px;
     height: 20px;
-    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -83,7 +82,7 @@
     }
 
     .material-symbols-outlined {
-      color: #8f9dab;
+      color: var(--app-muted);
       font-size: 22px;
     }
 
@@ -101,7 +100,7 @@
       font-size: 14px;
 
       &::placeholder {
-        color: #758696;
+        color: var(--app-muted);
       }
     }
   }
@@ -132,13 +131,11 @@
 
     transition:
       background-color 160ms ease,
-      transform 160ms ease,
-      box-shadow 160ms ease;
+      transform 160ms ease;
 
     &:hover {
       background: var(--app-accent-hover);
       transform: translateY(-1px);
-      box-shadow: 0 6px 24px #71a7ff20;
     }
 
     &:active {
@@ -148,7 +145,6 @@
 
   &__table-card {
     overflow: hidden;
-    background: #ffffff02;
     border: 1px solid var(--app-border);
     border-radius: 4px;
   }
@@ -180,7 +176,7 @@
 
     &:hover,
     &:focus-within {
-      background: #71a7ff05;
+      background: var(--common-bg);
     }
   }
 
@@ -234,7 +230,6 @@
 }
 
 .primary-button {
-  flex-shrink: 0;
   padding-inline: 18px;
   color: var(--app-button-text);
   background: var(--app-accent);
@@ -272,7 +267,7 @@
   }
 
   &--danger {
-    color: #ee9b9b;
+    color: var(--alert);
 
     &:hover {
       color: var(--danger-color);
@@ -332,7 +327,7 @@
   mat-icon {
     width: 32px;
     height: 32px;
-    color: #6c829e;
+    color: var(--common-color);
     font-size: 32px;
   }
 
@@ -350,12 +345,5 @@
       align-items: flex-start;
       gap: 18px;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .movie-admin button,
-  .movie-admin__row {
-    transition: none;
   }
 }

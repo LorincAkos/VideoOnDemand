@@ -1,9 +1,6 @@
 <div class="delete-dialog">
   <header class="delete-dialog__header">
-    <span
-      class="material-symbols-outlined delete-dialog__icon"
-      aria-hidden="true"
-    >
+    <span class="material-symbols-outlined delete-dialog__icon">
       delete
     </span>
 
@@ -15,20 +12,12 @@
   </mat-dialog-content>
 
   <mat-dialog-actions class="delete-dialog__actions">
-    <button
-      type="button"
-      class="cancel-button"
-      (click)="onCloseClick()"
-    >
+    <button type="button" class="cancel-button" (click)="onCloseClick()">
       Cancel
     </button>
 
-    <button
-      type="button"
-      class="delete-button"
-      (click)="onDeleteClick()"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">
+    <button type="button" class="delete-button" (click)="onDeleteClick()">
+      <span class="material-symbols-outlined">
         delete
       </span>
       Delete record

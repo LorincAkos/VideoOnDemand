@@ -17,6 +17,11 @@ import { MovieService } from '../../../../core/api/movie.service';
 })
 export class MovieDetailsComponent {
   private readonly movieService = inject(MovieService)
+  private readonly router = inject(Router)
+  private readonly route = inject(ActivatedRoute)
+  readonly authService = inject(AuthService)
+  private readonly watchHistoryService = inject(WatchHistoryService)
+
   readonly movie = signal<MovieDto | null>(null);
   readonly loading = signal(true);
   readonly error = signal(false);
@@ -29,14 +34,6 @@ export class MovieDetailsComponent {
   ribbonText = computed(() =>
     this.movie() !== null ? this.highlightType[this.movie()!.highlight] : this.highlightType.None
   );
-
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-    readonly authService: AuthService,
-    private readonly watchHistoryService: WatchHistoryService,
-
-  ) { }
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
@@ -72,12 +69,8 @@ export class MovieDetailsComponent {
     this.router.navigate(["/movie"]);
   }
 
-  onGenreClick(genre: string) {
-    this.router.navigate(['search'], { queryParams: { genre: genre } });
-  }
-
   formatDuration(seconds: number | undefined): string {
-    if(seconds == undefined) return 'Unknown'    
+    if (seconds == undefined) return 'Unknown'
     const hours = Math.floor(seconds / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
 
@@ -126,8 +119,5 @@ export class MovieDetailsComponent {
           console.error('Could not update watch state:', error);
         },
       });
-  }
-  test(){
-    console.log("ads")
   }
 }

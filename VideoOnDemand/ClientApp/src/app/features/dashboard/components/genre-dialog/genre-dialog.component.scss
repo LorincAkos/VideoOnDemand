@@ -72,7 +72,7 @@
   transition: background-color 160ms ease;
 
   .material-symbols-outlined {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   &:hover {
@@ -98,11 +98,5 @@
     &__actions {
       padding: 16px 18px;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .save-button {
-    transition: none;
   }
 }

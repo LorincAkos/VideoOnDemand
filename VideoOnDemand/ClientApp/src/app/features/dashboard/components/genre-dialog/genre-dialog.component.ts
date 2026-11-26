@@ -25,17 +25,15 @@ import { GenreService } from '../../../../core/api/genre.service';
 export class GenreDialogComponent implements OnInit {
   private fb = inject(FormBuilder);
   private readonly genreService = inject(GenreService);
+  private readonly dialogRef = inject(MatDialogRef<GenreDialogComponent, boolean>);
   readonly data = inject<{ id: number | undefined }>(MAT_DIALOG_DATA);
+
   originalGenre: GenreDto | undefined;
 
   genreName = this.fb.nonNullable.control<string>('');
   readonly genreForm = this.fb.group({
     name: this.genreName,
   });
-  
-  constructor(
-    private readonly dialogRef: MatDialogRef<GenreDialogComponent, boolean>,
-  ) {}
 
   ngOnInit(): void {
     const id = this.data.id;
@@ -49,7 +47,7 @@ export class GenreDialogComponent implements OnInit {
     }
   }
 
-  formSetter() {}
+  formSetter() { }
   isGenremodified(): boolean {
     return this.originalGenre?.name !== this.genreName.value;
   }

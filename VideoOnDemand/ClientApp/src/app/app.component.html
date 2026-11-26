@@ -2,7 +2,7 @@
   <nav class="navbar" aria-label="Main navigation">
     <div class="navbar__container">
       <a href="" class="navbar__brand" aria-label="VoD home">
-        <span class="navbar__brand-icon" aria-hidden="true">
+        <span class="navbar__brand-icon">
           <span class="material-symbols-outlined">play_arrow</span>
         </span>
 
@@ -11,13 +11,8 @@
 
       <ul class="navbar__menu">
         <li>
-          <a
-            routerLink="/home"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar__link"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">
+          <a routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined">
               home
             </span>
             Home
@@ -25,13 +20,8 @@
         </li>
 
         <li>
-          <a
-            routerLink="/movie"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar__link"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">
+          <a routerLink="/movie" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined">
               movie
             </span>
             Movies
@@ -39,77 +29,48 @@
         </li>
 
         <li>
-          <a
-            routerLink="/series"
-            routerLinkActive="active"
-            ariaCurrentWhenActive="page"
-            class="navbar__link"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">
+          <a routerLink="/series" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined">
               live_tv
             </span>
             Series
           </a>
         </li>
         @if (authService.isLoggedIn()) {
-          <li>
-            <a
-              routerLink="/profile"
-              routerLinkActive="active"
-              ariaCurrentWhenActive="page"
-              class="navbar__link"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">
-                person
-              </span>
-              Profile
-            </a>
-          </li>
+        <li>
+          <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined">
+              person
+            </span>
+            Profile
+          </a>
+        </li>
         } @else {
-          <li>
-            <a
-              routerLink="/login"
-              routerLinkActive="active"
-              ariaCurrentWhenActive="page"
-              class="navbar__link"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">
-                login
-              </span>
-              Login
-            </a>
-          </li>
+        <li>
+          <a routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page" class="navbar__link">
+            <span class="material-symbols-outlined">
+              login
+            </span>
+            Login
+          </a>
+        </li>
         }
         @if (authService.isAdmin()) {
-          <li class="navbar__dashboard">
-            <a
-              routerLink="/dashboard"
-              routerLinkActive="active"
-              ariaCurrentWhenActive="page"
-              class="navbar__link navbar__link--dashboard"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">
-                dashboard
-              </span>
-              Dashboard
-            </a>
-          </li>
+        <li class="navbar__dashboard">
+          <a routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page"
+            class="navbar__link navbar__link--dashboard">
+            <span class="material-symbols-outlined">
+              dashboard
+            </span>
+            Dashboard
+          </a>
+        </li>
         }
-        <div
-          class="theme-toggle"
-          [class.theme-toggle--dark]="theme() === 'dark'"
-        >
-          <mat-slide-toggle
-            aria-label="Dark mode"
-            [checked]="theme() === 'dark'"
-            [hideIcon]="true"
-            (change)="toggleTheme()"
-          ></mat-slide-toggle>
+        <div class="theme-toggle" [class.theme-toggle--dark]="theme() === 'dark'">
+          <mat-slide-toggle aria-label="Dark mode" [checked]="theme() === 'dark'" [hideIcon]="true"
+            (change)="toggleTheme()"></mat-slide-toggle>
 
-          <span
-            class="material-symbols-outlined theme-toggle__icon"
-            aria-hidden="true"
-          >
+          <span class="material-symbols-outlined theme-toggle__icon">
             {{ theme() === "dark" ? "dark_mode" : "light_mode" }}
           </span>
         </div>

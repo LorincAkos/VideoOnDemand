@@ -2,7 +2,6 @@
 {
     public class WatchProgressEntity
     {
-        public int Id { get; set; }
         public int UserId { get; set; }
         public int MediaAssetId { get; set; }
         public int PositionInSeconds { get; set; }

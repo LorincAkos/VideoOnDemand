@@ -18,7 +18,6 @@
   mat-icon {
     width: 20px;
     height: 20px;
-    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -56,7 +55,6 @@
 
   &__table-card {
     overflow: hidden;
-    background: #ffffff02;
     border: 1px solid var(--app-border);
     border-radius: 4px;
   }
@@ -117,7 +115,7 @@
     &:hover,
     &:focus-within,
     &--expanded {
-      background: #71a7ff05;
+      background: var(--common-bg);
     }
   }
 
@@ -171,7 +169,7 @@
     }
 
     &--danger {
-      color: #ee9b9b;
+      color: var(--alert);
 
       &:hover {
         color: var(--danger-color);
@@ -347,9 +345,9 @@
   }
 
   &--processing {
-    color: #ebc17d;
-    background: #e6ad4a0d;
-    border-color: #e6ad4a20;
+    color: var(--warning-color);
+    background: var(--warning-bg);
+    border-color: var(--warning-border);
   }
 
   &--ready {
@@ -389,7 +387,6 @@
     place-items: center;
     width: 36px;
     height: 36px;
-    flex-shrink: 0;
 
     color: var(--common-color);
     background: var(--common-bg);
@@ -397,8 +394,8 @@
   }
 
   &--error &__icon {
-    color: #f2adad;
-    background: #f871710d;
+    color: var(--danger-color);
+    background: var(--danger-border);
   }
 
   &__trigger {
@@ -496,7 +493,7 @@
   >mat-icon {
     width: 30px;
     height: 30px;
-    color: #6c829e;
+    color: var(--common-color);
     font-size: 30px;
   }
 
@@ -505,7 +502,7 @@
   }
 
   &--error {
-    color: #f2adad;
+    color: var(--alert);
   }
 }
 
@@ -522,14 +519,5 @@
       flex-direction: column;
       gap: 16px;
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .secondary-button,
-  .media-admin__row,
-  .log-card__error-chevron {
-    transition: none;
   }
 }

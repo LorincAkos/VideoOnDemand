@@ -1,12 +1,11 @@
-﻿using TranscodeWorker.Models;
+﻿using Application.Constants;
+using TranscodeWorker.Models;
+using TranscodeWorker.Options;
 
 namespace TranscodeWorker.Services
 {
-    public class FfmpegService
+    public class FfmpegService()
     {
-        private const string FfmpegExecutable = "ffmpeg";
-        private const string SegmentDurationInSeconds = "6";
-        private const string VariantPlaylistfileName = "index.m3u8";
         private static readonly VideoRendition[] Ladder =
             [
                 new("1080p", 1920, 1080, 5000, 5350, 7500),
@@ -24,7 +23,7 @@ namespace TranscodeWorker.Services
             return [new VideoRendition($"{height}p", width, height, 900, 963, 1350)];
         }
 
-        public static async Task ConvertVideoAsync(string inputPath, string outputPath, VideoSource source, List<VideoRendition> renditions, CancellationToken ct)
+        public static async Task ConvertVideoAsync(string inputPath, string outputPath, VideoSource source, List<VideoRendition> renditions, FfmpegOptions settings, CancellationToken ct)
         {
             foreach (VideoRendition rendition in renditions)
             {
@@ -34,7 +33,7 @@ namespace TranscodeWorker.Services
                     $"pad={rendition.Width}:{rendition.Height}:(ow-iw)/2:(oh-ih)/2," +
                     "setsar=1";
 
-                await FfmpegProcessRunner.RunAsync(FfmpegExecutable,
+                await FfmpegProcessRunner.RunAsync(settings.Executable,
                 [
                     "-y", "-i", inputPath, "-map", $"0:{source.StreamIndex}", "-an",
                     "-vf", filter,
@@ -47,20 +46,21 @@ namespace TranscodeWorker.Services
                     "-maxrate", $"{rendition.MaxRateKbps}k",
                     "-bufsize", $"{rendition.BufferKbps}k",
                     "-sc_threshold", "0",
-                    "-force_key_frames", $"expr:gte(t,n_forced*{SegmentDurationInSeconds})",
+                    "-force_key_frames", $"expr:gte(t,n_forced*{settings.SegmentDurationInSeconds})",
                     "-f", "hls",
-                    "-hls_time", SegmentDurationInSeconds,
+                    "-hls_time", settings.SegmentDurationInSeconds.ToString(),
                     "-hls_playlist_type", "vod",
                     "-hls_segment_type", "fmp4",
                     "-hls_flags", "independent_segments",
-                    "-hls_fmp4_init_filename", "init.mp4",
-                    "-hls_segment_filename", "segment_%05d.m4s", VariantPlaylistfileName
+                    "-hls_fmp4_init_filename", HlsConstants.InitializationFileName,
+                    "-hls_segment_filename", HlsConstants.SegmentFileNamePattern,
+                    HlsConstants.VariantPlaylistFileName
                 ], directory, ct);
             }
         }
 
         public static async Task<List<HlsAudioTrack>> ConvertAudioAsync(string inputPath,
-            string outputPath, List<AudioSource> audioSources, CancellationToken ct)
+            string outputPath, List<AudioSource> audioSources, FfmpegOptions settings, CancellationToken ct)
         {
             List<HlsAudioTrack> result = [];
             for (int i = 0; i < audioSources.Count; i++)
@@ -70,7 +70,7 @@ namespace TranscodeWorker.Services
                 string directory = Path.Combine(outputPath, "audio", id);
                 Directory.CreateDirectory(directory);
 
-                await FfmpegProcessRunner.RunAsync(FfmpegExecutable,
+                await FfmpegProcessRunner.RunAsync(settings.Executable,
                 [
                     "-y", "-i", inputPath, "-map", $"0:{source.StreamIndex}", "-vn",
                     "-c:a", "aac",
@@ -78,15 +78,15 @@ namespace TranscodeWorker.Services
                     "-ac", "2",
                     "-ar", "48000",
                     "-f", "hls",
-                    "-hls_time", SegmentDurationInSeconds,
+                    "-hls_time", settings.SegmentDurationInSeconds.ToString(),
                     "-hls_playlist_type", "vod",
                     "-hls_segment_type", "fmp4",
-                    "-hls_fmp4_init_filename", "init.mp4",
-                    "-hls_segment_filename", "segment_%05d.m4s", VariantPlaylistfileName
+                    "-hls_fmp4_init_filename", HlsConstants.InitializationFileName,
+                    "-hls_segment_filename", HlsConstants.SegmentFileNamePattern, HlsConstants.VariantPlaylistFileName
                 ], directory, ct);
 
                 result.Add(new HlsAudioTrack(source.Name, source.Language,
-                    $"audio/{id}/{VariantPlaylistfileName}", i == 0));
+                    $"audio/{id}/{HlsConstants.VariantPlaylistFileName}", i == 0));
             }
             return result;
         }

@@ -9,5 +9,5 @@ export interface MovieDto {
   highlight: HighlightType;
   genres: string[];
   durationInSeconds?: number;
-  mediaAssetId : number;
+  mediaAssetId: number;
 }

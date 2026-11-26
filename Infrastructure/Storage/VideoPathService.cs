@@ -1,4 +1,5 @@
-﻿using Application.Interfaces.Services;
+﻿using Application.Constants;
+using Application.Interfaces.Services;
 using Domain.Entities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
@@ -13,7 +14,7 @@ namespace Infrastructure.Storage
          IConfiguration configuration,
          IHostEnvironment environment)
         {
-            var relativeRootPath = configuration["VideoStorage:RootPath"]
+            string relativeRootPath = configuration["VideoStorage:RootPath"]
                 ?? throw new InvalidOperationException(
                     "Video storage root path is not configured.");
 
@@ -49,9 +50,31 @@ namespace Infrastructure.Storage
 
         public string GetMasterPlaylistPath(MediaAssetEntity mediaAsset)
         {
-            return Path.Combine(
-                GetHlsDirectory(mediaAsset),
-                "master.m3u8");
+            return Path.Combine(GetHlsDirectory(mediaAsset), HlsConstants.MasterPlaylistFileName);
+        }
+
+        public string GetHlsSeasonFolderPath(SeasonEntity season)
+        {
+            string relativePath = Path.Combine(nameof(SeriesEntity), season.SeriesId.ToString(), season.Id.ToString());
+            return Path.Combine(rootPath, "Hls", relativePath);
+        }
+
+        public string GetRawSeasonFolderPath(SeasonEntity season)
+        {
+            string relativePath = Path.Combine(nameof(SeriesEntity), season.SeriesId.ToString(), season.Id.ToString());
+            return Path.Combine(rootPath, "Raw", relativePath);
+        }
+
+        public string GetHlsSeriesFolderPath(SeriesEntity series)
+        {
+            string relativePath = Path.Combine(nameof(SeriesEntity), series.Id.ToString());
+            return Path.Combine(rootPath, "Hls", relativePath);
+        }
+
+        public string GetRawSeriesFolderPath(SeriesEntity series)
+        {
+            string relativePath = Path.Combine(nameof(SeriesEntity), series.Id.ToString());
+            return Path.Combine(rootPath, "Raw", relativePath);
         }
 
         private static string GetMediaRelativePath(MediaAssetEntity mediaAsset)

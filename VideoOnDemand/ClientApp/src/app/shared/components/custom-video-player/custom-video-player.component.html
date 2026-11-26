@@ -1,107 +1,50 @@
 @if (videoPlayerService.error$ | async; as errorMessage) {
-  <div class="player-error" role="alert">
-    <span class="material-symbols-outlined" aria-hidden="true">
-      error_outline
-    </span>
-    <p>{{ errorMessage }}</p>
-  </div>
+<div class="player-error" role="alert">
+  <span class="material-symbols-outlined">
+    error_outline
+  </span>
+  <p>{{ errorMessage }}</p>
+</div>
 }
-<div
-  #playerContainer
-  class="custom-player"
-  (pointermove)="showControls()"
-  (pointerleave)="hideControls()"
-  (keydown.escape)="qualityMenuOpen = false"
->
-  <video
-    #videoPlayer
-    class="custom-player__video"
-    playsinline
-    preload="metadata"
-    aria-label="Video player"
-    (click)="togglePlayback()"
-    (play)="onPlay()"
-    (pause)="onPause()"
-    (ended)="onEnded()"
-    (seeked)="onSeeked()"
-    (timeupdate)="updateTime()"
-    (loadedmetadata)="updateTime()"
-    (durationchange)="updateTime()"
-    (volumechange)="updateVolume()"
-  >
+<div #playerContainer class="custom-player" (pointermove)="showControls()" (pointerleave)="hideControls()"
+  (keydown.escape)="qualityMenuOpen = false">
+  <video #videoPlayer class="custom-player__video" playsinline preload="metadata" (click)="togglePlayback()"
+    (play)="onPlay()" (pause)="onPause()" (ended)="onEnded()" (seeked)="onSeeked()" (timeupdate)="updateTime()"
+    (loadedmetadata)="updateTime()" (durationchange)="updateTime()" (volumechange)="updateVolume()">
     Your browser does not support HTML video.
   </video>
 
   @if (isPaused) {
-    <button
-      type="button"
-      class="custom-player__center-play"
-      aria-label="Play"
-      (click)="togglePlayback()"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">
-        play_arrow
-      </span>
-    </button>
+  <button type="button" class="custom-player__center-play" (click)="togglePlayback()">
+    <span class="material-symbols-outlined">
+      play_arrow
+    </span>
+  </button>
   }
 
-  <div
-    #playerControls
-    class="custom-player__controls"
-    [class.custom-player__controls--visible]="
+  <div #playerControls class="custom-player__controls" [class.custom-player__controls--visible]="
       controlsVisible || isPaused || qualityMenuOpen
-    "
-    (focusin)="showControls()"
-    (focusout)="scheduleHideControls()"
-  >
-    <input
-      class="custom-player__seek"
-      type="range"
-      min="0"
-      [max]="duration || 0"
-      step="0.1"
-      [value]="currentTime"
-      [disabled]="duration <= 0"
-      [style.--progress]="progress + '%'"
-      aria-label="Seek video"
-      (input)="seek($event)"
-    />
+    " (focusin)="showControls()" (focusout)="scheduleHideControls()">
+    <input class="custom-player__seek" type="range" min="0" [max]="duration || 0" step="0.1" [value]="currentTime"
+      [disabled]="duration <= 0" [style.--progress]="progress + '%'" (input)="seek($event)" />
 
     <div class="custom-player__bar">
       <div class="custom-player__group">
-        <button
-          type="button"
-          class="custom-player__button"
-          [attr.aria-label]="isPaused ? 'Play' : 'Pause'"
-          (click)="togglePlayback()"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">
+        <button type="button" class="custom-player__button" (click)="togglePlayback()">
+          <span class="material-symbols-outlined">
             {{ isPaused ? 'play_arrow' : 'pause' }}
           </span>
         </button>
 
         <div class="custom-player__volume">
-          <button
-            type="button"
-            class="custom-player__button"
-            [attr.aria-label]="isMuted ? 'Unmute' : 'Mute'"
-            (click)="toggleMute()"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">
+          <button type="button" class="custom-player__button" (click)="toggleMute()">
+            <span class="material-symbols-outlined">
               {{ isMuted ? 'volume_off' : 'volume_up' }}
             </span>
           </button>
 
-          <input
-            class="custom-player__volume-slider"
-            type="range"
-            min="0"
-            max="1"
-            step="0.05"
-            [value]="isMuted ? 0 : volume"
-            aria-label="Volume"
-            (input)="setVolume($event)"
-          />
+          <input class="custom-player__volume-slider" type="range" min="0" max="1" step="0.05"
+            [value]="isMuted ? 0 : volume" (input)="setVolume($event)" />
         </div>
 
         <span class="custom-player__time">
@@ -110,128 +53,75 @@
       </div>
 
       <div class="custom-player__group">
-        <button
-          type="button"
-          class="custom-player__button"
-          aria-label="Rewind 15 seconds"
-          title="Rewind 15 seconds"
-          (click)="skip(-15)"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">
+        <button type="button" class="custom-player__button" title="Rewind 15 seconds" (click)="skip(-15)">
+          <span class="material-symbols-outlined">
             replay
           </span>
-          <span class="skip-number" aria-hidden="true">15</span>
+          <span class="skip-number">15</span>
         </button>
 
-        <button
-          type="button"
-          class="custom-player__button"
-          aria-label="Forward 15 seconds"
-          title="Forward 15 seconds"
-          (click)="skip(15)"
-        >
-          <span
-            class="material-symbols-outlined forward-icon"
-            aria-hidden="true"
-          >
+        <button type="button" class="custom-player__button" title="Forward 15 seconds" (click)="skip(15)">
+          <span class="material-symbols-outlined forward-icon">
             replay
           </span>
-          <span class="skip-number" aria-hidden="true">15</span>
+          <span class="skip-number">15</span>
         </button>
 
         @if (videoPlayerService.qualities().length > 0) {
-          <div
-            class="custom-player__settings"
-            (focusout)="onSettingsFocusOut($event)"
-          >
-            <button
-              type="button"
-              class="custom-player__button"
-              [class.custom-player__button--active]="qualityMenuOpen"
-              aria-label="Quality settings"
-              [attr.aria-expanded]="qualityMenuOpen"
-              (click)="qualityMenuOpen = !qualityMenuOpen; showControls()"
-            >
-              <span class="material-symbols-outlined" aria-hidden="true">
-                settings
+        <div class="custom-player__settings" (focusout)="onSettingsFocusOut($event)">
+          <button type="button" class="custom-player__button" [class.custom-player__button--active]="qualityMenuOpen"
+            (click)="qualityMenuOpen = !qualityMenuOpen; showControls()">
+            <span class="material-symbols-outlined">
+              settings
+            </span>
+          </button>
+
+          @if (qualityMenuOpen) {
+          <div class="custom-player__menu" role="group">
+            <div class="custom-player__menu-header">
+              Quality
+            </div>
+
+            <button type="button" class="custom-player__quality" (click)="selectQuality(-1)">
+              <span class="custom-player__check">
+                @if (videoPlayerService.selectedQuality() === -1) {
+                <span class="material-symbols-outlined">
+                  check
+                </span>
+                }
               </span>
+              <span>Auto</span>
             </button>
 
-            @if (qualityMenuOpen) {
-              <div
-                class="custom-player__menu"
-                role="group"
-                aria-label="Video quality"
-              >
-                <div class="custom-player__menu-header">
-                  Quality
-                </div>
-
-                <button
-                  type="button"
-                  class="custom-player__quality"
-                  [attr.aria-pressed]="
-                    videoPlayerService.selectedQuality() === -1
-                  "
-                  (click)="selectQuality(-1)"
-                >
-                  <span class="custom-player__check">
-                    @if (videoPlayerService.selectedQuality() === -1) {
-                      <span
-                        class="material-symbols-outlined"
-                        aria-hidden="true"
-                      >
-                        check
-                      </span>
-                    }
-                  </span>
-                  <span>Auto</span>
-                </button>
-
-                @for (
-                  quality of videoPlayerService.qualities();
-                  track quality.index
+            @for (
+            quality of videoPlayerService.qualities();
+            track quality.index
+            ) {
+            <button type="button" class="custom-player__quality" (click)="selectQuality(quality.index)">
+              <span class="custom-player__check">
+                @if (
+                videoPlayerService.selectedQuality() === quality.index
                 ) {
-                  <button
-                    type="button"
-                    class="custom-player__quality"
-                    [attr.aria-pressed]="
-                      videoPlayerService.selectedQuality() === quality.index
-                    "
-                    (click)="selectQuality(quality.index)"
-                  >
-                    <span class="custom-player__check">
-                      @if (
-                        videoPlayerService.selectedQuality() === quality.index
-                      ) {
-                        <span
-                          class="material-symbols-outlined"
-                          aria-hidden="true"
-                        >
-                          check
-                        </span>
-                      }
-                    </span>
-
-                    <span>{{ quality.label }}</span>
-
-                    @if (quality.height >= 720) {
-                      <span class="custom-player__hd">HD</span>
-                    }
-                  </button>
+                <span class="material-symbols-outlined">
+                  check
+                </span>
                 }
-              </div>
+              </span>
+
+              <span>{{ quality.label }}</span>
+
+              @if (quality.height >= 720) {
+              <span class="custom-player__hd">HD</span>
+              }
+            </button>
             }
           </div>
+          }
+        </div>
         }
 
-        <button
-          type="button"
-          class="custom-player__button"
-          [attr.aria-label]="isFullscreen ? 'Exit fullscreen' : 'Fullscreen'"
-          (click)="toggleFullscreen()"
-        >
-          <span class="material-symbols-outlined" aria-hidden="true">
+        <button type="button" class="custom-player__button" (click)="toggleFullscreen()">
+          <span class="material-symbols-outlined">
             {{ isFullscreen ? 'fullscreen_exit' : 'fullscreen' }}
           </span>
         </button>

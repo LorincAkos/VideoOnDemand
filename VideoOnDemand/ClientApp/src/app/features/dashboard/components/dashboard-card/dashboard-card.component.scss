@@ -10,7 +10,7 @@
 
   color: var(--app-text);
   background:
-    radial-gradient(ellipse at 100% 0%, #71a7ff0c, transparent 65%),
+    radial-gradient(ellipse at 100% 0%, var(--common-bg), transparent 65%),
     var(--app-surface);
 
   border: 1px solid var(--app-surface-hover);
@@ -19,14 +19,12 @@
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
+    transform 0.2s ease;
 
   &:hover,
   &:focus-within {
     border-color: var(--navbar-brand-icon-border);
     transform: translateY(-3px);
-    box-shadow: 0 12px 30px #00000020;
   }
 }
 
@@ -61,16 +59,5 @@
   &--sub-text {
     color: var(--app-muted);
     font-size: 13px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card {
-    transition: none;
-
-    &:hover,
-    &:focus-within {
-      transform: none;
-    }
   }
 }

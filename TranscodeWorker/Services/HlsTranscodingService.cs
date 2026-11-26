@@ -1,21 +1,25 @@
 ﻿using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
+using Microsoft.Extensions.Options;
 using TranscodeWorker.Models;
+using TranscodeWorker.Options;
 
 namespace TranscodeWorker.Services
 {
     public class HlsTranscodingService(
     IVideoPathService videoPathService,
     IMovieRepository movieRepository,
-    IEpisodeRepository episodeRepository)
+    IEpisodeRepository episodeRepository,
+    IOptions<FfmpegOptions> options)
     {
+        private readonly FfmpegOptions settings = options.Value;
         public async Task ConvertAsync(MediaAssetEntity mediaAsset, CancellationToken ct)
         {
             string inputPath = videoPathService.GetRawPath(mediaAsset, mediaAsset.OriginalExtension);
             string outputPath = videoPathService.GetHlsDirectory(mediaAsset);
 
-            MediaMetadata metadata = await MediaProbeService.ProbeAsync(inputPath, ct);
+            MediaMetadata metadata = await MediaProbeService.ProbeAsync(inputPath, settings, ct);
 
             if (metadata.Video is null)
                 throw new InvalidOperationException(
@@ -27,10 +31,10 @@ namespace TranscodeWorker.Services
 
             await FfmpegService.ConvertVideoAsync(
                 inputPath, outputPath, metadata.Video,
-                renditions, ct);
+                renditions, settings, ct);
 
             List<HlsAudioTrack> audioTracks = await FfmpegService.ConvertAudioAsync(
-                inputPath, outputPath, metadata.AudioTracks, ct);
+                inputPath, outputPath, metadata.AudioTracks, settings, ct);
 
             await HlsPlaylistService.CreateAsync(outputPath, renditions, audioTracks, ct);
 

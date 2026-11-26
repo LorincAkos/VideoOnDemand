@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { map, Observable } from 'rxjs';
 import { MediaUploadDialogComponent } from '../../features/dashboard/components/media-upload-dialog/media-upload-dialog.component';
@@ -9,7 +9,7 @@ import { GenreDialogComponent } from '../../features/dashboard/components/genre-
   providedIn: 'root',
 })
 export class DialogService {
-  constructor(private readonly dialog: MatDialog) { }
+  private readonly dialog = inject(MatDialog)
 
   openMediaUpload(id: number): Observable<boolean | undefined> {
     return this.dialog

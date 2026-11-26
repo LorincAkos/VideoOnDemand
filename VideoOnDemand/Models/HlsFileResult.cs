@@ -1,4 +1,4 @@
-﻿namespace VideoOnDemand.Models.DTOs
+﻿namespace VideoOnDemand.Models
 {
     public class HlsFileResult
     {

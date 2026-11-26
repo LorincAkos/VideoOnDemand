@@ -1,14 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace Application.DTOs.Auth
 {
     public class RegisterDto
     {
         [Required]
-        [StringLength(100, MinimumLength =1)]
+        [StringLength(100, MinimumLength = 1)]
         public string DisplayName { get; set; } = string.Empty;
 
         [Required]

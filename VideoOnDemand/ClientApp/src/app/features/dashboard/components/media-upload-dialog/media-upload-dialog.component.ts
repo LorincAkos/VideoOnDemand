@@ -16,6 +16,9 @@ import { UploadSessionDto } from '../../../../shared/dto/upload/UploadSessionDto
   styleUrl: './media-upload-dialog.component.scss',
 })
 export class MediaUploadDialogComponent implements OnInit {
+  private readonly uploadService = inject(UploadService);
+  private readonly dialogRef = inject(MatDialogRef<MediaUploadDialogComponent, boolean>);
+  private readonly notificationService = inject(NotificationService);
   readonly data = inject<{ id: number }>(MAT_DIALOG_DATA);
   mediaAssetId = this.data.id;
 
@@ -27,15 +30,6 @@ export class MediaUploadDialogComponent implements OnInit {
   uploadSession: UploadSessionDto | null = null;
   uploadId: number | null = null;
   isUploading = false;
-
-  constructor(
-    private readonly uploadService: UploadService,
-    private readonly dialogRef: MatDialogRef<
-      MediaUploadDialogComponent,
-      boolean
-    >,
-    private readonly notificationService: NotificationService,
-  ) { }
 
   ngOnInit(): void {
     this.checkAvailableSession()
@@ -161,9 +155,9 @@ export class MediaUploadDialogComponent implements OnInit {
       },
       error: () => {
         this.notificationService.show(
-              'An error occurred during the delete.',
-              'error',
-            );
+          'An error occurred during the delete.',
+          'error',
+        );
       }
     })
 

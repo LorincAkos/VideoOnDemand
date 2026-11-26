@@ -13,7 +13,7 @@ namespace Domain.Entities
         public UploadStatus Status { get; set; } = UploadStatus.Uploading;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        public List<UploadedChunkEntity> Chunks { get; set; } = []; 
+        public List<UploadedChunkEntity> Chunks { get; set; } = [];
         public MediaAssetEntity MediaAsset { get; set; } = null!;
     }
 }

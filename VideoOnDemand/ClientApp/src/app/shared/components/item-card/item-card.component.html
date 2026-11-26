@@ -5,7 +5,6 @@
       [src]="item().imageUrl || fallbackImage"
       [alt]="item().title"
       loading="lazy"
-      (error)="$any($event.target).src = fallbackImage"
     />
   </div>
 

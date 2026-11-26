@@ -9,18 +9,18 @@ import { GenreEditDto } from '../../shared/dto/genre/GenreEditDto';
   providedIn: 'root'
 })
 export class GenreService {
-private readonly http = inject(HttpClient);
-private readonly apiUrl = `${environment.apiUrl}/Genre`;
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/Genre`;
 
   getGenreRange(): Observable<GenreDto[]> {
     return this.http.get<GenreDto[]>(this.apiUrl + '/GetRange');
   }
 
-  getGenreById(id:number): Observable<GenreDto> {
+  getGenreById(id: number): Observable<GenreDto> {
     return this.http.get<GenreDto>(this.apiUrl + '/GetById/' + id);
   }
 
-  addGenre(dto: GenreEditDto) : Observable<void> {
+  addGenre(dto: GenreEditDto): Observable<void> {
     return this.http.post<void>(this.apiUrl + '/Add', dto);
   }
 

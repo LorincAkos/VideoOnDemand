@@ -1,6 +1,6 @@
 <div class="series-details">
   <a routerLink="/series" class="series-details__back">
-    <span class="material-symbols-outlined" aria-hidden="true">
+    <span class="material-symbols-outlined">
       arrow_back
     </span>
     Back to series
@@ -13,12 +13,12 @@
 
     <div class="series-details__metadata">
       <span>{{ selectedSeries.releaseDate | date: 'yyyy' }}</span>
-      <span class="series-details__separator" aria-hidden="true"></span>
+      <span class="series-details__separator"></span>
       <span>
         {{ seasons().length }}
         {{ seasons().length === 1 ? 'Season' : 'Seasons' }}
       </span>
-      <span class="series-details__separator" aria-hidden="true"></span>
+      <span class="series-details__separator"></span>
       <span>
         {{ totalEpisodes() }}
         {{ totalEpisodes() === 1 ? 'Episode' : 'Episodes' }}
@@ -49,7 +49,7 @@
           @if (seriesWatchState?.state === WatchState.None) {
           <button type="button" class="watchlist-button" [disabled]="savingWatchState"
             (click)="planToWatch(selectedSeries.id)">
-            <span class="material-symbols-outlined" aria-hidden="true">
+            <span class="material-symbols-outlined">
               bookmark_add
             </span>
             Plan to watch
@@ -72,7 +72,7 @@
 
           <button type="button" class="series-details__play" [disabled]="!firstPlayableEpisode()"
             (click)="play(continueEpisode)">
-            <span class="material-symbols-outlined" aria-hidden="true">
+            <span class="material-symbols-outlined">
               play_arrow
             </span>
             Continue watching
@@ -81,16 +81,16 @@
 
           <button type="button" class="series-details__play" [disabled]="!firstPlayableEpisode()"
             (click)="playFirstEpisode()">
-            <span class="material-symbols-outlined" aria-hidden="true">
+            <span class="material-symbols-outlined">
               play_arrow
             </span>
-            
+
             Play First Episode
           </button>
           }
           }@else {
           <a class="series-details__play" routerLink="/login" [queryParams]="{ returnUrl: router.url }">
-            <span class="material-symbols-outlined" aria-hidden="true">
+            <span class="material-symbols-outlined">
               login
             </span>
             Sign in to watch
@@ -109,7 +109,7 @@
     </div>
   </header>
 
-  <section class="series-details__details" aria-label="Series details">
+  <section class="series-details__details">
     <dl class="series-details__info">
       <div class="series-details__info-row">
         <dt>Release date</dt>
@@ -151,7 +151,7 @@
       </span>
     </div>
 
-    <div class="series-details__season-tabs" role="group" aria-label="Choose a season">
+    <div class="series-details__season-tabs" role="group">
       @for (season of seasons(); track season.id; let i = $index) {
       <button type="button" class="series-details__season-tab"
         [class.series-details__season-tab--active]="selectedSeasonIndex() === i" (click)="selectSeason(i)">
@@ -179,7 +179,7 @@
     <div class="series-details__episodes">
       @for (episode of episodes(); track episode.id) {
       <article class="series-details__episode">
-        <div class="series-details__episode-number" aria-hidden="true">
+        <div class="series-details__episode-number">
           {{ episode.episodeNumber }}
         </div>
 
@@ -188,7 +188,7 @@
             <h4>{{ episode.title }}</h4>
 
             <span class="series-details__duration">
-              <span class="material-symbols-outlined" aria-hidden="true">
+              <span class="material-symbols-outlined">
                 schedule
               </span>
               {{ formatDuration(episode.durationInSeconds) }}
@@ -201,9 +201,8 @@
         </div>
         @if (episode.mediaAssetStatus === mediaAssetStatus.Ready) {
 
-        <button type="button" class="series-details__episode-play"
-          [attr.aria-label]="'Play episode ' + episode.episodeNumber + ': ' + episode.title" (click)="play(episode.id)">
-          <span class="material-symbols-outlined" aria-hidden="true">
+        <button type="button" class="series-details__episode-play">
+          <span class="material-symbols-outlined">
             play_arrow
           </span>
         </button>
@@ -213,7 +212,7 @@
       </article>
       } @empty {
       <div class="series-details__empty">
-        <span class="material-symbols-outlined" aria-hidden="true">
+        <span class="material-symbols-outlined">
           video_library
         </span>
         <p>No episodes available for this season.</p>
@@ -222,7 +221,7 @@
     </div>
     } @else {
     <div class="series-details__empty">
-      <span class="material-symbols-outlined" aria-hidden="true">
+      <span class="material-symbols-outlined">
         video_library
       </span>
       <p>No seasons available yet.</p>
@@ -231,12 +230,12 @@
   </section>
   } @else if (loading()) {
   <div class="series-details__state" role="status">
-    <span class="series-details__loader" aria-hidden="true"></span>
+    <span class="series-details__loader"></span>
     <p>Loading series...</p>
   </div>
   } @else if (error()) {
   <div class="series-details__state" role="alert">
-    <span class="material-symbols-outlined" aria-hidden="true">
+    <span class="material-symbols-outlined">
       error_outline
     </span>
     <h2>Series not found</h2>

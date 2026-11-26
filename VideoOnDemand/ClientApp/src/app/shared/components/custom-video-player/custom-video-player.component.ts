@@ -393,7 +393,7 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
 
   formatTime(seconds: number): string {
     const total = Number.isFinite(seconds)
-     ? Math.max(0, Math.floor(seconds))
+      ? Math.max(0, Math.floor(seconds))
       : 0;
 
     const hours = Math.floor(total / 3600);

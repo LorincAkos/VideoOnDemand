@@ -8,9 +8,9 @@ namespace Domain.Entities
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string ImageUrl { get; set; } = string.Empty;
-        public DateOnly ReleaseDate {  get; set; }
+        public DateOnly ReleaseDate { get; set; }
         public TitleType Type { get; set; }
-        public HighlightType Highlight {  get; set; }
+        public HighlightType Highlight { get; set; }
 
         public MovieEntity? Movie { get; set; }
         public SeriesEntity? Series { get; set; }

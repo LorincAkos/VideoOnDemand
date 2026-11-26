@@ -12,7 +12,7 @@ export interface VideoQuality {
   providedIn: 'root'
 })
 export class VideoPlayerService {
-private hls?: Hls;
+  private hls?: Hls;
   private video?: HTMLVideoElement;
   private videoEvents?: AbortController;
 
@@ -37,7 +37,7 @@ private hls?: Hls;
 
     const sourceUrl = `${environment.apiUrl}/Video/${sourceId}/master.m3u8`;
 
-    const position =  Math.max(0, Math.floor(startPosition));
+    const position = Math.max(0, Math.floor(startPosition));
 
     video.crossOrigin = 'use-credentials';
 

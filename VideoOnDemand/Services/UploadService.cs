@@ -1,10 +1,10 @@
-﻿using Application.Interfaces.Repositories;
+﻿using Application.DTOs.Upload;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
-using VideoOnDemand.Models.DTOs.Upload;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Services

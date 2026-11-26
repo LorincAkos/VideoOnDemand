@@ -3,6 +3,7 @@ using Application.Interfaces.Services;
 using Infrastructure;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using TranscodeWorker.Options;
 using TranscodeWorker.Services;
 using TranscodeWorker.Services.Interfaces;
 using TranscodeWorker.Workers;
@@ -29,6 +30,16 @@ namespace TranscodeWorker
             builder.Services.AddHostedService<ScheduledTranscodeWorker>();
 
             builder.Services.AddSingleton<TranscodeJobNotifier>();
+
+            builder.Services.AddOptions<FfmpegOptions>()
+                .BindConfiguration(FfmpegOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
+
+            builder.Services.AddOptions<TranscodeOptions>()
+                .BindConfiguration(TranscodeOptions.SectionName)
+                .ValidateDataAnnotations()
+                .ValidateOnStart();
 
             var app = builder.Build();
 

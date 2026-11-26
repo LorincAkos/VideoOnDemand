@@ -8,10 +8,10 @@ export enum HighlightType {
   All = None | New | Hot | Top | NewSeason | NewEpisode,
 }
 
-export const HighlightTypeText : Partial<Record<HighlightType, string>> = {
-  [HighlightType.New] : "New",
-  [HighlightType.Hot] : "Hot",
-  [HighlightType.Top] : "Top",
-  [HighlightType.NewSeason] : "New Season",
-  [HighlightType.NewEpisode] : "New Episode",
+export const HighlightTypeText: Partial<Record<HighlightType, string>> = {
+  [HighlightType.New]: "New",
+  [HighlightType.Hot]: "Hot",
+  [HighlightType.Top]: "Top",
+  [HighlightType.NewSeason]: "New Season",
+  [HighlightType.NewEpisode]: "New Episode",
 }

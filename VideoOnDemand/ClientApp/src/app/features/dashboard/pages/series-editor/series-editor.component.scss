@@ -17,7 +17,6 @@
   mat-icon {
     width: 20px;
     height: 20px;
-    flex-shrink: 0;
     font-size: 20px;
   }
 
@@ -77,7 +76,6 @@
 
 .editor-panel {
   min-width: 0;
-  background: #ffffff02;
   border: 1px solid var(--app-border);
   border-radius: 4px;
 
@@ -170,7 +168,6 @@
 }
 
 .count-badge {
-  flex-shrink: 0;
   padding: 7px 11px;
 
   color: var(--app-text);
@@ -201,7 +198,7 @@
     transition: background-color 160ms ease;
 
     &:hover {
-      background: #71a7ff06;
+      background: var(--common-bg);
     }
 
     &:focus-visible {
@@ -212,7 +209,7 @@
     .editor-panel__heading {
       min-width: 0;
 
-      > div {
+      >div {
         min-width: 0;
       }
 
@@ -226,7 +223,6 @@
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    flex-shrink: 0;
     color: var(--app-muted);
 
     mat-icon {
@@ -238,13 +234,13 @@
     font-size: 11px;
   }
 
-  &[open] > &__summary {
-    background: #71a7ff04;
+  &[open]>&__summary {
+    background: var(--common-bg);
     border-bottom: 1px solid var(--app-border);
     border-radius: 4px 4px 0 0;
   }
 
-  &[open] > &__summary &__expand mat-icon {
+  &[open]>&__summary &__expand mat-icon {
     transform: rotate(180deg);
   }
 
@@ -255,7 +251,7 @@
     gap: 16px;
     margin-bottom: 20px;
 
-    > span {
+    >span {
       color: var(--app-muted);
       font-size: 12px;
       font-weight: 500;
@@ -283,7 +279,7 @@
       font-weight: 600;
     }
 
-    > span {
+    >span {
       color: var(--app-muted);
       font-size: 11px;
     }
@@ -310,7 +306,7 @@
   transition: border-color 160ms ease;
 
   &:focus-within {
-    border-color: #71a7ff40;
+    border-color: var(--common-border);
   }
 
   &__header {
@@ -400,7 +396,6 @@
 .icon-button {
   width: 38px;
   min-height: 38px;
-  flex-shrink: 0;
   padding: 0;
 
   color: var(--app-muted);
@@ -408,7 +403,7 @@
   border-color: var(--app-border);
 
   &--danger {
-    color: #ee9b9b;
+    color: var(--alert);
 
     &:hover {
       color: var(--danger-color);
@@ -451,7 +446,7 @@
   mat-icon {
     width: 28px;
     height: 28px;
-    color: #6c829e;
+    color: var(--common-color);
     font-size: 28px;
   }
 
@@ -470,7 +465,7 @@
   .form-grid--episode {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 
-    > mat-form-field:first-child {
+    >mat-form-field:first-child {
       grid-column: 1 / -1;
     }
   }
@@ -512,7 +507,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
 
-    > mat-form-field {
+    >mat-form-field {
       grid-column: auto;
     }
   }
@@ -523,12 +518,5 @@
 
   .seasons-section__header h2 {
     font-size: 21px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .series-editor button,
-  .episode {
-    transition: none;
   }
 }

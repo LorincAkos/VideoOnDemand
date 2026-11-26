@@ -1,7 +1,4 @@
 ﻿using Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace Application.Interfaces.Services
 {
@@ -11,5 +8,8 @@ namespace Application.Interfaces.Services
         void DeleteRaw(MediaAssetEntity mediaAsset);
         void DeleteHls(MediaAssetEntity mediaAsset);
         void DeleteAll(MediaAssetEntity mediaAsset);
+        void DeleteSeasonFolder(SeasonEntity season);
+        void DeleteSeriesFolder(SeriesEntity series);
+        bool IsFileExist(string path);
     }
 }

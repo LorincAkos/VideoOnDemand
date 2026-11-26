@@ -3,7 +3,6 @@ using Application.DTOs.Page;
 using Application.DTOs.WatchHistory;
 using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -15,7 +14,7 @@ namespace VideoOnDemand.Controllers
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class WatchHistoryController(IWatchHistoryService watchHistoryService) : ControllerBase
     {
-        [HttpGet("movies/{movieId:int}/state")]
+        [HttpGet("movies/{movieId}/state")]
         public async Task<ActionResult> GetMovieState(int movieId, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))
@@ -28,7 +27,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
-        [HttpGet("series/{seriesId:int}/state")]
+        [HttpGet("series/{seriesId}/state")]
         public async Task<ActionResult> GetSeriesState(int seriesId, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))
@@ -46,7 +45,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
-        [HttpGet("media-assets/{mediaAssetId:int}/progress")]
+        [HttpGet("media-assets/{mediaAssetId}/progress")]
         public async Task<ActionResult> GetProgress(int mediaAssetId, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))
@@ -72,7 +71,7 @@ namespace VideoOnDemand.Controllers
             return Ok(result);
         }
 
-        [HttpPut("movies/{movieId:int}/state")]
+        [HttpPut("movies/{movieId}/state")]
         public async Task<IActionResult> SetMovieState(int movieId, [FromBody] WatchStateUpdateDto dto, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))
@@ -90,7 +89,7 @@ namespace VideoOnDemand.Controllers
             return NoContent();
         }
 
-        [HttpPut("series/{seriesId:int}/state")]
+        [HttpPut("series/{seriesId}/state")]
         public async Task<IActionResult> SetSeriesState(int seriesId, [FromBody] WatchStateUpdateDto dto, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))
@@ -108,7 +107,7 @@ namespace VideoOnDemand.Controllers
             return NoContent();
         }
 
-        [HttpPut("media-assets/{mediaAssetId:int}/progress")]
+        [HttpPut("media-assets/{mediaAssetId}/progress")]
         public async Task<IActionResult> SaveProgress(int mediaAssetId, [FromBody] WatchProgressUpdateDto dto, CancellationToken ct)
         {
             if (!TryGetUserId(out int userId))

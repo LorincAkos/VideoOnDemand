@@ -140,7 +140,7 @@ namespace Application.Services
 
             if (entity.MediaAsset is not null)
             {
-                if (!await mediaAssetRepository.TryMarkAsDeletingAsync(entity.MediaAsset.Id, ct))
+                if (!await mediaAssetRepository.TryMarkAsDeletingAsync([entity.MediaAsset.Id], ct))
                 {
                     return false;
                 }

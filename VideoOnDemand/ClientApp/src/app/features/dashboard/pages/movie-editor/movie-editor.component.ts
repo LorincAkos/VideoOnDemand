@@ -37,7 +37,11 @@ import { MovieService } from '../../../../core/api/movie.service';
 export class MovieEditorComponent implements OnInit {
   private fb = inject(FormBuilder);
   private readonly genreService = inject(GenreService)
-    private readonly movieService = inject(MovieService)
+  private readonly movieService = inject(MovieService)
+  private readonly route = inject(ActivatedRoute)
+  private readonly router = inject(Router)
+  private readonly notificationService = inject(NotificationService)
+
   readonly HighlightType = HighlightType;
   highlightTypes = Object.values(HighlightType).filter(
     (value) => typeof value === 'number',
@@ -56,11 +60,6 @@ export class MovieEditorComponent implements OnInit {
     genreNames: this.fb.control<string[]>([]),
   });
 
-  constructor(
-    private readonly route: ActivatedRoute,
-    private readonly router: Router,
-    private readonly notificationService: NotificationService,
-  ) { }
   ngOnInit(): void {
     this.genreService.getGenreRange().subscribe({
       next: (genres) => {
@@ -134,7 +133,7 @@ export class MovieEditorComponent implements OnInit {
         this.router.navigate(['/dashboard/movie-list'])
       },
       error: () => {
-        this.notificationService.show('Failed to update movie.', 'error');
+        this.notificationService.show('Failed to save movie.', 'error');
       },
     });
   }

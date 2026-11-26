@@ -42,7 +42,6 @@
     width: 100%;
     aspect-ratio: 2 / 3;
     overflow: hidden;
-    background-color: #1b2936;
 
     img {
       width: 100%;
@@ -80,9 +79,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .item-card,
-  .item-card__poster img {
-    transition: none;
-  }
-}

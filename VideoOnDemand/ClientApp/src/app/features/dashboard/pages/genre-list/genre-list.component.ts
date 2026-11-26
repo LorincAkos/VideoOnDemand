@@ -6,6 +6,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { DialogService } from '../../../../core/services/dialog.service';
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { GenreService } from '../../../../core/api/genre.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-genre-list',
@@ -16,48 +17,65 @@ import { GenreService } from '../../../../core/api/genre.service';
 export class GenreListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   private readonly genreService = inject(GenreService)
+  private readonly notificationService = inject(NotificationService);
+  private readonly router = inject(Router);
+  private readonly dialogService = inject(DialogService);
 
   dataSource = new MatTableDataSource<GenreDto>();
   displayedColumns: string[] = ['id', 'name', 'edit', 'delete'];
-  loadingList:boolean = true;
-  loadingError:boolean = false;
-
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-    private readonly dialogService: DialogService,
-  ) {}
+  loadingList: boolean = true;
+  loadingError: boolean = false;
 
   ngOnInit(): void {
+    this.loadItems();
+  }
+
+  ngAfterViewInit(): void {
+    this.dataSource.paginator = this.paginator;
+  }
+
+  loadItems() {
     this.genreService.getGenreRange().subscribe({
       next: (genre) => {
         this.dataSource.data = genre;
         this.loadingList = false;
       },
-      error:() => this.loadingError = true
+      error: () => this.loadingError = true
     });
-  }
-  ngAfterViewInit(): void {
-    this.dataSource.paginator = this.paginator;
   }
 
   onDeleteClick(id: number) {
-    this.genreService.deleteGenre(id).subscribe({
-      next: () => console.log('Deleted successfully.'),
-      error: (err) => console.error(err),
-    });
+    this.dialogService.openDeleteConfirmation().subscribe({
+      next: result => {
+        if (result) {
+          this.genreService.deleteGenre(id).subscribe({
+            next: () => {
+              this.notificationService.show('Genre deleted succesfully.', 'success')
+              this.loadItems()
+            },
+            error: (err) => {
+              this.notificationService.show('Failed to delete genre.', 'error')
+            }
+          });
+        }
+      },
+      error: (error) => {
+        this.notificationService.show('The confirmation dialog could not be opened.', 'error');
+      },
+    })
   }
 
   onEditClick(id: number) {
     this.dialogService.openGenreEditor(id).subscribe({
       next: (success) => {
         if (success) {
-          console.log('Updated successfully.');
-        } else {
-          console.log('Update failed.');
-        }
+          this.notificationService.show('Genre updated succesfully.', 'success')
+          this.loadItems()
+        } 
       },
-      error: (err) => console.error(err),
+      error: (err) => {
+        this.notificationService.show('The dialog could not be opened.', 'error');
+      },
     });
   }
 
@@ -65,16 +83,17 @@ export class GenreListComponent implements OnInit, AfterViewInit {
     this.dialogService.openGenreEditor(undefined).subscribe({
       next: (success) => {
         if (success) {
-          console.log('Created successfully.');
-        } else {
-          console.log('Create failed.');
-        }
+          this.notificationService.show('Genre added succesfully.', 'success')
+          this.loadItems()
+        } 
       },
-      error: (err) => console.error(err),
+      error: () => {
+        this.notificationService.show('The dialog could not be opened.', 'error');
+      }
     });
   }
 
-   back() {
+  back() {
     this.router.navigate(["/dashboard"]);
   }
 }

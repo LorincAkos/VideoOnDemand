@@ -24,6 +24,9 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   private readonly mediaAssetService = inject(MediaAssetService)
   private readonly transcodeJobService = inject(TranscodeJobService)
+  private readonly router = inject(Router)
+  private readonly dialogService = inject(DialogService)
+  private readonly notificationService = inject(NotificationService)
 
   dataSource = new MatTableDataSource<MediaAssetListDto>();
   displayedColumns: string[] = [
@@ -46,13 +49,6 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   transcodeStatus = TranscodeStatus;
 
   expandedMediaAssetId: number | null = null;
-
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-    private readonly dialogService: DialogService,
-    public readonly notificationService: NotificationService
-  ) { }
 
   ngOnInit(): void {
     this.loadMediaAssets();
@@ -119,6 +115,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
     this.mediaAssetService.forceTranscode(mediaAssetId).subscribe({
       next: (result) => {
         console.log(result);
+        this.loadMediaAssets()
         this.notificationService.show('Transcode request sent succesfully.', 'success')
       },
       error: (err) => {
@@ -131,12 +128,11 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   uploadFile(id: number) {
     this.dialogService.openMediaUpload(id).subscribe({
       next: (success) => {
-        if (success) {
-          this.loadMediaAssets();
-        }
+        this.loadMediaAssets();
+
       },
       error: (error) => {
-        console.error('Dialog observable error:', error);
+        this.notificationService.show('The uplaod dialog could not be opened.', 'error');
       },
     });
   }
@@ -161,7 +157,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
         }
       },
       error: (error) => {
-        console.error('Delete dialog error:', error);
+        this.notificationService.show('The confirmation dialog could not be opened.', 'error');
       },
     })
   }

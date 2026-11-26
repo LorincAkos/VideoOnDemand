@@ -12,6 +12,7 @@ import { MatSelect, MatOption, MatSelectChange } from '@angular/material/select'
 import { GenreDto } from '../../../../shared/dto/genre/GenreDto';
 import { FormsModule } from '@angular/forms';
 import { GenreService } from '../../../../core/api/genre.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 
 @Component({
   selector: 'app-movie-list',
@@ -33,6 +34,7 @@ export class MovieListComponent implements OnInit, AfterViewInit {
   private readonly route = inject(ActivatedRoute)
   private readonly dialogService = inject(DialogService)
   private readonly genreService = inject(GenreService)
+  private readonly notificationService = inject(NotificationService);
 
   dataSource = new MatTableDataSource<MovieListDto>();
   displayedColumns: string[] = [
@@ -90,36 +92,40 @@ export class MovieListComponent implements OnInit, AfterViewInit {
       next: result => {
         if (result) {
           this.movieService.deleteMovie(id).subscribe({
-            next: () => console.log('Deleted successfully.'),
-            error: (err) => console.error(err),
+            next: () => {
+              this.notificationService.show('Movie removed succesfully.', 'success');
+              this.loadItems();
+            },
+            error: (err) => {
+              this.notificationService.show('Movie could not be detected.', 'error');
+            }
           });
         }
       },
       error: (error) => {
-        console.error('Delete dialog error:', error);
+        this.notificationService.show('The confirmation dialog could not be opened.', 'error');
       },
     })
   }
+
   onEditClick(id: number) {
     this.router.navigate(['/dashboard/movie-editor'], {
       queryParams: { ...this.route.snapshot.queryParams, id },
     });
   }
+
   onNewRecordClick() {
     this.router.navigate(['/dashboard/movie-editor']);
   }
+
   uploadFile(id: number) {
     this.dialogService.openMediaUpload(id).subscribe({
       next: (success) => {
-        if (success) {
-          console.log('Uploaded successfully.')
-        } else {
-          console.log('Upload failed or cancelled');
-        }
+        
         this.loadItems();
       },
       error: (error) => {
-        console.error('Dialog observable error:', error);
+        this.notificationService.show('The uplaod dialog could not be opened.', 'error');
       },
     });
   }

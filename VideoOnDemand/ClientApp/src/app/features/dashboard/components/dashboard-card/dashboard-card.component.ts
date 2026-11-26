@@ -8,7 +8,7 @@ import { MatIcon } from '@angular/material/icon';
   styleUrl: './dashboard-card.component.scss'
 })
 export class DashboardCardComponent {
-  @Input() label: string|null = null;
-  @Input() subText: string|null = null;
-  @Input() icon: string|null = null;
+  @Input() label: string | null = null;
+  @Input() subText: string | null = null;
+  @Input() icon: string | null = null;
 }

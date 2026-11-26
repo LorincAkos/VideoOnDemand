@@ -5,7 +5,7 @@ export interface TranscodeQueueDto {
     mediaAssetId: number;
     jobId: number;
     title: string;
-    type:TitleType;
+    type: TitleType;
     isForced: boolean;
     status: TranscodeQueueStatus
 }

@@ -19,7 +19,7 @@ export class WatchHistoryService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = `${environment.apiUrl}/WatchHistory`;
 
-  getMovieState(movieId: number) : Observable<MovieWatchStateDto> {
+  getMovieState(movieId: number): Observable<MovieWatchStateDto> {
     return this.http.get<MovieWatchStateDto>(
       `${this.apiUrl}/movies/${movieId}/state`,
     );

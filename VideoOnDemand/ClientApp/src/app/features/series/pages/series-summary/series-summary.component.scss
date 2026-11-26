@@ -1,8 +1,7 @@
-
 :host {
   display: block;
   min-height: 100%;
-  color: var( --app-text);
+  color: var(--app-text);
 }
 
 .series-list {
@@ -27,7 +26,7 @@
     margin-bottom: 24px;
   }
 
-   &__search {
+  &__search {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -60,7 +59,7 @@
       border: none;
       outline: none;
 
-      color: var( --app-text);
+      color: var(--app-text);
       font-size: 14px;
 
       &::placeholder {
@@ -124,11 +123,6 @@
     grid-column: 1 / -1;
     padding: 70px 20px;
     text-align: center;
-
-    .material-symbols-outlined {
-      font-size: 48px;
-      color: #60758a;
-    }
 
     h2 {
       margin: 16px 0 8px;

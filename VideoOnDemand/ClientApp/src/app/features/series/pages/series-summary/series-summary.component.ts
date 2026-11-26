@@ -35,11 +35,7 @@ export class SeriesSummaryComponent implements OnInit {
 
   genres: GenreDto[] = [];
   selectedGenreIds: number[] = [];
-
-  constructor(
-    private readonly router: Router,
-    private readonly route: ActivatedRoute,
-  ) { }
+  
   ngOnInit(): void {
     this.genreService.getGenreRange().subscribe({
       next: (genres) => {
@@ -84,7 +80,7 @@ export class SeriesSummaryComponent implements OnInit {
     this.loadItems()
   }
 
-  search(){
+  search() {
     this.loadItems()
   }
 }

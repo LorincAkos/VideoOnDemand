@@ -2,6 +2,7 @@
 using Domain.Entities;
 using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace Infrastructure.Persistence.Repositories
 {
@@ -52,18 +53,36 @@ namespace Infrastructure.Persistence.Repositories
             await context.SaveChangesAsync(ct);
         }
 
-        public async Task<bool> TryMarkAsDeletingAsync(int id, CancellationToken ct)
+        public async Task<bool> TryMarkAsDeletingAsync(List<int> ids, CancellationToken ct)
         {
-            return await context.MediaAssets
-                .Where(m => m.Id == id
-                    && !m.IsDeleting
-                    && m.Status != MediaAssetStatus.Processing
-                    && !context.TranscodeJobs.Any(j =>
-                        j.MediaAssetId == m.Id
-                        && (j.Status == TranscodeStatus.Pending
-                            || j.Status == TranscodeStatus.Processing)))
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(m => m.IsDeleting, true), ct) == 1;
+            if (ids.Count == 0)
+            {
+                return true;
+            }
+
+            await using IDbContextTransaction transaction =
+                await context.Database.BeginTransactionAsync(ct);
+
+            int updated = await context.MediaAssets
+                .Where(x => ids.Contains(x.Id))
+                .Where(x => !x.IsDeleting &&
+                            x.Status != MediaAssetStatus.Processing)
+                .Where(x => !context.TranscodeJobs.Any(job =>
+                    job.MediaAssetId == x.Id &&
+                    (job.Status == TranscodeStatus.Pending ||
+                     job.Status == TranscodeStatus.Processing)))
+                .ExecuteUpdateAsync(setters => setters
+                    .SetProperty(x => x.IsDeleting, true), ct);
+
+            if (updated != ids.Count)
+            {
+                await transaction.RollbackAsync(ct);
+                return false;
+            }
+
+            await transaction.CommitAsync(ct);
+
+            return true;
         }
 
         public async Task MarkDeletionFailedAsync(int id, CancellationToken ct)

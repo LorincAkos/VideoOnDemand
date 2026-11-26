@@ -5,10 +5,8 @@ import { MoviePlayerComponent } from './features/movie/pages/movie-player/movie-
 import { SeriesSummaryComponent } from './features/series/pages/series-summary/series-summary.component';
 import { SeriesDetailsComponent } from './features/series/pages/series-details/series-details.component';
 import { SeriesPlayerComponent } from './features/series/pages/series-player/series-player.component';
-import { SearchSummaryComponent } from './features/search/pages/search-summary/search-summary.component';
 import { MovieDetailsComponent } from './features/movie/pages/movie-details/movie-details.component';
 import { DashboardSummaryComponent } from './features/dashboard/pages/dashboard-summary/dashboard-summary.component';
-import { VideoNotFoundComponent } from './features/error/pages/video-not-found/video-not-found.component';
 import { MovieListComponent } from './features/dashboard/pages/movie-list/movie-list.component';
 import { MovieEditorComponent } from './features/dashboard/pages/movie-editor/movie-editor.component';
 import { SeriesListComponent } from './features/dashboard/pages/series-list/series-list.component';
@@ -58,5 +56,4 @@ export const routes: Routes = [
   },
   { path: 'login', component: LoginComponent },
   { path: 'profile', component: ProfileComponent, canActivate: [authGuard] },
-  { path: 'error/video-not-found', component: VideoNotFoundComponent },
 ];

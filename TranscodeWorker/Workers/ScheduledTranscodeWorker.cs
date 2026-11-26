@@ -1,14 +1,17 @@
 ﻿using Application.Interfaces.Services;
+using Microsoft.Extensions.Options;
+using TranscodeWorker.Options;
 using TranscodeWorker.Services.Interfaces;
 
 namespace TranscodeWorker.Workers
 {
     public class ScheduledTranscodeWorker(
         IServiceScopeFactory scopeFactory,
-        ILogger<ScheduledTranscodeWorker> logger)
+        ILogger<ScheduledTranscodeWorker> logger,
+        IOptions<TranscodeOptions> options)
         : BackgroundService
     {
-        private static readonly TimeSpan Interval = TimeSpan.FromHours(12);
+        private readonly TimeSpan interval = TimeSpan.FromHours(options.Value.ScheduledIntervalHours);
 
         protected override async Task ExecuteAsync(
             CancellationToken stoppingToken)
@@ -24,9 +27,9 @@ namespace TranscodeWorker.Workers
 
                     logger.LogInformation(
                         "Next scheduled scan in {Hours} hours.",
-                        Interval.TotalHours);
+                        interval.TotalHours);
 
-                    await Task.Delay(Interval, stoppingToken);
+                    await Task.Delay(interval, stoppingToken);
                 }
             }
             catch (OperationCanceledException)

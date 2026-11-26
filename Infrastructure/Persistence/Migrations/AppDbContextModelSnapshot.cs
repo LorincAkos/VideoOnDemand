@@ -261,7 +261,8 @@ namespace Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MediaAssetId");
+                    b.HasIndex("MediaAssetId")
+                        .IsUnique();
 
                     b.ToTable("UploadSessions");
                 });
@@ -334,8 +335,10 @@ namespace Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Domain.Entities.WatchProgressEntity", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MediaAssetId")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsCompleted")
@@ -344,51 +347,35 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("LastWatchedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("MediaAssetId")
-                        .HasColumnType("INTEGER");
-
                     b.Property<int>("PositionInSeconds")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
+                    b.HasKey("UserId", "MediaAssetId");
 
                     b.HasIndex("MediaAssetId");
 
                     b.HasIndex("UserId", "LastWatchedAt");
-
-                    b.HasIndex("UserId", "MediaAssetId")
-                        .IsUnique();
 
                     b.ToTable("WatchProgresses");
                 });
 
             modelBuilder.Entity("Domain.Entities.WatchStateEntity", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("State")
+                    b.Property<int>("UserId")
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("TitleId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int>("State")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("Id");
+                    b.HasKey("UserId", "TitleId");
 
                     b.HasIndex("TitleId");
-
-                    b.HasIndex("UserId", "TitleId")
-                        .IsUnique();
 
                     b.HasIndex("UserId", "State", "UpdatedAt");
 
@@ -485,8 +472,8 @@ namespace Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Domain.Entities.UploadSessionEntity", b =>
                 {
                     b.HasOne("Domain.Entities.MediaAssetEntity", "MediaAsset")
-                        .WithMany("UploadSessions")
-                        .HasForeignKey("MediaAssetId")
+                        .WithOne("UploadSession")
+                        .HasForeignKey("Domain.Entities.UploadSessionEntity", "MediaAssetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -567,7 +554,7 @@ namespace Infrastructure.Persistence.Migrations
                 {
                     b.Navigation("TranscodeJobs");
 
-                    b.Navigation("UploadSessions");
+                    b.Navigation("UploadSession");
 
                     b.Navigation("WatchProgress");
                 });

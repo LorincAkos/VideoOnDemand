@@ -1,9 +1,9 @@
 <div class="series-player">
-    <button type="button" class="series-player__back" (click)="backToSeries()">
-        <span class="material-symbols-outlined" aria-hidden="true">
+    <button type="button" class="series-player__back" (click)="back()">
+        <span class="material-symbols-outlined">
             arrow_back
         </span>
-        Back to series
+        Back to details
     </button>
 
     <header class="series-player__header">
@@ -12,7 +12,7 @@
         @if (currentEntry; as entry) {
         <p>
             Season {{ entry.season.seasonNumber }}
-            <span aria-hidden="true">·</span>
+            <span>·</span>
             Episode {{ entry.episode.episodeNumber }}
         </p>
         }
@@ -20,7 +20,7 @@
 
     <div class="series-player__layout">
         <main class="series-player__main">
-            <section class="player" aria-label="Episode playback">
+            <section class="player">
                 @if (!loading ) {
                 @if (currentEpisode; as episode) {
                 <app-custom-video-player [id]="episode.mediaAssetId" />
@@ -29,10 +29,10 @@
                 }
                 }
             </section>
-            <nav class="episode-navigation" aria-label="Episode navigation">
+            <nav class="episode-navigation">
                 <button type="button" class="episode-navigation__button" [disabled]="!previousEntry || loading"
                     (click)="playPrevious()">
-                    <span class="material-symbols-outlined" aria-hidden="true">
+                    <span class="material-symbols-outlined">
                         arrow_back
                     </span>
 
@@ -55,14 +55,14 @@
                         </span>
                     </span>
 
-                    <span class="material-symbols-outlined" aria-hidden="true">
+                    <span class="material-symbols-outlined">
                         arrow_forward
                     </span>
                 </button>
             </nav>
         </main>
 
-        <aside class="episode-browser" aria-label="Browse episodes">
+        <aside class="episode-browser">
             <header class="episode-browser__header">
                 <div class="episode-browser__heading">
                     <h2>Episodes</h2>
@@ -96,12 +96,10 @@
                 @for (episode of season.episodes; track episode.id) {
                 <li>
                     <button type="button" class="episode-item" [class.episode-item--active]="episode.id === episodeId"
-                        [attr.aria-current]="episode.id === episodeId ? 'true' : null"
-                        [attr.aria-label]="'Play episode ' + episode.episodeNumber + ': ' + episode.title"
                         [disabled]="episode.mediaAssetStatus !== MediaAssetStatus.Ready" (click)="playEpisode(episode)">
                         <span class="episode-item__number">
                             @if (episode.id === episodeId) {
-                            <span class="material-symbols-outlined" aria-hidden="true">
+                            <span class="material-symbols-outlined">
                                 play_arrow
                             </span>
                             } @else {
@@ -116,7 +114,7 @@
 
                             <span class="episode-item__metadata">
                                 Episode {{ episode.episodeNumber }}
-                                <span aria-hidden="true">-</span>
+                                <span>-</span>
                                 @if(episode.mediaAssetStatus === MediaAssetStatus.Ready){
                                 {{ formatDuration(episode.durationInSeconds!) }}
                                 }@else {
@@ -132,7 +130,7 @@
                         </span>
 
                         @if (episode.mediaAssetStatus === MediaAssetStatus.Ready) {
-                        <span class="material-symbols-outlined episode-item__arrow" aria-hidden="true">
+                        <span class="material-symbols-outlined episode-item__arrow">
                             chevron_right
                         </span>
                         }@else {

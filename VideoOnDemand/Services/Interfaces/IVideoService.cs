@@ -1,4 +1,4 @@
-﻿using VideoOnDemand.Models.DTOs;
+﻿using VideoOnDemand.Models;
 
 namespace VideoOnDemand.Services.Interfaces
 {

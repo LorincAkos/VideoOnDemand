@@ -19,7 +19,6 @@
   mat-icon {
     width: 20px;
     height: 20px;
-    flex-shrink: 0;
     font-size: 20px;
   }
   &__back {
@@ -60,7 +59,6 @@
 
   &__table-card {
     overflow: hidden;
-    background: #ffffff02;
     border: 1px solid var(--app-border);
     border-radius: 4px;
   }
@@ -150,7 +148,6 @@
 }
 
 .primary-button {
-  flex-shrink: 0;
   padding-inline: 18px;
 
   color: var(--app-button-text);
@@ -176,7 +173,7 @@
   }
 
   &--danger {
-    color: #ee9b9b;
+    color: var(--alert);
 
     &:hover {
       color: var(--danger-color);
@@ -199,7 +196,7 @@
   mat-icon {
     width: 32px;
     height: 32px;
-    color: #6c829e;
+    color: var(--common-color);
     font-size: 32px;
   }
 
@@ -220,9 +217,3 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .genre-admin button,
-  .genre-admin__row {
-    transition: none;
-  }
-}

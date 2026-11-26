@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using VideoOnDemand.Models.DTOs;
+using VideoOnDemand.Models;
 using VideoOnDemand.Services.Interfaces;
 
 namespace VideoOnDemand.Controllers

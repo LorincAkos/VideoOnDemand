@@ -1,4 +1,4 @@
-﻿using VideoOnDemand.Models.DTOs.Upload;
+﻿using Application.DTOs.Upload;
 
 namespace VideoOnDemand.Services.Interfaces
 {

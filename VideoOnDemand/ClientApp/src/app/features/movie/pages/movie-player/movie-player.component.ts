@@ -1,5 +1,5 @@
 import { Component, DestroyRef, inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { CustomVideoPlayerComponent } from '../../../../shared/components/custom-video-player/custom-video-player.component';
 import { MovieService } from '../../../../core/api/movie.service';
 import { MovieDto } from '../../../../shared/dto/movie/MovieDto';
@@ -15,7 +15,8 @@ import { map, distinctUntilChanged, tap, switchMap } from 'rxjs';
 export class MoviePlayerComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly movieService = inject(MovieService)
+  private readonly movieService = inject(MovieService);
+  private readonly router = inject(Router);
 
   mediaId: number | null = null;
   movie: MovieDto | null = null;
@@ -55,5 +56,14 @@ export class MoviePlayerComponent {
           this.errorMessage = 'The movie could not be loaded.';
         },
       });
+  }
+
+  back() {
+    console.log(this.movie)
+    if (this.movie) {
+      this.router.navigate(["movie/details/" + this.movie.id]);
+      return;
+    }
+    this.router.navigate(["/movie"]);
   }
 }

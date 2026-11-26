@@ -21,56 +21,157 @@ namespace Infrastructure.Persistence
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<TitleEntity>().HasOne(t => t.Movie).WithOne(m => m.TitleEntity).HasForeignKey<MovieEntity>(m => m.TitleId);
-            modelBuilder.Entity<TitleEntity>().HasOne(t => t.Series).WithOne(s => s.TitleEntity).HasForeignKey<SeriesEntity>(s => s.TitleId);
-            modelBuilder.Entity<GenreEntity>().HasIndex(g => g.Name).IsUnique();
-            modelBuilder.Entity<SeasonEntity>().HasIndex(x => new { x.SeriesId, x.SeasonNumber }).IsUnique();
-            modelBuilder.Entity<EpisodeEntity>().HasIndex(x => new { x.SeasonId, x.EpisodeNumber }).IsUnique();
-            modelBuilder.Entity<UserEntity>().HasIndex(x => x.Email).IsUnique();
-            modelBuilder.Entity<UserEntity>().Property(x => x.Email).HasMaxLength(254);
-            modelBuilder.Entity<UserEntity>().HasIndex(x => x.NormalizedEmail).IsUnique();
-            modelBuilder.Entity<UserEntity>().Property(x => x.NormalizedEmail).HasMaxLength(254);
-            modelBuilder.Entity<UserEntity>().Property(x => x.DisplayName).HasMaxLength(100);
+            base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<GenreEntity>().Property(x => x.Name).HasMaxLength(50);
-            modelBuilder.Entity<MovieEntity>()
-                .HasOne(m => m.MediaAsset)
-                .WithOne(a => a.Movie)
-                .HasForeignKey<MediaAssetEntity>(a => a.MovieId)
-                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TitleEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
 
-            modelBuilder.Entity<EpisodeEntity>()
-                .HasOne(e => e.MediaAsset)
-                .WithOne(a => a.Episode)
-                .HasForeignKey<MediaAssetEntity>(a => a.EpisodeId)
-                .OnDelete(DeleteBehavior.Cascade);
+                entity.HasMany(x => x.Genres)
+                    .WithMany(genre => genre.Titles);
+            });
 
-            modelBuilder.Entity<UploadSessionEntity>()
-                .HasMany(x => x.Chunks)
-                .WithOne(x => x.UploadSession)
-                .HasForeignKey(x => x.UploadSessionId)
-                .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<GenreEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
 
-            modelBuilder.Entity<UploadedChunkEntity>()
-                .HasIndex(x => new
+                entity.HasIndex(x => x.Name)
+                    .IsUnique();
+
+                entity.Property(x => x.Name)
+                    .HasMaxLength(50);
+            });
+
+            modelBuilder.Entity<MovieEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.TitleEntity)
+                    .WithOne(title => title.Movie)
+                    .HasForeignKey<MovieEntity>(x => x.TitleId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<SeriesEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.TitleEntity)
+                    .WithOne(title => title.Series)
+                    .HasForeignKey<SeriesEntity>(x => x.TitleId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<SeasonEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => new
+                {
+                    x.SeriesId,
+                    x.SeasonNumber
+                }).IsUnique();
+
+                entity.HasOne(x => x.Series)
+                    .WithMany(series => series.Seasons)
+                    .HasForeignKey(x => x.SeriesId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<EpisodeEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => new
+                {
+                    x.SeasonId,
+                    x.EpisodeNumber
+                }).IsUnique();
+
+                entity.HasOne(x => x.Season)
+                    .WithMany(season => season.Episodes)
+                    .HasForeignKey(x => x.SeasonId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<MediaAssetEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.Movie)
+                    .WithOne(movie => movie.MediaAsset)
+                    .HasForeignKey<MediaAssetEntity>(x => x.MovieId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entity.HasOne(x => x.Episode)
+                    .WithOne(episode => episode.MediaAsset)
+                    .HasForeignKey<MediaAssetEntity>(x => x.EpisodeId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<TranscodeJobEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.MediaAsset)
+                    .WithMany(asset => asset.TranscodeJobs)
+                    .HasForeignKey(x => x.MediaAssetId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<UploadSessionEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasOne(x => x.MediaAsset)
+                    .WithOne(asset => asset.UploadSession)
+                    .HasForeignKey<UploadSessionEntity>(x => x.MediaAssetId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<UploadedChunkEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => new
                 {
                     x.UploadSessionId,
                     x.ChunkIndex
-                })
-                .IsUnique();
-            modelBuilder.Entity<UploadSessionEntity>()
-                .HasOne(x => x.MediaAsset)
-                .WithMany(x => x.UploadSessions)
-                .HasForeignKey(x => x.MediaAssetId)
-                .OnDelete(DeleteBehavior.Cascade);
+                }).IsUnique();
+
+                entity.HasOne(x => x.UploadSession)
+                    .WithMany(session => session.Chunks)
+                    .HasForeignKey(x => x.UploadSessionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<UserEntity>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+
+                entity.HasIndex(x => x.Email)
+                    .IsUnique();
+
+                entity.HasIndex(x => x.NormalizedEmail)
+                    .IsUnique();
+
+                entity.Property(x => x.Email)
+                    .HasMaxLength(254);
+
+                entity.Property(x => x.NormalizedEmail)
+                    .HasMaxLength(254);
+
+                entity.Property(x => x.DisplayName)
+                    .HasMaxLength(100);
+            });
 
             modelBuilder.Entity<WatchStateEntity>(entity =>
             {
-                entity.HasIndex(x => new
+                entity.HasKey(x => new
                 {
                     x.UserId,
                     x.TitleId
-                }).IsUnique();
+                });
 
                 entity.HasIndex(x => new
                 {
@@ -92,11 +193,11 @@ namespace Infrastructure.Persistence
 
             modelBuilder.Entity<WatchProgressEntity>(entity =>
             {
-                entity.HasIndex(x => new
+                entity.HasKey(x => new
                 {
                     x.UserId,
                     x.MediaAssetId
-                }).IsUnique();
+                });
 
                 entity.HasIndex(x => new
                 {
