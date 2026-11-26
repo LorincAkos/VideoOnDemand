@@ -134,7 +134,6 @@ export class CustomVideoPlayerComponent implements AfterViewInit, OnChanges, OnD
       .subscribe({
         next: progress => {
           this.activeId = id;
-          console.log(progress)
 
           this.videoPlayerService.load(
             this.videoPlayer.nativeElement,

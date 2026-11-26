@@ -99,7 +99,6 @@ export class SeriesEditorComponent implements OnInit {
 
     this.seriesService.getSeriesById(this.seriesId).subscribe({
       next: (series) => {
-        console.log(series)
         this.series = series;
         this.formSetter();
       },

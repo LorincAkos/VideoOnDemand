@@ -114,13 +114,11 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
   onForceClick(mediaAssetId: number) {
     this.mediaAssetService.forceTranscode(mediaAssetId).subscribe({
       next: (result) => {
-        console.log(result);
         this.loadMediaAssets()
         this.loadLogs(mediaAssetId);
         this.notificationService.show('Transcode request sent succesfully.', 'success')
       },
       error: (err) => {
-        console.log(err.status)
         this.notificationService.show('Failed to send transcode request.', 'error')
       },
     })

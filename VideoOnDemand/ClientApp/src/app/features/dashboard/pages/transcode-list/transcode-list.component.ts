@@ -65,15 +65,12 @@ export class TranscodeListComponent implements OnInit, AfterViewInit {
   onForceClick(mediaAssetId: number) {
     this.mediaAssetService.forceTranscode(mediaAssetId).subscribe({
       next: (result) => {
-        console.log(result);
         this.notificationService.show(
           'Succesfully queued the transcoding job.',
           'success',
         );
       },
       error: (err) => {
-        console.log(err.status);
-
         this.notificationService.show(
           'Failed to queue the transcoding job.',
           'error',

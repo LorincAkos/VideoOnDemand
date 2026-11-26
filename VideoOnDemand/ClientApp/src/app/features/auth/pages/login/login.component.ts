@@ -74,13 +74,11 @@ export class LoginComponent {
   }
 
   submit(): void {
-    console.log(this.isSubmitting)
     if (this.isSubmitting) return;
 
     this.form.markAllAsTouched();
     this.errorMessage = '';
 
-    console.log(this.form.invalid || this.passwordMismatch)
     if (this.form.invalid || this.passwordMismatch) return;
 
     const values = this.form.getRawValue();

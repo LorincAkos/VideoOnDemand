@@ -97,7 +97,6 @@ export class MovieDetailsComponent {
     this.watchHistoryService.getMovieState(movieId).subscribe({
       next: result => {
         this.watchState = result.state;
-        console.log(result.state)
       },
       error: error => {
         console.error('Could not load watch state:', error);

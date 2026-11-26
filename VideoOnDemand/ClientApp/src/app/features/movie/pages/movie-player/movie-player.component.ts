@@ -59,7 +59,6 @@ export class MoviePlayerComponent {
   }
 
   back() {
-    console.log(this.movie)
     if (this.movie) {
       this.router.navigate(["movie/details/" + this.movie.id]);
       return;

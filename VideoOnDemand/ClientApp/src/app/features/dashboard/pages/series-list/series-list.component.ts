@@ -64,7 +64,7 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
   readonly selectedGenre = signal('');
 
   readonly pageIndex = signal(0);
-  readonly pageSize = signal(12);
+  readonly pageSize = signal(20);
 
   genres: GenreDto[] = [];
   selectedGenreIds: number[] = [];
@@ -140,7 +140,6 @@ export class SeriesListComponent implements OnInit, AfterViewInit {
         };
 
         this.selectedSeasonIndex = 0;
-        console.log(this.seriesDetails)
         this.loadingDetails = false;
       },
       error: () => {

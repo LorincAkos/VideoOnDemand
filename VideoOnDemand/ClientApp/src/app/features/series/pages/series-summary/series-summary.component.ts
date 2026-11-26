@@ -31,7 +31,7 @@ export class SeriesSummaryComponent implements OnInit {
   readonly selectedGenre = signal('');
 
   readonly pageIndex = signal(0);
-  readonly pageSize = signal(12);
+  readonly pageSize = signal(20);
 
   genres: GenreDto[] = [];
   selectedGenreIds: number[] = [];

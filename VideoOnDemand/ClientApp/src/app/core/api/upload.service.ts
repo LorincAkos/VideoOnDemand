@@ -34,8 +34,6 @@ export class UploadService {
         totalChunks: totalChunks,
       };
 
-      console.log(dto);
-
       return this.createSession(dto).pipe(
         switchMap((session) => {
           localStorage.setItem('pendingUploadId', session.uploadId.toString());
@@ -48,8 +46,6 @@ export class UploadService {
   resume(file: File, uploadId: number): Observable<UploadProgressDto> {
     return this.getById(uploadId).pipe(
       switchMap((session) => {
-        console.log(file.name)
-        console.log(session.fileName)
         if (
           session.fileName !== file.name ||
           session.fileSize !== file.size ||

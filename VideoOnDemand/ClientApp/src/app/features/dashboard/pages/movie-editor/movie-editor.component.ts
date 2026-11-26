@@ -92,8 +92,6 @@ export class MovieEditorComponent implements OnInit {
         highlight: this.movie.highlight,
         genreNames: this.movie.genres,
       });
-      console.log('DTO:', typeof this.movie.releaseDate);
-      console.log('Form:', this.movie);
     }
   }
 
@@ -109,7 +107,6 @@ export class MovieEditorComponent implements OnInit {
       releaseDate: formatDate(formValue.releaseDate!),
     } as MovieAddDto;
 
-    console.log(dto);
     if (this.movie) {
       this.movieService.updateMovie(this.movieId!, dto).subscribe({
         next: () => {

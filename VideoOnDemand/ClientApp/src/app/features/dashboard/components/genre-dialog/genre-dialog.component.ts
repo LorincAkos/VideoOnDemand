@@ -57,14 +57,11 @@ export class GenreDialogComponent implements OnInit {
     const dto: GenreEditDto = { name: formValue };
 
     if (!this.originalGenre) {
-      console.log(dto);
       this.genreService.addGenre(dto).subscribe({
         next: () => {
-          console.log('Added');
           this.dialogRef.close(true);
         },
         error: (err) => {
-          console.log(err);
           this.dialogRef.close(false);
         },
       });

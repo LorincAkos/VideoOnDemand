@@ -57,7 +57,6 @@ export class MediaUploadDialogComponent implements OnInit {
     this.errorMessage = null;
     this.isUploading = true;
 
-    console.log(this.mediaAssetId);
     this.uploadService.upload(this.selectedFile, this.mediaAssetId).subscribe({
       next: (progress) => {
         this.uploadProgress = progress.percentage;
