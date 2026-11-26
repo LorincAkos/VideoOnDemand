@@ -6,11 +6,11 @@ using Domain.Enums;
 
 namespace Application.Services
 {
-    internal class MediaAssetService(
+    public class MediaAssetService(
         IMediaAssetRepository mediaAssetRepository,
         IMediaFileService mediaFileService,
         IUploadRepository uploadRepository,
-        ITranscodeJobRepository transcodeJobRepository) : IMediaAssetService
+        ITranscodeJobRepository transcodeJobRepository) : Interfaces.Services.IMediaAssetService
     {
         public async Task<List<MediaAssetListDto>> GetListAsync(CancellationToken ct)
         {

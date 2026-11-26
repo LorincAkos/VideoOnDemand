@@ -1,4 +1,5 @@
 import { HighlightType } from '../../enums/HighlightType';
+import { MediaAssetStatus } from '../../enums/MediaAssetStatus';
 
 export interface MovieDto {
   id: number;
@@ -9,5 +10,7 @@ export interface MovieDto {
   highlight: HighlightType;
   genres: string[];
   durationInSeconds?: number;
+  
   mediaAssetId: number;
+  mediaAssetStatus: MediaAssetStatus;
 }

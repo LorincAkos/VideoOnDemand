@@ -45,7 +45,7 @@
           </span>
           Plan to watch
         </button>
-        } @else {
+        } @else() {
         <span class="watch-state" [class.watch-state--planned]="
                   watchState === WatchState.PlanToWatch
                 " [class.watch-state--watching]="
@@ -62,12 +62,18 @@
           }}
         </span>
         }
-        <button type="button" class="movie-details__play" (click)="play()">
-          <span class="material-symbols-outlined">
-            play_arrow
+        @if(selectedMovie.mediaAssetStatus === MediaAssetStatus.Ready){
+          <button type="button" class="movie-details__play" (click)="play()">
+            <span class="material-symbols-outlined">
+              play_arrow
+            </span>
+            Play movie
+          </button>
+        }@else {
+          <span class="movie-details__availability">
+            No playable episodes available yet.
           </span>
-          Play movie
-        </button>
+        }
         } @else {
         <button type="button" class="movie-details__play" (click)="login()">
           <span class="material-symbols-outlined">

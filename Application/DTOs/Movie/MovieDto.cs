@@ -13,5 +13,6 @@ namespace Application.DTOs.Movie
         public List<string> Genres { get; set; } = [];
         public int? DurationInSeconds { get; set; }
         public int MediaAssetId { get; set; }
+        public MediaAssetStatus MediaAssetStatus { get; set; }
     }
 }

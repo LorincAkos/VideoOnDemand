@@ -1,9 +1,13 @@
 
 using Application;
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
+using Application.Services;
 using Domain.Entities;
 using Infrastructure;
 using Infrastructure.Persistence;
+using Infrastructure.Persistence.Repositories;
+using Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -48,11 +52,37 @@ namespace VideoOnDemand
                         "Transcode Worker URL is not configured."));
             });
 
-            builder.Services.AddApplication();
-            builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
+            //builder.Services.AddApplication();
+            builder.Services.AddDatabase(builder.Configuration, builder.Environment);
+
+            builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+            builder.Services.AddScoped<ISeriesRepository, SeriesRepository>();
+            builder.Services.AddScoped<ISeasonRepository, SeasonRepository>();
+            builder.Services.AddScoped<IEpisodeRepository, EpisodeRepository>();
+            builder.Services.AddScoped<IGenreRepository, GenreRepository>();
+            builder.Services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
+            builder.Services.AddScoped<IUploadRepository, UploadRepository>();
+            builder.Services.AddScoped<ITranscodeJobRepository, TranscodeJobRepository>();
+            builder.Services.AddScoped<IWatchHistoryRepository, WatchHistoryRepository>();
+            builder.Services.AddScoped<IAuthRepository, AuthRepository>();
+
+
+            builder.Services.AddScoped<IMovieService, MovieService>();
+            builder.Services.AddScoped<ISeriesService, SeriesService>();
+            builder.Services.AddScoped<ISeasonService, SeasonService>();
+            builder.Services.AddScoped<IEpisodeService, EpisodeService>();
+            builder.Services.AddScoped<IGenreService, GenreService>();
+            builder.Services.AddScoped<IMediaAssetService, MediaAssetService>();
+            builder.Services.AddScoped<ITranscodeJobService, TranscodeJobService>();
+            builder.Services.AddScoped<IWatchHistoryService, WatchHistoryServcie>();
+            builder.Services.AddScoped<IAuthService, AuthService>();
+            builder.Services.AddScoped<IPasswordHasher<UserEntity>, PasswordHasher<UserEntity>>();
 
             builder.Services.AddScoped<IVideoService, VideoService>();
             builder.Services.AddScoped<IUploadService, UploadService>();
+
+            builder.Services.AddScoped<IVideoPathService, VideoPathService>();
+            builder.Services.AddScoped<IMediaFileService, MediaFileService>();
 
             builder.Services.AddScoped<IPasswordHasher<UserEntity>, PasswordHasher<UserEntity>>();
 

@@ -32,6 +32,7 @@ namespace Application.Services
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
                     DurationInSeconds = entity.DurationInSeconds,
                     MediaAssetId = entity.MediaAsset.Id,
+                    MediaAssetStatus = entity.MediaAsset.Status,
                 };
             }
             return null;
@@ -53,6 +54,7 @@ namespace Application.Services
                     Genres = [.. entity.TitleEntity.Genres.Select(g => g.Name)],
                     DurationInSeconds = entity.DurationInSeconds,
                     MediaAssetId = entity.MediaAsset.Id,
+                    MediaAssetStatus = entity.MediaAsset.Status,
                 };
             }
             return null;

@@ -12,7 +12,7 @@ namespace Infrastructure
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddInfrastructure(
+        public static IServiceCollection AddDatabase(
        this IServiceCollection services,
        IConfiguration configuration,
        IHostEnvironment environment)
@@ -32,22 +32,6 @@ namespace Infrastructure
 
             services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlite($"Data Source={dbPath}"));
-
-            // Repositories
-            services.AddScoped<IMovieRepository, MovieRepository>();
-            services.AddScoped<ISeriesRepository, SeriesRepository>();
-            services.AddScoped<ISeasonRepository, SeasonRepository>();
-            services.AddScoped<IEpisodeRepository, EpisodeRepository>();
-            services.AddScoped<IGenreRepository, GenreRepository>();
-            services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
-            services.AddScoped<IUploadRepository, UploadRepository>();
-            services.AddScoped<ITranscodeJobRepository, TranscodeJobRepository>();
-            services.AddScoped<IWatchHistoryRepository, WatchHistoryRepository>();
-            services.AddScoped<IAuthRepository, AuthRepository>();
-
-            // Storage
-            services.AddScoped<IVideoPathService, VideoPathService>();
-            services.AddScoped<IMediaFileService, MediaFileService>();
 
             return services;
         }

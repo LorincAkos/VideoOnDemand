@@ -12,7 +12,8 @@ html {
       density: 0,
     )
   );
-
+}
+:root{
   --app-bg: light-dark(#f4f7fc, #0b111b);
   --app-nav-bg: light-dark(#111111, #0b111bf2);
   --app-surface: light-dark(#ffffff, #121b29);

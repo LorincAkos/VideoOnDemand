@@ -8,6 +8,7 @@ import { WatchHistoryService } from '../../../../core/api/watch-history.service'
 import { WatchState } from '../../../../shared/enums/WatchState';
 import { finalize } from 'rxjs';
 import { MovieService } from '../../../../core/api/movie.service';
+import { MediaAssetStatus } from '../../../../shared/enums/MediaAssetStatus';
 
 @Component({
   selector: 'app-movie-details',
@@ -30,6 +31,7 @@ export class MovieDetailsComponent {
   savingWatchState = false;
   readonly highlightType = HighlightType
   readonly WatchState = WatchState;
+  readonly MediaAssetStatus = MediaAssetStatus;
 
   ribbonText = computed(() =>
     this.movie() !== null ? this.highlightType[this.movie()!.highlight] : this.highlightType.None
