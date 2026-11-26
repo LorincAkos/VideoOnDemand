@@ -41,3 +41,10 @@ az alábbi módok egyikével biztosítható:
   változóhoz.
 - Az ffmpeg.exe és ffprobe.exe teljes elérési útjának megadásával
   a Worker Service appsettings.json fájljában.
+
+## Demó adminisztrátori fiók
+
+A mellékelt adatbázis az alábbi adminisztrátori tesztfiókot tartalmazza:
+
+- E-mail cím: admin@email.com
+- Jelszó: AdminPass
