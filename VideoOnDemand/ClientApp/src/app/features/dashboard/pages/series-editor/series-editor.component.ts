@@ -234,6 +234,7 @@ export class SeriesEditorComponent implements OnInit {
   submit(): void {
     if (this.seriesForm.invalid) {
       this.seriesForm.markAllAsTouched();
+      this.notificationService.show('A required field is missing or incorrect.', 'error');
       return;
     }
 
@@ -242,11 +243,11 @@ export class SeriesEditorComponent implements OnInit {
 
       this.seriesService.addSeries(dto).subscribe({
         next: () => {
-          this.notificationService.show('Series saved successfully.', 'success');
+          this.notificationService.show('Series added successfully.', 'success');
           this.router.navigate(["/dashboard/series-list"]);
         },
         error: (err) => {
-          this.notificationService.show('Failed to save series.', 'error');
+          this.notificationService.show('Failed to add series.', 'error');
         },
       });
       return;
@@ -359,11 +360,11 @@ export class SeriesEditorComponent implements OnInit {
       )
       .subscribe({
         next: () => {
-          this.notificationService.show('Series saved successfully.', 'success');
+          this.notificationService.show('Series updated successfully.', 'success');
           this.router.navigate(["/dashboard/series-list"]);
         },
         error: (err) => {
-          this.notificationService.show('Failed to save series.', 'error');
+          this.notificationService.show('Failed to update series.', 'error');
         }
       });
   }

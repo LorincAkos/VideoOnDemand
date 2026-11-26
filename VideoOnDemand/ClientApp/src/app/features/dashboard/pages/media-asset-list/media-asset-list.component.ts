@@ -116,6 +116,7 @@ export class MediaAssetListComponent implements OnInit, AfterViewInit {
       next: (result) => {
         console.log(result);
         this.loadMediaAssets()
+        this.loadLogs(mediaAssetId);
         this.notificationService.show('Transcode request sent succesfully.', 'success')
       },
       error: (err) => {

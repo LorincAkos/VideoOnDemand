@@ -100,6 +100,11 @@ namespace Application.Services
             return await transcodeJobRepository.RecoverInterruptedJobsAsync(ct);
         }
 
+        public async Task InterruptAsync(int jobId, string errorMessage, CancellationToken ct)
+        {
+            await transcodeJobRepository.InterruptAsync(jobId, errorMessage, ct);
+        }
+
         private static string GetTitle(MediaAssetEntity entity)
         {
             return entity.Movie == null ?

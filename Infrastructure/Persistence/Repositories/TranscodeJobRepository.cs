@@ -231,7 +231,7 @@ namespace Infrastructure.Persistence.Repositories
             foreach (TranscodeJobEntity job in interruptedJobs)
             {
                 job.Status = TranscodeStatus.Error;
-                job.CompletedAt = DateTime.Now;
+                job.CompletedAt = DateTime.UtcNow;
                 job.ErrorMessage = "Worker interrupted during transcoding.";
 
                 if (job.IsForced)
@@ -251,6 +251,49 @@ namespace Infrastructure.Persistence.Repositories
             await transaction.CommitAsync(ct);
 
             return interruptedJobs.Count;
+        }
+
+        public async Task InterruptAsync(int jobId, string errorMessage, CancellationToken ct)
+        {
+            await using IDbContextTransaction transaction = await context.Database.BeginTransactionAsync(ct);
+
+            TranscodeJobEntity? job = await context.TranscodeJobs
+                .SingleOrDefaultAsync(j =>
+                    j.Id == jobId 
+                    &&j.Status == TranscodeStatus.Processing, ct);
+
+            if (job == null)
+            {
+                return;
+            }
+
+            await context.MediaAssets
+                .Where(m =>
+                    m.Id == job.MediaAssetId 
+                    && m.Status == MediaAssetStatus.Processing)
+                .ExecuteUpdateAsync(s =>
+                    s.SetProperty(m => m.Status, MediaAssetStatus.Uploaded), ct);
+
+            job.Status = TranscodeStatus.Error;
+            job.CompletedAt = DateTime.UtcNow;
+            job.ErrorMessage = errorMessage;
+
+            await context.SaveChangesAsync(ct);
+
+            if (job.IsForced)
+            {
+                context.TranscodeJobs.Add(new TranscodeJobEntity
+                {
+                    MediaAssetId = job.MediaAssetId,
+                    IsForced = true,
+                    Status = TranscodeStatus.Pending,
+                    CreatedAt = DateTime.UtcNow
+                });
+
+                await context.SaveChangesAsync(ct);
+            }
+
+            await transaction.CommitAsync(ct);
         }
 
         public async Task RemoveByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct)

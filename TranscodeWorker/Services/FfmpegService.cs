@@ -15,11 +15,19 @@ namespace TranscodeWorker.Services
 
         public static List<VideoRendition> SelectRenditions(VideoSource source)
         {
-            List<VideoRendition> selected = [.. Ladder.Where(r => r.Width <= source.Width && r.Height <= source.Height)];
-            if (selected.Count > 0) return selected;
+            if (source.Width < 2 || source.Height < 2)
+            {
+                throw new InvalidOperationException("Invalid source video resolution.");
+            }
 
-            int width = Math.Max(2, source.Width / 2 * 2);
-            int height = Math.Max(2, source.Height / 2 * 2);
+            List<VideoRendition> selected = [.. Ladder.Where(r => r.Width <= source.Width && r.Height <= source.Height)];
+            if (selected.Count > 0)
+            {
+                return selected;
+            }
+            
+            int width = source.Width / 2 * 2;
+            int height = source.Height / 2 * 2;
             return [new VideoRendition($"{height}p", width, height, 900, 963, 1350)];
         }
 

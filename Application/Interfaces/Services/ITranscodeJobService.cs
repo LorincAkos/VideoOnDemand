@@ -14,5 +14,6 @@ namespace Application.Interfaces.Services
         Task<List<TranscodeJobDto>> GetRangeByMediaAssetId(int id, CancellationToken ct);
         Task<List<TranscodeQueueDto>> GetTranscodeQueueAsync(CancellationToken ct);
         Task<int> RecoverInterruptedJobsAsync(CancellationToken ct);
+        Task InterruptAsync(int jobId, string errorMessage, CancellationToken ct);
     }
 }

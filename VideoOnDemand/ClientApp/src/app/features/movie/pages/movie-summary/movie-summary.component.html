@@ -56,7 +56,7 @@
 
   @if (totalCount() > 0) {
   <mat-paginator [length]="totalCount()" [pageIndex]="pageIndex()" [pageSize]="pageSize()"
-    [pageSizeOptions]="[8, 12, 24, 48]" (page)="onPageChange($event)" />
+    [pageSizeOptions]="[8, 12, 24, 48]" (page)="onPageChange($event)" showFirstLastButtons/>
   }
   }
 </div>

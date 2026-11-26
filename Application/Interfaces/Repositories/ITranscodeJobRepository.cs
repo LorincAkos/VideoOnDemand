@@ -13,6 +13,7 @@ namespace Application.Interfaces.Repositories
         Task<List<TranscodeJobEntity>> GetJobsByMediaAssetIdAsync(int id, CancellationToken ct);
         Task<List<TranscodeJobEntity>> GetActiveTranscodesAsync(CancellationToken ct);
         Task<int> RecoverInterruptedJobsAsync(CancellationToken ct);
+        Task InterruptAsync(int jobId, string errorMessage, CancellationToken ct);
         Task RemoveByMediaAssetIdAsync(int mediaAssetId, CancellationToken ct);
     }
 }

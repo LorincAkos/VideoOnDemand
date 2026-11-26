@@ -10,6 +10,8 @@ namespace TranscodeWorker.Services
             string? workingDirectory,
             CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
+
             using Process process = new()
             {
                 StartInfo = new ProcessStartInfo
@@ -28,8 +30,8 @@ namespace TranscodeWorker.Services
 
             process.Start();
 
-            Task<string> outputTask = process.StandardOutput.ReadToEndAsync(ct);
-            Task<string> errorTask = process.StandardError.ReadToEndAsync(ct);
+            Task<string> outputTask = process.StandardOutput.ReadToEndAsync();
+            Task<string> errorTask = process.StandardError.ReadToEndAsync();
 
             try
             {

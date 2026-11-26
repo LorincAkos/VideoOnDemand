@@ -35,13 +35,15 @@ namespace TranscodeWorker.Services
             catch (OperationCanceledException) when (ct.IsCancellationRequested)
             {
                 TryDeleteHls(mediaAsset, jobId);
+                await transcodeJobService
+                    .InterruptAsync(jobId, "Worker interrupted during transcoding.", CancellationToken.None);
                 throw;
             }
             catch (Exception ex)
             {
                 logger.LogError(ex, "Transcode job {JobId} failed.", jobId);
                 TryDeleteHls(mediaAsset, jobId);
-                await transcodeJobService.FailAsync(jobId, ex.Message, ct);
+                await transcodeJobService.FailAsync(jobId, ex.Message, CancellationToken.None);
 
                 throw;
             }

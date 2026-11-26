@@ -1,4 +1,5 @@
 ﻿using Domain.Entities;
+using Infrastructure.Persistence.Converters;
 using Microsoft.EntityFrameworkCore;
 
 namespace Infrastructure.Persistence
@@ -215,6 +216,12 @@ namespace Infrastructure.Persistence
                     .HasForeignKey(x => x.MediaAssetId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
+        }
+
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.Properties<DateTime>()
+                .HaveConversion<UtcDateTimeConverter>();
         }
 
     }
