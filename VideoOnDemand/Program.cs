@@ -52,7 +52,6 @@ namespace VideoOnDemand
                         "Transcode Worker URL is not configured."));
             });
 
-            //builder.Services.AddApplication();
             builder.Services.AddDatabase(builder.Configuration, builder.Environment);
 
             builder.Services.AddScoped<IMovieRepository, MovieRepository>();
@@ -115,7 +114,6 @@ namespace VideoOnDemand
                 options.Cookie.SameSite = SameSiteMode.Lax;
             });
 
-            // Add the filter to your existing AddControllers registration.
             builder.Services.AddControllersWithViews(options =>
             {
                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());

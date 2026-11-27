@@ -5,7 +5,6 @@ export interface UploadProgressDto {
   percentage: number;
   status: 'uploading' | 'processing' | 'completed';
 
-  //For completion handling
   message?: string;
   transcodingQueued?: boolean;
 }

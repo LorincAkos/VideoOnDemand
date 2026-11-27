@@ -322,6 +322,7 @@ export class SeriesEditorComponent implements OnInit {
           );
       });
 
+    //Filter for deleted seasons and episodes
     const seasonFormsById = new Map(
       seasonForms
         .filter((season) => season.id !== null)

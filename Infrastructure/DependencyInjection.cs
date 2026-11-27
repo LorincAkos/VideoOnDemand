@@ -17,7 +17,6 @@ namespace Infrastructure
        IConfiguration configuration,
        IHostEnvironment environment)
         {
-            // Database
             string relativeDbPath = configuration["Database:Path"]
                 ?? throw new InvalidOperationException(
                     "Database path is not configured.");

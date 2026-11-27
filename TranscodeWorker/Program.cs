@@ -20,20 +20,16 @@ namespace TranscodeWorker
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            //builder.Services.AddApplication();
             builder.Services.AddDatabase(builder.Configuration, builder.Environment);
-
 
             builder.Services.AddScoped<IMediaAssetRepository, MediaAssetRepository>();
             builder.Services.AddScoped<ITranscodeJobRepository, TranscodeJobRepository>();
             builder.Services.AddScoped<ITranscodeService, TranscodeService>();
             builder.Services.AddScoped<IVideoPathService, VideoPathService>();
             builder.Services.AddScoped<IMediaFileService, MediaFileService>();
-            //builder.Services.AddScoped<IMediaAssetService, MediaAssetService>();
             builder.Services.AddScoped<ITranscodeJobService, TranscodeJobService>();
             builder.Services.AddScoped<IMovieRepository, MovieRepository>();
             builder.Services.AddScoped<IEpisodeRepository, EpisodeRepository>();
-            //builder.Services.AddScoped<IUploadRepository, UploadRepository>();
 
             builder.Services.AddScoped<HlsTranscodingService>();
             builder.Services.AddSingleton<FfmpegProcessRunner>();
